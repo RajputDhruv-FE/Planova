@@ -1,0 +1,23 @@
+# Technical verification — updated 2026-12-16
+
+Phases 1–6 completed as feasibility checks, based on developer-reported local runs. This is not production feature completion. Preserve existing backend, migrations, Git history and secrets.
+
+- Java 21.0.10, Spring Boot 4.1.3, Spring AI 2.0.3, Maven wrapper 3.10.2; clean verify and health UP reported. Permanent Windows JAVA_HOME not confirmed. IntelliJ importer configuration may differ from wrapper.
+- Root compose.yaml uses pgvector/pgvector:pg17, loopback host port 5433 mapped to container 5432. PostgreSQL 17.12 and vector 1.0.0 reported. V1__enable_pgvector.sql applied; 768-dimensional vector and cosine operator checked. Existing Windows PostgreSQL on 5432 was a suspected conflict. Use DB_USERNAME (not DB_USER), DB_PASSWORD and DB_URL. Keep UTC in .mvn/jvm.config, Spring Boot plugin JVM arguments, Surefire system property, IntelliJ VM options and Hibernate JDBC timezone.
+- Groq live text, Java conversion and explicit strict JSON schema passed. Base URL https://api.groq.com/openai/v1, SDK appends /chat/completions. Model openai/gpt-oss-120b explicitly set per request. One strict-schema run reported 253 input, 544 output, 797 total tokens; not a quota or schema-overhead estimate.
+- Automatic schema generation failed on numeric format metadata. Use explicit versioned schemas, OpenAiChatModel.ResponseFormat with JSON_SCHEMA, setJsonSchema and setStrict(true), then validate business rules. Do not set a global response format for RAG.
+- Mock suite GroqFailureHandlingTest: developer reported 22 tests, zero failures/errors/skips, BUILD SUCCESS. Reference source retained in docs/reference; do not copy over newer tests blindly. Covers ten HTTP errors, success/usage, strict payload, five invalid outputs, four reference retry cases and timeout. Test-only retry and validation helpers are not production services.
+- Initialization-level base URL and retries worked; per-prompt overrides did not reliably control client transport. Both spring.ai.openai.chat.max-retries and spring.ai.openai.chat.options.max-retries set to 0 in mock tests; individual effective property not isolated. Both timeout properties set to 2s in mock tests. Production configuration not yet changed. Proposed production timeout 60s, SDK retries disabled, application retries max 2 for 500/502/503/504, no automatic 429 or auth retries, one bounded structured-output repair. Confirm actual production wiring and backoff with tests; no fallback model.
+
+All product TODOs remain unchecked unless separately verified against actual implementation. No production code or account quotas verified by this documentation update.
+
+## Phase 5 — completed 2026-12-16
+- Direct Gemini API: four 768-dimensional finite nonzero vectors; related cosine scores 0.76325 and 0.71860 exceeded unrelated 0.49535. First account free-tier access failed; second account worked. Quotas not verified.
+- Original Spring AI integration: 10/10 passed after excluding OpenAiEmbeddingAutoConfiguration. Earlier 401 cause not conclusively isolated. Bytecode inspection revealed task-type forwarding omission; original tests did not establish wire-level task types.
+- Original pgvector fixture: 14/14 passed; temporary table cleanup returned zero rows.
+- Direct SDK verification: 25/25 passed, zero failures/errors/skips. User approved Option A. Permanent migration replaced starter, introduced provider interface and Spring wiring. Developer confirmed all migration regression tests passed: expected 25 direct SDK + 3 Spring integration + 14 pgvector = 42; Groq live and 22 failure tests also passed. Final health response UP with liveness/readiness. Exact post-migration individual reports were not supplied; aggregate success is developer-confirmed.
+- See EmbeddingIntegration.md for configuration, retry policy and regression commands. Production RAG, authorization, indexing, overall deadline and quota validation remain pending.
+- Phase 6 subsequently completed; next: Phase 7 GitHub/Codex; Phase 8 deployment deferred.
+
+## v2.4 update — 2026-12-16
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.

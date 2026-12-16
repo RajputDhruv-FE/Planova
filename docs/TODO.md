@@ -1,0 +1,117 @@
+# Planova — Implementation Checklist
+
+All implementation items start unchecked; no repository code was inspected. P0 = required MVP. P1 = polish after core acceptance. Use [ ] pending, [-] in progress, [x] verified, [~] blocked.
+
+## 1. Foundation (P0)
+- [ ] P01-01 Initialize Git repository and frontend/backend directories
+- [ ] P01-02 Verify and pin approved Java 21 / Spring Boot 4.1.3 / Spring AI 2.0.3 / Maven wrapper 3.10.2
+- [ ] P01-03 Create Maven wrapper and frontend lockfile
+- [ ] P01-04 Configure PostgreSQL/pgvector and Flyway
+- [ ] P01-05 Verify Groq GPT-OSS 120B strict JSON and Gemini 768-dimensional retrieval; check account quotas
+- [ ] P01-06 Configure environment placeholders and secret exclusions
+- [ ] P01-07 Create OpenAPI contract and CI checks
+
+## 2. Identity and workspace (P0)
+- [ ] P02-01 Register with BCrypt password hashing
+- [ ] P02-02 Login JWT and refresh rotation
+- [ ] P02-03 Logout and profile/password changes
+- [ ] P02-04 Rate limiting and cookie endpoint protection
+- [ ] P02-05 Workspace CRUD/archive and membership roles
+- [ ] P02-06 Workspace email invitations (see Invitations.md)
+- [ ] P02-07 Project CRUD/archive and invitation-based project membership
+- [ ] P02-08 Test cross-project isolation and last-admin/manager protection
+
+## 3. Work items (P0)
+- [ ] P03-01 Task CRUD with nullable owner
+- [ ] P03-02 Separate one-level subtask CRUD with nullable assignee
+- [ ] P03-03 Validate active project membership on assignment
+- [ ] P03-04 Derive parent status progress and dates
+- [ ] P03-05 Handle conversion and archival rules
+- [ ] P03-06 Kanban and task/subtask detail editor
+- [ ] P03-07 Test no double counting
+
+## 4. Graph (P0)
+- [ ] P04-01 Typed dependency endpoints and DB checks
+- [ ] P04-02 Expanded virtual summary nodes
+- [ ] P04-03 Kahn topological sort and cycle rejection
+- [ ] P04-04 CPM forward/backward pass and slack
+- [ ] P04-05 BFS downstream impact and simulation
+- [ ] P04-06 Graph locking and version checks
+- [ ] P04-07 React Flow graph and critical highlighting
+- [ ] P04-08 Verify 12/15/12 and parallel child fixtures
+
+## 5. Planner (P0)
+- [ ] P05-01 Groq structured draft generation
+- [ ] P05-02 Validate keys enums durations and cycles
+- [ ] P05-03 Editable preview and assumptions
+- [ ] P05-04 Atomic idempotent approval for empty projects
+- [ ] P05-05 Reject stale proposals and malformed output
+
+## 6. Updates and risks (P0)
+- [ ] P06-01 Persist progress before AI call
+- [ ] P06-02 Extract blocker evidence and delay
+- [ ] P06-03 Clarification and retry workflow
+- [ ] P06-04 Manual risk creation
+- [ ] P06-05 Compare baseline and simulated schedule
+- [ ] P06-06 Review approve reject resolve
+- [ ] P06-07 Prevent stale and repeated delay application
+- [ ] P06-08 Audit schedule changes
+
+## 7. Documents and assistant (P0)
+- [ ] P07-01 Validate PDF/TXT upload and limits
+- [ ] P07-02 Private storage and authorized download
+- [ ] P07-03 Extract chunk embed and store with project scope
+- [ ] P07-04 Retry failed ingestion and delete chunks/files
+- [ ] P07-05 Retrieve authorized evidence only
+- [ ] P07-06 Ground answers and validate citations
+- [ ] P07-07 Handle prompt injection and insufficient evidence
+
+## 8. Analytics and UI (P0)
+- [ ] P08-01 Compute executable counts and completion
+- [ ] P08-02 Compute overdue workload critical items and variance
+- [ ] P08-03 Build charts and accessible equivalents
+- [ ] P08-04 Implement all routes and responsive themes
+- [ ] P08-05 Loading empty error and confirmation states
+
+## 9. Release (P0)
+- [ ] P09-01 Run unit and PostgreSQL integration tests
+- [ ] P09-02 Run Playwright full workflow and mobile checks
+- [ ] P09-03 Test provider failure and security boundaries
+- [ ] P09-04 Document backup and restore and verify restore
+- [ ] P09-05 Prepare demo dataset and measured evaluation
+- [ ] P09-06 Document limitations and final setup
+
+## P1 polish
+- [ ] Refine chart and graph presentation after core tests pass.
+- [ ] Measure query performance before adding indexes beyond baseline.
+
+Completion requires code, tests, integration and Progress.md evidence.
+
+
+## v2 additional acceptance tasks (P0)
+- [ ] P01-08 Verify Gemini free quota and Groq quota; record actual smoke results without secrets.
+- [ ] P01-09 Verify production hosting eligibility, JVM memory and database connectivity.
+- [ ] P07-08 Implement embedding adapter, model metadata and staged re-embedding migration.
+- [ ] P07-09 Implement local/private Supabase storage adapters and restart-safe ingestion.
+- [ ] P09-07 Build Docker image and GitHub Actions CI; deploy Vercel/Render/Supabase.
+- [ ] P09-08 Test production HTTPS, cookie/CORS topology, private files and restart persistence.
+- [ ] P09-09 Verify provider budgets and document free-tier privacy limitations.
+
+## Conditional (only if OCI VM obtained)
+- [ ] OCI-01 Validate free eligibility, architecture, firewall, TLS and Docker image; deploy backend only and run smoke tests.
+
+
+## v2.1 — Email invitations
+- [ ] P01-EMAIL Verify Gmail account eligibility, connectivity and controlled delivery
+- [ ] P02-EMAIL Implement invitation schema, endpoints, SMTP adapter, templates and UI; test security and failure cases
+- [ ] P09-EMAIL Select production HTTPS API, implement adapter and verify deployed delivery
+
+
+## v2.2 technical verification amendment
+Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
+
+## v2.3 update — 2026-12-16
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+
+## v2.4 update — 2026-12-16
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.

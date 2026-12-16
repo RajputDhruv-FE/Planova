@@ -1,0 +1,97 @@
+# ==========================================
+# Planova - Root Git Ignore
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.env
+secrets/
+credentials/
+secrets.json
+credentials.json
+service-account*.json
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local Spring Boot configuration
+application-local.yaml
+application-local.yml
+application-local.properties
+application-secrets.yaml
+application-secrets.yml
+application-secrets.properties
+
+# Java and Maven
+target/
+build/
+*.class
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# Node.js and frontend
+node_modules/
+dist/
+.next/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+
+# Local AI agent configuration
+.codex/
+.claude/settings.local.json
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# Runtime storage and database files
+storage/
+uploads/
+postgres-data/
+pgdata/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Test output
+test-results/
+surefire-reports/
+failsafe-reports/
+playwright-report/
+
+# Local archives
+*.zip
+*.7z
+*.rar
+# Local technical inspection reports
+backend/*Inspection.txt
+backend/*Inspection.log

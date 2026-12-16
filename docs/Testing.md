@@ -1,0 +1,31 @@
+# Planova — Testing
+
+## Testing and acceptance criteria
+
+Unit: hierarchy rollup, typed IDs, DAG cycle detection, topological sort, CPM/slack, parallel children, cross-level edges, date boundaries, risk severity, no double counting, DTO validation. Integration with real PostgreSQL/pgvector: migrations, FK/check/unique constraints, transaction rollback, concurrent graph edits, stale approvals, idempotency, membership removal, authorization for every endpoint, refresh rotation, document filtering and deletion. Mock AI: valid plan, malformed JSON, hallucinated keys, cycle, missing delay, repeated blocker, timeout, prompt injection in document, fabricated citation, empty retrieval. Use real provider smoke test separately with explicit credentials and bounded cost. E2E Playwright: register two users, invite, create project, assign task/subtask, member updates status, generate/edit/approve plan, visualize graph, submit blocker, simulate and approve, verify analytics, upload document and ask question, reject cross-project access, logout. Test mobile-width usability and keyboard navigation. Do not use only mocked frontend data for final acceptance.
+
+Acceptance: users cannot access unauthorized workspace/project IDs; task owner and child assignee independent; parent progress correct; no circular graph; schedule fixture yields 12/15/12 days; AI draft never creates tasks before approval; approval atomic and repeat-safe; risk extraction stores evidence and uncertain delay requires clarification; RAG answers cite authorized source or abstain; dashboard matches executable records; AI outage does not break manual CRUD; clean checkout can run with documented commands. Proposed evaluation: compare manual vs Planova planning time, risk analysis time and document lookup time using same sample projects; report actual measurements and limitations, not invented savings.
+
+## Security, reliability and configuration
+
+Use HTTPS in deployment, strict CORS allowlist, parameterized queries, DTO validation, escaped text rendering (no unsafe HTML), CSRF protection for cookie endpoints, JWT expiry, least privilege DB user, secrets in environment variables, no committed keys. Limit request bodies, file uploads and AI concurrency; proposed AI timeout 45 seconds, one retry only for transient failures, no automatic retry of approvals. Rate limit per user (proposed 10 AI requests/minute) and login per IP/account with bounded memory for single-instance MVP. Never log prompts, documents, credentials or tokens by default. Log trace IDs, operation status and latency. Use transactional audit for approvals and sensitive mutations. Enforce project membership before any AI call or retrieval. Provide generic errors externally. Back up database and document volume; document restore steps. No production claims without security testing.
+
+Environment keys: DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SIGNING_KEY (strong random secret or keypair), JWT_ISSUER, FRONTEND_ORIGIN, AI_PROVIDER=groq, GROQ_API_KEY, GROQ_BASE_URL=https://api.groq.com/openai/v1, GROQ_CHAT_MODEL, EMBEDDING_PROVIDER=gemini, GEMINI_API_KEY, EMBEDDING_MODEL=gemini-embedding-001, EMBEDDING_DIMENSIONS=768, DOCUMENT_STORAGE_DIR, SPRING_PROFILES_ACTIVE. Provide .env.example placeholders. Configure local Postgres+pgvector via Docker Compose; use Flyway to create extension with appropriate privileges. Pin tested dependency and container versions; configure model dimension before first migration, require reindex if embedding model changes. Dev seed only under explicit profile. Production: Vercel frontend, Render Docker backend, Supabase PostgreSQL/pgvector and private object storage; optional OCI VM backend. See docs/Deployment.md (repository root). Health endpoint exposes no sensitive details. README includes prerequisites, setup, migrations, test commands, run commands, model configuration, demo credentials and troubleshooting. Do not hardcode provider prices or assume free quota.
+
+
+## v2 integration checks
+Opt-in live Groq strict-schema test and Gemini document/query embedding test (768 finite values, relevant fixture ranks above unrelated text). Mock 429, timeout, invalid credentials and malformed output; verify manual workflows remain usable. Test no cross-project retrieval, mixed embedding version rejection, staged migration rollback, private storage authorization and persistence across restart. Verify production cookie refresh, CORS/CSRF, HTTPS, JVM memory and database restore. CI uses fakes and no production secrets.
+
+
+## v2.1 — Email invitations
+Invitation security, delivery failure and real SMTP/API smoke tests required; see Invitations.md.
+
+
+## v2.2 technical verification amendment
+Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
+
+## v2.3 update — 2026-12-16
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+
+## v2.4 update — 2026-12-16
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.

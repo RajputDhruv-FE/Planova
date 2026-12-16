@@ -1,0 +1,42 @@
+# Planova — Decisions
+
+## Decisions to confirm before implementation
+
+The product scope and separate task/subtask design are agreed. Proposed defaults needing review: JWT refresh approach, role permissions, archive policy, calendar-day CPM and virtual summary-node semantics, upload limits and severity thresholds. These defaults are intentionally specified so a development agent can proceed with a coherent MVP, but they are not evidence of prior user approval or production validation. No application code has been built or tested by this document.
+
+## Groq LLM integration (approved provider update)
+
+Groq is the selected chat inference provider for AI plan generation, blocker extraction and RAG answer generation. Use Spring AI's OpenAI-compatible chat integration, with base URL `https://api.groq.com/openai/v1` and chat completions path `/chat/completions`. Keep `GROQ_API_KEY` exclusively on the backend; never expose it through Vite variables, frontend requests or logs. Configure `GROQ_CHAT_MODEL` externally. Use approved model openai/gpt-oss-120b for all chat operations; verify availability, strict structured output, context limits and account quotas. Verify the chosen Spring AI version's configuration properties and endpoint composition to avoid duplicating `/v1`.
+
+Use separate prompts for planning, risk extraction and RAG. Require strict JSON schema output for planning and extraction, plus server-side validation and one bounded repair attempt. If unsupported, report blocker rather than silently downgrade. Apply explicit request timeouts, bounded retries for transient failures, rate-limit handling and token limits. Preserve human approval and deterministic Java graph calculations. Never silently substitute another chat provider.
+
+Embeddings are a separate concern: do not assume Groq supplies an embedding endpoint. Use Google Gemini Developer API with gemini-embedding-001, 768 dimensions, RETRIEVAL_DOCUMENT and RETRIEVAL_QUERY task types, cosine similarity. No Ollama. Keep provider adapter independent. Disable any unintended default OpenAI embedding configuration. Use the same embedding model for ingestion and queries, match pgvector dimensions, and re-embed existing chunks if the model changes. Week 1 acceptance requires a real Groq chat request, structured-output validation and a separate embedding/retrieval smoke test. Update `.env.example`, README and deployment configuration accordingly. Live Groq and direct Gemini SDK feasibility checks passed; see TechnicalVerification.md and EmbeddingIntegration.md.
+
+
+## Approved technical baseline (v2.0 — 2026-12-13)
+
+| Area | Approved selection |
+|---|---|
+| Backend | Java 21, Spring Boot 4.1.3, Spring AI 2.0.3, Maven wrapper 3.10.2, modular monolith |
+| IDE / package | IntelliJ IDEA backend, VS Code + Codex, com.planova.backend, YAML, local port 8080 |
+| Chat | Groq, openai/gpt-oss-120b, single model, strict JSON for structured tasks, no automatic fallback |
+| Embeddings | Gemini Developer API, gemini-embedding-001, 768 dimensions, cosine, document/query retrieval task types |
+| Hosting | Vercel frontend, Render Docker backend, Supabase PostgreSQL/pgvector and private Storage |
+| Alternative | OCI Always Free VM if obtained; initially replace backend only |
+| Delivery | GitHub, GitHub Actions, Docker Compose locally |
+
+These selections are approved; local AI and database feasibility is verified as recorded in TechnicalVerification.md. Deployment and account quotas remain unverified. Week 1 must verify exact artifacts, BOM, API model availability, account quotas and real smoke tests. No silent substitutions or automatic paid billing. Free-tier target is zero cost, not guaranteed. Use synthetic/non-confidential documents with free Gemini; user screenshot confirms free input and $0.15/million paid, not quotas. Other previously proposed product defaults remain subject to review. No application code is delivered in this kit.
+
+
+## v2.1 — Email invitations
+Approved v2.1: emailed project/workspace invites; Gmail SMTP local; HTTPS email API production (provider deferred). Seven-day tokens and provider abstraction retained.
+
+
+## v2.2 technical verification amendment
+Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
+
+## v2.3 update — 2026-12-16
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+
+## v2.4 update — 2026-12-16
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
