@@ -1,4 +1,17 @@
-# Technical verification — updated 2026-12-16
+# Technical verification — updated 2026-12-19
+
+## Frontend preparation — Phase 7.5.10A–F
+
+Windows, Node 24.14.1, npm 11.11.0 and Vite 8.4.4. The original static imports placed all verification screens in the entry. Vite module inspection showed Radix UI and Floating UI moving mainly to FoundationPage and Zod to ConnectivityPage. React DOM, routing, shared providers and Axios retry helpers remain eager. No test tooling appeared in the production module list. The older 638.06 kB build lacks a matching snapshot for attribution.
+
+| Vite build | Entry and largest JS (gzip) | All JS (gzip) | JS files | Vite duration |
+|---|---|---|---|---|
+| Before | 723.73 kB (228.65) | 723.74 kB (228.65) | 1 | 689 ms |
+| After | 507.22 kB (164.11) | 726.67 kB (233.01) | 7 | 593 ms |
+
+Totals use emitted bytes and approximate sums of Vite gzip figures. Times are individual runs. Home loads about 30% less JS. Separate chunks add modest aggregate overhead. The 500 kB warning remains. Reassess with real product routes and measured load times before splitting shared code further.
+
+`npm run verify` passed type checking, lint, formatting, 120 unit tests, per-file 100% coverage on all seven targets, 10 mocked Chromium tests and build. The separate live test passed through Vite to Spring Boot. Chromium preview on 4179 confirmed route-specific downloads, theme persistence, CSS, fonts and direct navigation without console errors. Health was mocked in preview. npm audit reported zero known vulnerabilities. All three scripts parsed and an isolated synthetic template loaded 13 keys. Service startup was not rerun.
 
 Phases 1–6 completed as feasibility checks, based on developer-reported local runs. This is not production feature completion. Preserve existing backend, migrations, Git history and secrets.
 

@@ -1,5 +1,13 @@
 # Planova — Architecture
 
+## Implemented frontend foundation
+
+`main.tsx` mounts one AppProviders tree above RouterProvider. ThemeProvider resolves system preferences and persists the selection locally. The HTML initializer applies it before React renders. Redux Toolkit stores sidebar and task view preferences in memory through typed hooks. TanStack Query owns remote health and simulated verification results. Its shared retry policy uses Axios error helpers, keeping Axios in the entry bundle.
+
+The home page, shared layout, route error boundary and catch-all load immediately. React Router uses React.lazy components for `/foundation`, `/foundation/state` and `/foundation/connectivity`. Suspense surrounds the outlet so navigation and providers remain mounted. All foundation screens are temporary and must be removed or restricted before public deployment.
+
+The Axios client uses same-origin `/api/v1` with a 30-second timeout. The health adapter uses `/actuator/health`, validates with Zod and passes cancellation signals. The UI normalizes errors for display. Vite proxies these paths during development. Public hosting needs separate SPA fallback and API routing. The broader environment inventory below includes future deployment settings. Only the 13 names in the root template belong in the local loader.
+
 ## Architecture and stack
 
 Use React + TypeScript + Vite, Tailwind CSS, React Router, TanStack Query, Axios, React Flow, Recharts, dnd-kit and Zod for frontend forms. Backend: Java 21 LTS, Spring Boot, Maven wrapper, Spring MVC, Spring Security, Spring Data JPA/Hibernate, Jakarta Validation, Jackson, Spring AI, PostgreSQL JDBC, Flyway and Springdoc OpenAPI. Use PostgreSQL with pgvector, Groq as the external chat LLM provider and Google Gemini gemini-embedding-001 (768 dimensions, cosine similarity). No Python backend. Use JUnit, Mockito, Testcontainers and Playwright. Approved target versions: Spring Boot 4.1.3, Spring AI 2.0.3, Maven wrapper 3.10.2 wrapper and Java 21. Verify artifact availability, BOM compatibility and real provider requests in Week 1; stop and request approval if incompatible. Do not invent version numbers. Use a provider adapter and a deterministic fake provider for tests; never present fake results as real AI in production.

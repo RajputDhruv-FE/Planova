@@ -1,0 +1,37 @@
+import { lazy } from 'react'
+import { createBrowserRouter } from 'react-router'
+
+import RootLayout from '@/layouts/RootLayout'
+import HomePage from '@/routes/HomePage'
+import NotFoundPage from '@/routes/NotFoundPage'
+import RouteErrorPage from '@/routes/RouteErrorPage'
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <RootLayout />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        index: true,
+        element: <HomePage />,
+      },
+      {
+        path: 'foundation',
+        Component: lazy(() => import('@/routes/FoundationPage')),
+      },
+      {
+        path: 'foundation/state',
+        Component: lazy(() => import('@/routes/StateVerificationPage')),
+      },
+      {
+        path: 'foundation/connectivity',
+        Component: lazy(() => import('@/routes/ConnectivityPage')),
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
+      },
+    ],
+  },
+])

@@ -5,7 +5,21 @@ Status: local technical foundation phases 1–6 verified by developer-reported t
 Technical foundation: 6/8 phases (75%, equally weighted); not product completion.
 
 ## Current milestone
-Week 1 — foundation. Next: Phase 7 GitHub/Codex. Production deployment deferred.
+Week 1 — foundation. Phase 7.5.9 approved. Manual Git review of 7.5.10A–F is next. Production deployment deferred.
+
+## 2026-12-19 — Frontend preparation on feature/frontend-foundation
+
+- Updated router.tsx, RootLayout.tsx and e2e/foundation.spec.ts for lazy routes and paused-clock synchronization. Aligned .env.example with the loader. Updated both READMEs, AGENTS and the Architecture, Decisions, Development, Progress, Roadmap, TechnicalVerification and Testing documents.
+- Fast Refresh lint rejected lazy component declarations beside the router export. Inline route Component fields resolved it. The paused browser clock stalled Suspense, so the query test now advances until the state page appears and still checks pending status. Registry access required a permitted npm audit rerun.
+- npm ls --all and npm audit passed. npm run verify passed 120 unit and 10 mocked tests plus build. npm run test:e2e:live passed 1/1. See TechnicalVerification for preview evidence and the outstanding 507.22 kB entry warning.
+- Review candidate files manually before staging or opening a PR into develop. No product checklist changes.
+
+## 2026-12-19 — Frontend quality checks on feature/frontend-foundation
+
+- Updated frontend package scripts, Vitest, ESLint and Node TypeScript configuration. Added Prettier settings and ignores, Playwright default and live configurations and three e2e files. Formatted source, index.html and tsconfig.json. Updated Development, Testing and this log. Product checklist unchanged.
+- Verified installed versions with npm ls --depth=0. Playwright inventory initially failed on missing .links. npx --no-install playwright install chromium succeeded. The sandbox left Vite running after the mocked run, blocking the first live launch. Closed only the verified test Vite process and reran with Windows process permissions.
+- npm run format and npm test succeeded. npm run test:e2e:live passed 1/1 through Vite. npm run verify passed typecheck, lint, format check, 120/120 tests across five files, 100% per metric for each of seven selected files, 10/10 mocked Chromium tests and build. Vite warned about a 723.73 kB minified JS chunk. No threshold change.
+- Review the untracked frontend and bundle warning in 7.5.10. Full product acceptance, Agent Kit v2.5 and PR remain pending.
 
 ## Session log template
 - Date / developer / branch:
