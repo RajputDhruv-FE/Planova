@@ -1,11 +1,16 @@
 # Planova — Implementation Checklist
 
-All implementation items start unchecked; no repository code was inspected. P0 = required MVP. P1 = polish after core acceptance. Use [ ] pending, [-] in progress, [x] verified, [~] blocked.
+Track product acceptance separately from technical evidence. P0 = required MVP. P1 = polish after core acceptance. Use [ ] pending, [-] in progress, [x] verified, [~] blocked.
+
+## Team foundation (2026-12-19)
+- [x] Frontend 7.5 integrated at 9c91527
+- [-] TEAM-2.5 Workflow prepared and guarded backend verification passed on one laptop. Review, integration and second laptop pending.
+- [ ] Confirm individual 7.6–7.9 gates before closure. Phase 8 deferred.
 
 ## 1. Foundation (P0)
-- [ ] P01-01 Initialize Git repository and frontend/backend directories
+- [x] P01-01 Initialize Git repository and frontend/backend directories
 - [ ] P01-02 Verify and pin approved Java 21 / Spring Boot 4.1.3 / Spring AI 2.0.3 / Maven wrapper 3.10.2
-- [ ] P01-03 Create Maven wrapper and frontend lockfile
+- [x] P01-03 Create Maven wrapper and frontend lockfile
 - [ ] P01-04 Configure PostgreSQL/pgvector and Flyway
 - [ ] P01-05 Verify Groq GPT-OSS 120B strict JSON and Gemini 768-dimensional retrieval; check account quotas
 - [ ] P01-06 Configure environment placeholders and secret exclusions

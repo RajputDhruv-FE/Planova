@@ -6,7 +6,7 @@ The local foundation includes a React and TypeScript frontend and a Java 21 Spri
 
 From the frontend directory, run `npm ci` on a fresh checkout and `npm run dev` to open the foundation at http://localhost:5173. Use `npm run verify` for local checks. Run `npm run test:e2e:live` separately with a healthy backend.
 
-The home and verification pages are temporary. Remove or restrict them before public deployment. Manual Git integration into develop remains pending. Start with AGENTS.md and docs/Decisions.md for project constraints.
+The home and verification pages are temporary. Remove or restrict them before public deployment. Frontend foundation merged into develop at 9c91527. Start with AGENTS.md and docs/Decisions.md for project constraints.
 
 ## v2 update
 All four technical decisions approved. Read docs/Decisions.md and docs/Deployment.md before bootstrapping. Groq GPT-OSS 120B and Gemini Embedding 001 are cloud APIs in both environments; no Ollama. Production target Vercel/Render/Supabase, optional OCI backend. No paid resources without approval. See .env.example for configuration.

@@ -1,6 +1,6 @@
 # Planova — Roadmap
 
-Week 1 checkpoint (2026-12-19) — Frontend quality infrastructure approved and local preparation for 7.5.10A–F verified. Manual review, staging, commit and PR into `develop` remain pending. The product acceptance gates below still apply.
+Week 1 checkpoint (2026-12-19) — Phases 1–6 have prior local evidence. Frontend 7.5 merged at 9c91527. Team workflow v2.5 awaits integration. Individual 7.6–7.9 gates remain unconfirmed. Phase 8 deployment deferred. See [Handoff](Handoff.md).
 
 ## Delivery plan and agent handoff
 
