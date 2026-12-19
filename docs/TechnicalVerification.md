@@ -1,5 +1,31 @@
 # Technical verification — updated 2026-12-19
 
+## TEAM-2.5 · Windows laptop · 2026-12-19
+
+Fetched develop contains frontend foundation 9c91527. The 120 unit, 10 mocked browser and one live smoke results below are historical. Coverage covers seven selected files only.
+
+JAVA_HOME selected JDK 24 and PATH resolved Oracle javapath. Both java and javac reported 24.0.2. Selected installed JDK 21.0.10 for this process only. The sandbox wrapper failed with “Cannot index into a null array” and “Cannot start maven from wrapper” (exit 1). Docker config and engine pipe access were denied. Approved access succeeded without installation. Exact wrapper failure cause remains unisolated. Docker Compose v2.39.1-desktop.1, docker version server 28.3.2 and docker compose ps --services --status running showed postgres.
+
+In a separate backend PowerShell session from Git root, set JAVA_HOME to the discovered JDK 21 directory. Check test guards before reuse. Use the existing local development DB only.
+
+```powershell
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+javac -version
+Set-Location backend
+.\mvnw.cmd -v
+.\mvnw.cmd -o compile
+$ErrorActionPreference = 'Stop'
+. ..\scripts\Load-Environment.ps1
+if ($env:DB_URL -notmatch '^jdbc:postgresql://(localhost|127\.0\.0\.1):5433/planova$') { throw 'Local DB guard' }
+$env:RUN_GEMINI_TESTS = $env:RUN_GROQ_TESTS = $env:RUN_SMTP_TESTS = $env:RUN_PGVECTOR_TESTS = 'false'
+$env:SPRING_FLYWAY_ENABLED = 'false'
+$ErrorActionPreference = 'Continue'
+.\mvnw.cmd -o verify
+$LASTEXITCODE
+```
+
+Wrapper 3.10.2 reported Java 21.0.10. Version and incremental compile succeeded (exit 0, classes current). First verification shell exited 1 when redirected Mockito stderr met Stop. Rerun with Continue and filtered console output propagated Maven exit 0. Mockito self-attachment, dynamic agent and JVM class sharing warnings remain. Surefire reported 90 total, 57 passed (10 SMTP unit, 24 Gemini local, 22 Groq loopback, 1 Spring context), zero failures/errors, 33 skipped (11 SMTP, 4 Gemini, 4 Groq, 14 pgvector). No live provider calls, migration validation or backend coverage claim. Offline mode requires cached artifacts. Close this session after verification to discard process overrides.
+
 ## Frontend preparation — Phase 7.5.10A–F
 
 Windows, Node 24.14.1, npm 11.11.0 and Vite 8.4.4. The original static imports placed all verification screens in the entry. Vite module inspection showed Radix UI and Floating UI moving mainly to FoundationPage and Zod to ConnectivityPage. React DOM, routing, shared providers and Axios retry helpers remain eager. No test tooling appeared in the production module list. The older 638.06 kB build lacks a matching snapshot for attribution.

@@ -5,7 +5,13 @@ Status: local technical foundation phases 1–6 verified by developer-reported t
 Technical foundation: 6/8 phases (75%, equally weighted); not product completion.
 
 ## Current milestone
-Week 1 — foundation. Phase 7.5.9 approved. Manual Git review of 7.5.10A–F is next. Production deployment deferred.
+Week 1 — Frontend 7.5 merged. See [current handoff](Handoff.md) before using older entries.
+
+## 2026-12-19 — TEAM-2.5 on feature/team-handover-v2-5
+
+- Added AgentWorkflow, AgentHandover_v2_5, TaskReportTemplate, ChangeLog_v2_5 and Handoff in docs. Updated AGENTS.md, README.md and docs/{Decisions,Development,Progress,Roadmap,TODO,TechnicalVerification}.md.
+- git fetch origin develop, git rev-list --left-right --count develop...origin/develop (0/0), git merge --ff-only origin/develop and git switch -c feature/team-handover-v2-5 succeeded. Git warned that the sandbox could not access the global ignore file. Repository ignore rules cover .env. Tracked source directories, backend/mvnw.cmd and frontend/package-lock.json verify P01-01 and P01-03 only.
+- Java default mismatch, sandbox wrapper and Docker failures and PowerShell stderr handling resolved for this run. See TechnicalVerification for commands and counts. No frontend changes or rerun. Next review and authorize publication, then verify the other laptop after merge.
 
 ## 2026-12-19 — Frontend preparation on feature/frontend-foundation
 

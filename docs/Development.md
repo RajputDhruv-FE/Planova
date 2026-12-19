@@ -29,10 +29,13 @@ Both scripts invoke `.\scripts\Load-Environment.ps1`, which also works independe
 The database script validates Compose, starts services detached and lists them without waiting for readiness. The backend script runs the Maven wrapper in the foreground on 8080. Neither script configures an already running IDE. Use a separate terminal for the frontend. No provider or email smoke test is part of frontend verification.
 
 ## Agent loop
-Ask Codex to read AGENTS.md, TODO.md, Progress.md and relevant technical docs. Select one checklist ID. Request plan, implementation, tests, then update progress with actual commands/results. Review diff before committing. Use small feature branches and pull requests; do not let two agents modify migrations or API contracts concurrently. If tests cannot run, mark blocked and state why. No blanket completion claims.
+Follow [AgentWorkflow](AgentWorkflow.md) and [Handoff](Handoff.md). Use the repository root discovered by Git. Live AI or email checks require explicit approval.
 
 
-## Approved setup
+## Historical setup record
+
+The following import and live regression notes are historical. Do not repeat the import or enable live flags during routine checks. See [TechnicalVerification](TechnicalVerification.md) for guarded local checks.
+
 Use JDK 21, Maven wrapper 3.10.2 wrapper, Spring Boot 4.1.3 and Spring AI 2.0.3 (verify availability and compatibility before scaffolding). Open root in VS Code and backend/pom.xml in IntelliJ. Use dev profile, YAML, port 8080; configure environment variables in IntelliJ run configuration (Spring does not automatically load arbitrary .env files). Local Docker Compose runs PostgreSQL with pgvector; no Ollama. The local startup loader requires Groq and Gemini keys even for database startup. See Deployment.md for production. Use compose.yaml consistently.
 
 

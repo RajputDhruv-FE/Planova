@@ -2,7 +2,11 @@
 
 ## Frontend foundation review — 2026-12-19
 
-Phase 7.5.9 quality infrastructure is approved. Keep Redux preferences separate from TanStack Query server state. The requested route split defers verification screens while retaining the shared provider tree. Keep mocked regression checks independent of the opt-in live backend test. Git integration awaits manual review.
+Phase 7.5.9 quality infrastructure is approved. Keep Redux preferences separate from TanStack Query server state. The requested route split defers verification screens while retaining the shared provider tree. Keep mocked regression checks independent of the opt-in live backend test. Frontend foundation merged into develop at 9c91527.
+
+## Team workflow v2.5 — 2026-12-19
+
+Adopt [AgentWorkflow](AgentWorkflow.md) for sequential development and explicit publication approvals. Product decisions remain unchanged.
 
 ## Decisions to confirm before implementation
 
