@@ -1,5 +1,8 @@
 # Planova — Agent instructions
 
+## Current frontend handover (2026-12-19)
+Phase 7.5.9 is approved. Phase 7.5.10A–F has local evidence in docs/TechnicalVerification.md. Manual Git integration is pending. Follow docs/Development.md for the 13-key local loader and docs/Testing.md for frontend checks. Preserve temporary routes during foundation review. Remove or restrict them before public deployment.
+
 Read docs/PRD.md, docs/Roadmap.md, docs/TODO.md and docs/Progress.md before implementation. Read relevant architecture, API, database and module contracts before editing. docs/Decisions.md distinguishes approved scope from proposed defaults. The reference specification is the detailed baseline; if documents conflict, stop and record the conflict instead of guessing. UI mockups are visual references only.
 
 Use Java 21 Spring Boot modular monolith, React TypeScript, PostgreSQL/pgvector and Groq chat. No Node backend, Python backend, autonomous writes or new scope. Keep embedding provider separate. One-level subtasks, independent owner/assignee, no double counting. AI proposes; Java calculates; manager approves. Enforce server-side authorization for every project resource, including RAG. No secrets in frontend or logs. Use migrations, DTOs, transactions, graph version checks and tested contracts.

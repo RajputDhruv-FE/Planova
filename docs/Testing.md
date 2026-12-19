@@ -1,5 +1,22 @@
 # Planova — Testing
 
+## Frontend foundation checks
+
+For production preview, build first and run `npm run preview -- --host 127.0.0.1 --port 4179 --strictPort`. Check direct navigation to home, all three verification URLs and an unknown URL. Inspect requests for each route chunk, CSS and fonts. Confirm theme persistence on reload and check the console. The local preview check intercepted health with an UP response. The separate live test covers real development proxy traffic. Neither verifies deployed routing.
+
+Run from `frontend` after the setup in [Development](Development.md).
+
+- `npm test` runs Vitest once. `npm run test:watch` watches for edits. Both use Node and discover tests under `src`.
+- `npm run test:coverage` cleans and regenerates V8 text, HTML, JSON summary and LCOV reports in `coverage/`. Each of the following files must individually reach 100% statements, branches, functions and lines. Paths are relative to `src/`.
+  - `api/client.ts`, `api/errors.ts`, `api/health.ts`
+  - `app/queryClient.ts`, `app/queryKeys.ts`, `app/store.ts`
+  - `features/preferences/preferencesSlice.ts`
+- `npm run test:e2e` runs Chromium against the temporary foundation pages in fresh contexts. `npm run test:e2e:ui` opens the interactive runner. The default suite selects `e2e/*.spec.ts` and intercepts health requests. Spring Boot is optional for this suite. Tests cover routing, theme resolution, Redux preferences, query state, retry counts and refresh recovery.
+- `npm run test:e2e:live` selects only `e2e/*.live.ts`. Start a healthy local Spring Boot backend on port 8080 first. The smoke test requires HTTP 200 and UP through the Vite proxy at `/actuator/health` and verifies the rendered result.
+- `npm run verify` runs typecheck, lint, format check, unit tests with coverage once, mocked Chromium tests and the production build. Live testing is separate.
+
+Playwright runs one worker with no local retries and one retry in CI. Each run replaces the HTML report in `playwright-report/` and stores failure screenshots, traces and videos under `test-results/`. Keep these local. Foundation coverage excludes UI components. Chromium checks on temporary routes leave full product acceptance and mobile testing pending.
+
 ## Testing and acceptance criteria
 
 Unit: hierarchy rollup, typed IDs, DAG cycle detection, topological sort, CPM/slack, parallel children, cross-level edges, date boundaries, risk severity, no double counting, DTO validation. Integration with real PostgreSQL/pgvector: migrations, FK/check/unique constraints, transaction rollback, concurrent graph edits, stale approvals, idempotency, membership removal, authorization for every endpoint, refresh rotation, document filtering and deletion. Mock AI: valid plan, malformed JSON, hallucinated keys, cycle, missing delay, repeated blocker, timeout, prompt injection in document, fabricated citation, empty retrieval. Use real provider smoke test separately with explicit credentials and bounded cost. E2E Playwright: register two users, invite, create project, assign task/subtask, member updates status, generate/edit/approve plan, visualize graph, submit blocker, simulate and approve, verify analytics, upload document and ask question, reject cross-project access, logout. Test mobile-width usability and keyboard navigation. Do not use only mocked frontend data for final acceptance.

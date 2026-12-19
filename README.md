@@ -2,12 +2,11 @@
 
 AI-powered intelligent project management and dependency risk analysis system. Two developers, 12-week college MVP.
 
-This kit contains planning documentation, not application code. Extract into the intended repository root. Open that root in VS Code and open backend/pom.xml in IntelliJ once initialized. Start with AGENTS.md, docs/PRD.md, docs/Roadmap.md, docs/TODO.md and docs/Development.md. See docs/Decisions.md for approved decisions and remaining validation gates.
+The local foundation includes a React and TypeScript frontend and a Java 21 Spring Boot backend. See [Development](docs/Development.md) for the private environment template, PostgreSQL startup and local ports. See [Testing](docs/Testing.md) for browser installation and verification.
 
-Target repository: frontend/, backend/, docs/, infra/, compose.yaml, .env.example, AGENTS.md, README.md. Existing detailed specification and UI mockups are in docs/reference/. Do not assume setup commands work before Week 1 creates the application. Copy environment template to a private local configuration and fill values; never commit secrets.
+From the frontend directory, run `npm ci` on a fresh checkout and `npm run dev` to open the foundation at http://localhost:5173. Use `npm run verify` for local checks. Run `npm run test:e2e:live` separately with a healthy backend.
 
-First Codex prompt: Read AGENTS.md and the foundation checklist. Inspect the repository, propose the Week 1 bootstrap, identify unresolved decisions, then implement only the first agreed checklist slice and report tests.
-
+The home and verification pages are temporary. Remove or restrict them before public deployment. Manual Git integration into develop remains pending. Start with AGENTS.md and docs/Decisions.md for project constraints.
 
 ## v2 update
 All four technical decisions approved. Read docs/Decisions.md and docs/Deployment.md before bootstrapping. Groq GPT-OSS 120B and Gemini Embedding 001 are cloud APIs in both environments; no Ollama. Production target Vercel/Render/Supabase, optional OCI backend. No paid resources without approval. See .env.example for configuration.

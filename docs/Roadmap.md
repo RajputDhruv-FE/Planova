@@ -1,5 +1,7 @@
 # Planova — Roadmap
 
+Week 1 checkpoint (2026-12-19) — Frontend quality infrastructure approved and local preparation for 7.5.10A–F verified. Manual review, staging, commit and PR into `develop` remain pending. The product acceptance gates below still apply.
+
 ## Delivery plan and agent handoff
 
 Week 1: repo, API contract, version compatibility, real AI/embedding spike, DB migrations. Weeks 2–3: auth, workspace, project, membership. Week 4: task/subtask CRUD and Kanban. Week 5: graph engine and visualization. Week 6: AI planner and approval. Weeks 7–8: updates, risk simulation/approval, analytics. Week 9: document ingestion and RAG. Week 10: end-to-end integration. Week 11: security, tests, deployment. Week 12: evaluation, documentation and demo. Member 1 leads React and integration; member 2 leads Spring Boot, AI and graph engine; share schema, API contract and tests. Prioritize planner + graph + risk workflow; if behind, simplify dashboard polish and document coverage, not security or correctness.

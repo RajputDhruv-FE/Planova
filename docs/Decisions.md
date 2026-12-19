@@ -1,5 +1,9 @@
 # Planova — Decisions
 
+## Frontend foundation review — 2026-12-19
+
+Phase 7.5.9 quality infrastructure is approved. Keep Redux preferences separate from TanStack Query server state. The requested route split defers verification screens while retaining the shared provider tree. Keep mocked regression checks independent of the opt-in live backend test. Git integration awaits manual review.
+
 ## Decisions to confirm before implementation
 
 The product scope and separate task/subtask design are agreed. Proposed defaults needing review: JWT refresh approach, role permissions, archive policy, calendar-day CPM and virtual summary-node semantics, upload limits and severity thresholds. These defaults are intentionally specified so a development agent can proceed with a coherent MVP, but they are not evidence of prior user approval or production validation. No application code has been built or tested by this document.
