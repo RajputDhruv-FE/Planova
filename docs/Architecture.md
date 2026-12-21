@@ -1,5 +1,8 @@
 # Planova — Architecture
 
+Spring Boot owns all database access. Shared dev uses the Supabase session pooler with verify-full. Local and test use distinct loopback databases. See [Phase 8A setup](SharedDatabase.md).
+
+
 ## Implemented frontend foundation
 
 `main.tsx` mounts one AppProviders tree above RouterProvider. ThemeProvider resolves system preferences and persists the selection locally. The HTML initializer applies it before React renders. Redux Toolkit stores sidebar and task view preferences in memory through typed hooks. TanStack Query owns remote health and simulated verification results. Its shared retry policy uses Axios error helpers, keeping Axios in the entry bundle.

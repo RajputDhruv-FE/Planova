@@ -1,18 +1,9 @@
-$ErrorActionPreference = "Stop"
-
-$root = Split-Path -Parent $PSScriptRoot
-
-& (Join-Path $PSScriptRoot "Load-Environment.ps1")
-
-Push-Location (Join-Path $root "backend")
-
-try {
+param([ValidateSet('dev','local')][string]$Profile='dev')
+. "$PSScriptRoot/Load-Environment.ps1"
+$keys = if ($Profile -eq 'dev') { $cloudKeys } else { $localKeys }
+$keys += 'GROQ_API_KEY','GROQ_CHAT_MODEL','GEMINI_API_KEY','EMBEDDING_MODEL','EMBEDDING_DIMENSIONS',
+         'SMTP_HOST','SMTP_PORT','SMTP_USERNAME','SMTP_PASSWORD'
+Invoke-Planova $keys @{SPRING_PROFILES_ACTIVE=$Profile.ToLowerInvariant()} {
     .\mvnw.cmd spring-boot:run
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Backend startup failed."
-    }
-}
-finally {
-    Pop-Location
+    if ($LASTEXITCODE) { throw 'Startup failed' }
 }

@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${CLOUD_DB_URL}
+    username: ${CLOUD_DB_USERNAME}
+    password: ${CLOUD_DB_PASSWORD}
+  flyway:
+    enabled: false

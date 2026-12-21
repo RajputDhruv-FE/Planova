@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import java.util.UUID;
 @SpringBootTest
+@org.springframework.test.context.ActiveProfiles("test")
 @EnabledIfEnvironmentVariable(named="RUN_SMTP_TESTS", matches="true")
 class EmailProviderLiveTest {
     @Autowired EmailProvider provider;

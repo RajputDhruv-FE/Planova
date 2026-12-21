@@ -1,5 +1,8 @@
 # Planova
 
+Phase 8A.6-9 uses [profile-aware startup](docs/SharedDatabase.md). This supersedes earlier loader instructions. Use test for automated checks. Shared dev access and migration writes require separate authorization.
+
+
 AI-powered intelligent project management and dependency risk analysis system. Two developers, 12-week college MVP.
 
 The local foundation includes a React and TypeScript frontend and a Java 21 Spring Boot backend. See [Development](docs/Development.md) for the private environment template, PostgreSQL startup and local ports. See [Testing](docs/Testing.md) for browser installation and verification.

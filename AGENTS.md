@@ -1,11 +1,14 @@
 # Planova — Agent instructions
 
+Phase 8A.6-9 uses [profile-aware startup](docs/SharedDatabase.md). This supersedes earlier loader instructions. Use test for automated checks. Shared dev access and migration writes require separate authorization.
+
+
 ## Permanent team workflow v2.5
 
 Read docs/AgentHandover_v2_5.md, docs/AgentWorkflow.md and docs/Handoff.md before each task. Follow their synchronization and approval rules. Finish with docs/TaskReportTemplate.md. Current handoff supersedes historical next steps.
 
 ## Current frontend handover (2026-12-19)
-Phase 7.5.9 is approved. Phase 7.5.10A–F has local evidence in docs/TechnicalVerification.md. Frontend foundation merged into develop at 9c91527. Follow docs/Development.md for the 13-key local loader and docs/Testing.md for frontend checks. Preserve temporary routes during foundation review. Remove or restrict them before public deployment.
+Phase 7.5.9 is approved. Phase 7.5.10A–F has local evidence in docs/TechnicalVerification.md. Frontend foundation merged into develop at 9c91527. Follow docs/Development.md for the profile-aware loader and docs/Testing.md for frontend checks. Preserve temporary routes during foundation review. Remove or restrict them before public deployment.
 
 Read docs/PRD.md, docs/Roadmap.md, docs/TODO.md and docs/Progress.md before implementation. Read relevant architecture, API, database and module contracts before editing. docs/Decisions.md distinguishes approved scope from proposed defaults. The reference specification is the detailed baseline; if documents conflict, stop and record the conflict instead of guessing. UI mockups are visual references only.
 

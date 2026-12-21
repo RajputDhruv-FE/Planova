@@ -1,5 +1,56 @@
 # Technical verification — updated 2026-12-19
 
+## 2026-12-21 Phase 8A.10 consolidated regression
+
+First laptop, JDK 21.0.10, test database planova_test on loopback 5434. All final commands below exited 0. The earlier verification sections are historical.
+
+| Command | Evidence |
+| --- | --- |
+| scripts/Test-Environment.ps1 | Parsing, credential isolation and restoration passed |
+| scripts/Run-BackendTests.ps1 (backend mvnw.cmd verify) | 184 discovered, 151 passed, 33 live cases skipped, 0 failures and 0 errors |
+| mvnw.cmd -o "-Dtest=GroqIntegrationTest,GroqStrictSchemaIntegrationTest" -Dsurefire.skipAfterFailureCount=1 test | 4 passed |
+| mvnw.cmd -o "-Dtest=GeminiDirectSdkVerificationTest#liveSemanticRetrieval,GeminiEmbeddingIntegrationTest" -Dsurefire.skipAfterFailureCount=1 test | 4 passed |
+| mvnw.cmd -o "-Dtest=PgVectorIntegrationTest" -Dsurefire.skipAfterFailureCount=1 test | 14 passed using temporary test fixtures and real Gemini embeddings |
+| mvnw.cmd -o "-Dtest=GmailSmtpIntegrationTest,EmailProviderLiveTest" -Dsurefire.skipAfterFailureCount=1 test | 11 passed, four SMTP submissions to the configured single recipient. Inbox delivery unconfirmed |
+| npm.cmd run verify | Typecheck, lint, formatting, 120 unit and 10 mocked browser passes, production build |
+| npm.cmd run test:e2e:live | One Chromium pass via 5174 to isolated test backend 18082 |
+| java -Duser.timezone=UTC -jar target/planova-backend-0.0.1-SNAPSHOT.jar | Scoped local then dev on 127.0.0.1 port 8080. Invoke-RestMethod http://127.0.0.1:8080/actuator/health returned UP twice. Probe exited 0 after stopping its own processes. Local V1 current. Dev logged zero migration events |
+| scripts/Migrate-CloudDatabase.ps1 | Verified read-only transaction state, one migration validated, current V1 and zero pending, consistent with 8A.9 |
+
+The loader provided only each group's test credentials and provider keys. The four runs enabled RUN_GROQ_TESTS, RUN_GEMINI_TESTS, RUN_PGVECTOR_TESTS and RUN_SMTP_TESTS respectively. Preflight checked the exact database, models, dimensions, single recipient and SMTP endpoint. No live cases were repeated. Aggregate 184 unique backend passes with no outstanding skips. All database tests ran locally.
+
+The original inspection pool limit was set after startup. Moving the one-connection cap before startup led to exit 1 after read-only confirmation. The original exception was suppressed, so contention is inferred. Setting zero minimum idle and a maximum of two before first access resolved the failure. Diagnostics now expose only the exception class. The final inspector was rebuilt and rechecked directly. No Apply, cloud migrations or business writes.
+
+Three new unsafe context refreshes checked DataSource URL, Flyway URL and Hibernate DDL. A bean instantiation observer recorded no DataSource or Flyway construction before policy rejection. The static post-processor checks before singleton creation and the lazy pool factory rechecks. This covers application wiring, not arbitrary direct JDBC or administrator access.
+
+Git ls-remote origin refs/heads/develop matched HEAD 4d176ee. Git diff --check, cached diff and V1 and manifest comparisons passed. No new dependency or model. Packaged Flyway core and PostgreSQL support 12.4.0, PostgreSQL JDBC 42.7.14, Google GenAI 1.65.0 and Spring AI OpenAI 2.0.3. Jar inspection found no test profile, private environment file or certificate. Exact-value checks across 73 candidate, report and built frontend files found no password, provider key or configured mail address matches. Private .env ignored. This was a change audit, not a vulnerability scan.
+
+Docker inspect and local read-only psql queries showed the original named volumes, successful V1 and PostgreSQL/vector 17.12/1.0.0 local and 17.10/0.8.2 test. No recreation. Existing Mockito agent, Vite chunk size and Windows line-ending warnings remain. Windows PowerShell and the present jar filename are launch assumptions. Second laptop, dashboard state, production roles and write workflow remain outside this review. No Git publication.
+
+## 2026-12-21 Phase 8A.6-9 acceptance on laptop one
+
+This supersedes the preliminary local results below. Branch feature/shared-cloud-database at 4d176ee, uncommitted. JDK 21.0.10, Maven wrapper, Windows PowerShell. The following final checks exited 0.
+
+- Run-BackendTests.ps1 ran mvnw.cmd verify on 5434. 181 total, 148 passed, 0 failures or errors, 33 live skips (4 Groq, 4 Gemini, 11 SMTP, 14 Gemini-backed pgvector). Mockito dynamic-agent warning remains. Packaging passed.
+- PlanovaBackendApplicationTests ran 80 cases. Four Spring property-source transports times 14 settings, 12 direct overrides, one dynamic override, ten cloud setting rejections and one positive context. Used Spring environment and JVM property objects, CLI parser, Boot JSON processor and DynamicPropertySource in process. No separate JVM per combination. DatabasePolicyTest added 12 existing endpoint, profile and TLS cases. The first matrix run had six failures from replacing the test environment. Preserving that environment exposed a masked JSON profile in a focused run (one failure). The guard now rejects conflicting selections across sources.
+- In the scoped loader with each configured credential group and profile local then dev, ran java -Duser.timezone=UTC -jar target/planova-backend-0.0.1-SNAPSHOT.jar on loopback 18081. Checked listener ownership before Invoke-RestMethod http://127.0.0.1:18081/actuator/health and stopped each temporary JVM. Both returned UP with normal mail health enabled. Local validated one migration and was current. Dev used verify-full, showed zero migration events and no mail failure. No AI or email delivery tests.
+- Migrate-CloudDatabase.ps1 without Apply succeeded before and after startup. PostgreSQL confirmed read-only, one migration validated, current 1, pending 0. No write path invoked. Clean develop and confirmation requirements retained for apply.
+- Start-Database.ps1 -Isolated -ProvisionProbe passed twice after correcting empty port interpolation and Docker tmpfs mount inspection. Earlier probes exited 1. New isolated memory-backed database on 15434 verified by TCP readiness and psql identity. Start-TestDatabase.ps1 confirmed the original 5434 database. Docker ps and inspect confirmed no leftover probe and both original named volumes attached.
+- From frontend, npm.cmd run test:e2e:live passed one Chromium health test twice via 5174 and test backend 18082. Two earlier runs exited 1 due to duplicate Vite servers in merged Playwright configuration. Fixed by replacing the inherited server list. npm.cmd run verify passed 120 unit and 10 mocked browser tests, typecheck, lint, formatting and build. Existing chunk size warning remains.
+- PowerShell parsing and Test-Environment.ps1 passed including inherited credential masking and failure restoration. No password or provider key matches in backend stdout or the scan of 64 candidate and text report files. Git check-ignore confirmed private .env ignored. Git diff --check and V1 diff exited 0.
+- First-laptop scope only. Fresh persistent storage on laptop two, dashboard saved state, production roles and authorized migration writes were outside these checks. No API, DTO, authorization, business, product UI or migration changes.
+
+## 2026-12-21 Phase 8A.6-9 local evidence
+
+This supersedes the historical loader commands below. See [setup](SharedDatabase.md). Branch feature/shared-cloud-database, base 4d176ee. Initial sandbox Git ref and Docker access denied. Approved retries succeeded. Git fetch origin develop and rev-list comparison returned 0 ahead and behind. Default Java 24, no standalone mvn or pwsh. Selected JDK 21.0.10 in process. Backend wrapper -v returned 0, Maven 3.10.2 UTC.
+
+- Docker ps and inspect confirmed original containers and named volumes. Start-Database.ps1 and Start-TestDatabase.ps1 returned ready on 5433 and 5434 with current database and role checked by psql. Test server reported PostgreSQL 17.10. No creation or upgrade exercised.
+- From backend, .\mvnw.cmd -o verify exited 0 on three runs (101, 113 and 114 total). Final 81 passed, zero failures/errors, 33 intentionally skipped (4 Groq, 4 Gemini, 11 SMTP, 14 Gemini-backed pgvector). Existing test password passed in process memory from Docker, profile test, offline provider placeholders, four RUN flags false. Packaging passed. Mockito self-attachment warning. Guard tests cover exact destinations, conflicting profiles, TLS properties and effective override maps. No exhaustive per-transport launch matrix.
+- Local probe from backend used java -Duser.timezone=UTC -jar target/planova-backend-0.0.1-SNAPSHOT.jar with local profile, loopback 18081 and offline fixtures. Initial working directory and non-UTC attempts exited 1. UTC validated V1 with zero pending. Health returned 503 with offline mail (probe exit 1). With MANAGEMENT_HEALTH_MAIL_ENABLED=false, Invoke-RestMethod http://127.0.0.1:18081/actuator/health returned UP, exit 0. Temporary process stopped.
+- PowerShell script parsing and Test-Environment.ps1 passed after correcting fixture concatenation and file handle cleanup. Packaged PropertiesLauncher with CloudMigration inspect and intentionally invalid URL exited 1 as required. No Supabase request, migration apply, live AI or SMTP test. Private .env untouched.
+- Frontend npm.cmd run verify exited 0 with 120 unit and 10 mocked Chromium passes, build chunk warning above 500 kB. Formatting fixed with Prettier. First browser cleanup stalled, overlapping retry exited 1 on occupied port, targeted Vite cleanup and fresh run passed. Live browser launch, full private script flow, default cloud health, cloud history, second laptop and production remain unverified.
+
+
 ## TEAM-2.5 · Windows laptop · 2026-12-19
 
 Fetched develop contains frontend foundation 9c91527. The 120 unit, 10 mocked browser and one live smoke results below are historical. Coverage covers seven selected files only.
