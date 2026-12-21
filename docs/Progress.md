@@ -1,5 +1,12 @@
 # Planova — Development handover
 
+2026-12-21 Phase 8A.10. Reviewed 29 modified and 11 new files. Added three refresh-order tests in PlanovaBackendApplicationTests. Fixed inspection pool initialization and sanitized diagnostics in CloudMigration. Updated Testing, TechnicalVerification, Roadmap, TODO, Progress and Handoff. All 184 distinct backend cases passed across offline and authorized live runs. Frontend 120 unit, 10 mocked browser and 1 live browser passed. First inspection failed with one connection, two passed. See [commands and limitations](TechnicalVerification.md). Developer approved 8A.10. Phase 8A progress is 10/12 (83.33%). Updated Roadmap, TODO, Handoff and Progress for integration. Git ls-remote confirmed develop at 4d176ee. Review the explicit git add list, staged diff and credential audit before authorizing a commit. Phase 8A.11 has not started.
+
+2026-12-21 acceptance. Fixed Docker port interpolation, fresh probe and TCP readiness in Start-Database, inherited credential handling in Load-Environment and Test-Environment, duplicate Playwright live servers, masked profile conflicts in DatabasePolicy and read-only enforcement in CloudMigration. Expanded PlanovaBackendApplicationTests. See [commands and failures](TechnicalVerification.md). First-laptop acceptance passed. Git publication pending.
+
+2026-12-21. Implemented profiles, DatabasePolicy, CloudMigration, test activation and guard tests, PowerShell scripts, environment template, ignore exception, Vite and Playwright isolation and setup docs. See TechnicalVerification.md for commands, failures and remaining acceptance. No Git publication. See [Phase 8A setup](SharedDatabase.md).
+
+
 Status: local technical foundation phases 1–6 verified by developer-reported tests; product implementation remains pending.
 
 Technical foundation: 6/8 phases (75%, equally weighted); not product completion.

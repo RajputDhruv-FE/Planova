@@ -1,5 +1,7 @@
 # Planova — Implementation Checklist
 
+Infrastructure only. Phase 8A.10 approved and complete. Phase 8A progress is 10/12 (83.33%). Git staging authorized. Await explicit approval before committing or publishing. Phase 8A.11 has not started. Product checklist unchanged.
+
 Track product acceptance separately from technical evidence. P0 = required MVP. P1 = polish after core acceptance. Use [ ] pending, [-] in progress, [x] verified, [~] blocked.
 
 ## Team foundation (2026-12-19)

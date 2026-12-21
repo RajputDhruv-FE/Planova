@@ -1,5 +1,8 @@
 # Planova — Deployment
 
+Shared dev has administrator access. Production requires restricted roles and an independent deployment review. Data API saved state remains unconfirmed. See [Phase 8A setup](SharedDatabase.md).
+
+
 ## Approved topology
 Vercel serves React/Vite; Render runs a single Dockerized Spring Boot backend; Supabase hosts PostgreSQL with pgvector and private document storage. Groq and Gemini are external APIs. GitHub Actions runs CI. Local development uses Docker Compose for PostgreSQL and local file storage, IntelliJ for backend and VS Code for frontend. No AI inference server. Target zero cost; verify current limits, eligibility, sleep, storage and billing before provisioning. Never enable paid resources without approval.
 

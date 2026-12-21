@@ -1,5 +1,7 @@
 # Planova — Roadmap
 
+Phase 8A.1 through 8A.10 are approved and complete. Phase 8A progress is 10/12 milestones (83.33%). Git integration and second-laptop verification remain pending. See [regression evidence](TechnicalVerification.md).
+
 Week 1 checkpoint (2026-12-19) — Phases 1–6 have prior local evidence. Frontend 7.5 merged at 9c91527. Team workflow v2.5 awaits integration. Individual 7.6–7.9 gates remain unconfirmed. Phase 8 deployment deferred. See [Handoff](Handoff.md).
 
 ## Delivery plan and agent handoff

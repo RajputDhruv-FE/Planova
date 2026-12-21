@@ -1,5 +1,12 @@
 # Planova — Testing
 
+Phase 8A.10 adds three context refresh tests with an instantiation observer on DataSource and Flyway. The offline suite keeps all provider flags off. The separate [live verification record](TechnicalVerification.md) documents one authorized run. Do not replay it automatically. Verify the single recipient and endpoints privately before any newly authorized run. Count distinct cases across runs because a filtered Surefire run can overwrite earlier class reports.
+
+The [verification record](TechnicalVerification.md) covers 56 transport cases, dynamic test overrides and ten cloud setting checks. Run scripts/Test-Environment.ps1 and scripts/Run-BackendTests.ps1 from the root and npm run verify followed by npm run test:e2e:live from frontend. Keep browser runs sequential.
+
+Use Run-BackendTests.ps1. Playwright live launches test on 18082. The pgvector suite calls real Gemini and stays opt-in. See [Phase 8A setup](SharedDatabase.md).
+
+
 ## Frontend foundation checks
 
 For production preview, build first and run `npm run preview -- --host 127.0.0.1 --port 4179 --strictPort`. Check direct navigation to home, all three verification URLs and an unknown URL. Inspect requests for each route chunk, CSS and fonts. Confirm theme persistence on reload and check the console. The local preview check intercepted health with an UP response. The separate live test covers real development proxy traffic. Neither verifies deployed routing.
@@ -12,7 +19,7 @@ Run from `frontend` after the setup in [Development](Development.md).
   - `app/queryClient.ts`, `app/queryKeys.ts`, `app/store.ts`
   - `features/preferences/preferencesSlice.ts`
 - `npm run test:e2e` runs Chromium against the temporary foundation pages in fresh contexts. `npm run test:e2e:ui` opens the interactive runner. The default suite selects `e2e/*.spec.ts` and intercepts health requests. Spring Boot is optional for this suite. Tests cover routing, theme resolution, Redux preferences, query state, retry counts and refresh recovery.
-- `npm run test:e2e:live` selects only `e2e/*.live.ts`. Start a healthy local Spring Boot backend on port 8080 first. The smoke test requires HTTP 200 and UP through the Vite proxy at `/actuator/health` and verifies the rendered result.
+- `npm run test:e2e:live` selects only `e2e/*.live.ts`. Leave ports 18082 and 5174 free for the isolated servers. The smoke test requires HTTP 200 and UP through the Vite proxy at `/actuator/health` and verifies the rendered result.
 - `npm run verify` runs typecheck, lint, format check, unit tests with coverage once, mocked Chromium tests and the production build. Live testing is separate.
 
 Playwright runs one worker with no local retries and one retry in CI. Each run replaces the HTML report in `playwright-report/` and stores failure screenshots, traces and videos under `test-results/`. Keep these local. Foundation coverage excludes UI components. Chromium checks on temporary routes leave full product acceptance and mobile testing pending.

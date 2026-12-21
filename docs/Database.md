@@ -1,5 +1,8 @@
 # Planova — Database
 
+V1 remains immutable. Only local and test migrate on startup. Shared cloud migrations use a standalone Flyway entry point. See [Phase 8A setup](SharedDatabase.md).
+
+
 ## Database schema contract
 
 Use BIGINT identity PKs, timestamptz UTC, DATE for calendar dates, varchar enums with CHECK constraints, text for descriptions, JSONB only for variable proposal/snapshot payloads. Use Flyway migrations; Hibernate ddl-auto=validate. All mutable core rows include created_at, updated_at and version where relevant. FK delete RESTRICT for history; explicit service-level archive/delete rules. Index foreign keys and common project/status filters. Never expose password/token hashes.

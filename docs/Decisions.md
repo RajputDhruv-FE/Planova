@@ -1,5 +1,8 @@
 # Planova — Decisions
 
+Approved for development only. Use the existing postgres administrator on planova-dev despite DDL and RLS bypass risks. Restricted roles are deferred to production preparation. See [Phase 8A setup](SharedDatabase.md).
+
+
 ## Frontend foundation review — 2026-12-19
 
 Phase 7.5.9 quality infrastructure is approved. Keep Redux preferences separate from TanStack Query server state. The requested route split defers verification screens while retaining the shared provider tree. Keep mocked regression checks independent of the opt-in live backend test. Frontend foundation merged into develop at 9c91527.

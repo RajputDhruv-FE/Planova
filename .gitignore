@@ -95,3 +95,4 @@ playwright-report/
 # Local technical inspection reports
 backend/*Inspection.txt
 backend/*Inspection.log
+!backend/src/main/resources/application-local.yaml
