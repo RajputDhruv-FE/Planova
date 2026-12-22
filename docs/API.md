@@ -6,6 +6,37 @@ Base /api/v1. JSON camelCase, ISO dates, IDs serialized as strings to avoid JS i
 
 Auth: POST /auth/register {name,email,password}; POST /auth/login {email,password}; POST /auth/refresh; POST /auth/logout; GET /auth/me; PATCH /auth/me {name,version}; POST /auth/change-password {currentPassword,newPassword}.
 
+### P02-03 profile, password and logout
+
+Use a single Authorization header with `Bearer <accessToken>` for the three protected operations. The signed JWT subject selects the user. A cookie alone cannot authorize them. Missing or invalid access tokens return 401 INVALID_ACCESS_TOKEN. Invalid JSON returns 400 and validation errors return 422.
+
+| Method and path under /api/v1 | Input | Success |
+|---|---|---|
+| GET /auth/me | None | 200 id (string), name, email, version |
+| PATCH /auth/me | `{"name":"Ada Updated","version":0}` | 200 updated profile. Use the latest nonnegative integer version and registration name rules. Reload on 409 STALE_PROFILE. |
+| POST /auth/change-password | currentPassword and newPassword as JSON strings, each 8–72 UTF-8 bytes | 204, all refresh sessions for this account revoked and cookie expired. Incorrect current password returns 422 CURRENT_PASSWORD_INVALID. |
+| POST /auth/logout | Empty body, Origin as for refresh and current cookie. No bearer required. | 204 even when already signed out. Expires the cookie and revokes only the presented refresh session. Invalid Origin returns 403. |
+
+Password change uses the two-field command in the auth contract. The server locks the account, checks the current password and increments the profile version. Both logout and password change leave issued JWTs valid until expiry. Discard access tokens on success and serialize logout with refresh.
+
+Run the [Postman collection](Planova-Auth.postman_collection.json) with a fresh synthetic email each time. The runner uses a temporary accessToken variable. For individual sends supply the latest token locally in the Authorization header. The sample rename expects version 0 and the duplicate edit intentionally expects 409.
+
+### P02-02 login and refresh
+
+Send POST `/api/v1/auth/login` with JSON string fields email and password. Send POST `/api/v1/auth/refresh` with an empty body and the current planova_refresh cookie. Both require one Origin header. For Postman use `Origin: http://127.0.0.1:18082` and enable cookies. Run the collection in order. It includes a rejected origin followed by two valid rotations.
+
+Both return 200 with accessToken (signed JWT), tokenType (Bearer) and expiresIn (900 seconds), Cache-Control no-store and a replacement HttpOnly SameSite=Strict cookie scoped to /api/v1/auth. Keep access tokens in memory. Refresh has an absolute seven-day deadline. Serialize refresh calls. Only one concurrent use can succeed. After a lost rotation response, log in again.
+
+Invalid credentials or missing, expired, consumed or invalid refresh cookie return 401 INVALID_CREDENTIALS. Malformed login JSON returns 400 MALFORMED_REQUEST. Disallowed transport or missing, multiple or untrusted origins return 403 ORIGIN_DENIED. The local/test HTTP exception requires a loopback peer and localhost or 127.0.0.1 host. Allowed HTTP origins are 127.0.0.1:18082 and localhost ports 5173, 5174 and 8080. HTTPS allows https://localhost:5173 and sets Secure. No production origin is configured.
+
+### P02-01 registration
+
+For manual testing, select JDK 21 and run `.\scripts\Run-BackendTests.ps1 -Serve` from the repository root. Import [the Postman collection](Planova-Auth.postman_collection.json) and send requests in order against 127.0.0.1:18082. Keep the synthetic credentials local. The isolated test database persists, so change the collection email before another run. Stop the server with Ctrl+C before automated testing.
+
+Public POST `/api/v1/auth/register` consumes application/json. Supply three strings. The server strips outer whitespace from name (2–100 Unicode code points) and email (valid address up to 254 UTF-16 units, lowercased with Locale.ROOT). Passwords retain whitespace and must occupy 8–72 UTF-8 bytes. NUL and malformed Unicode are rejected.
+
+201 returns only `{"id":"42","name":"Ada","email":"ada@example.invalid","version":0}`. No session, tokens, invitations or delivery. Malformed requests return 400 MALFORMED_REQUEST. Invalid fields return 422 VALIDATION_FAILED. A normalized duplicate returns 409 EMAIL_EXISTS. Problems include fieldErrors (field to message map) and a generated traceId. Registration exposes whether an address is taken. Plan abuse controls before public exposure.
+
 Workspace: GET/POST /workspaces; GET/PATCH /workspaces/{w}; POST /workspaces/{w}/archive or /restore; GET /workspaces/{w}/members; PATCH/DELETE /workspaces/{w}/members/{u}; POST /workspaces/{w}/invites {email,role}; POST /invites/accept {token} (shared workspace/project acceptance). Workspace create {name}; member patch {role}.
 
 Project: GET/POST /workspaces/{w}/projects; GET/PATCH /projects/{p}; POST /projects/{p}/archive or /restore; GET /projects/{p}/members; PATCH/DELETE /projects/{p}/members/{u}. Project create {name,description,startDate,targetDeadline}; new membership via invitation only (see Invitations.md).

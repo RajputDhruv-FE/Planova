@@ -1,5 +1,25 @@
 # Technical verification
 
+## P02-03 · 2026-12-22
+
+From root on JDK 21.0.10, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1` exited 0 twice on test PostgreSQL port 5434. First run 199 total, 166 passed. Final run 200 total, 167 passed. Both had 0 failures/errors and 33 intentionally skipped provider cases. Mockito self-attachment warning remains.
+
+RegistrationTest 7/7 and SessionTest 9/9. MockMvc covered signed subjects, two-account isolation, stale edits, logout scope, password verification, concurrent rotation and all-session revocation. Loopback HTTP covered GET me with tokens from login and two rotations. Node parsed 19 Postman requests, bodies and script syntax. No Postman execution, shared DB or external provider calls.
+
+## P02-02 · 2026-12-22
+
+From root with JDK 21.0.10, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1` ran twice, exit 0 both times. Test profile on loopback 5434 applied V3 on the first run (194 total, 161 passed). Final run added actual random-port loopback HTTP login and two cookie rotations. 195 total, 162 passed, zero failures or errors, 33 opt-in provider skips on both runs. SessionTest 4/4, RegistrationTest 7/7. Mockito self-attachment warning persists.
+
+MockMvc checked generic login errors, JWT subject, lifetime and different-key rejection, cookie flags, origin and peer rejection, replay, expiry, unchanged deadline and a concurrent 200/401 pair. Eight Postman requests parsed locally. Postman execution, protected routes, production signing and shared migrations remain outside this verification.
+
+## P02-01 · 2026-12-22
+
+From root, powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-Environment.ps1 passed. From backend, .\mvnw.cmd -v confirmed Maven 3.10.2 and Java 21.0.10 UTC with process-local JDK selection.
+
+From root, powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1 used profile test and loopback 5434. First run applied V2 and passed six registration cases before a limited console pipeline interrupted verification (exit -1). Removed output limit, added concurrency coverage. Approval review timed out before launch, retry exited 0, BUILD SUCCESS. 191 discovered, 158 passed, 0 failures/errors, 33 external provider skips. Mockito self-attachment warning remains.
+
+RegistrationTest passed 7/7 using MockMvc with real PostgreSQL. Verified safe response, case normalization, cost 12 hash matching, duplicate conflict, 72/73 UTF-8 byte boundary, invalid fields, malformed JSON and concurrent inserts. No shared dev, live delivery, browser or deployed checks.
+
 Use [Development](Development.md) and [Testing](Testing.md) for current commands. Earlier sections below are historical results. Superseded profiles, next steps and live flags must not be replayed.
 
 ## Phase 8A.12 · documentation checks on the preparation branch

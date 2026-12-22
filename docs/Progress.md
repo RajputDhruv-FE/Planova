@@ -1,5 +1,17 @@
 # Planova progress
 
+## P02-03 · 2026-12-22
+
+Continued feature/p02-01-registration from 75b0995. Added ProfileController and ProfileService. Updated SessionController and SessionService for cookie logout and user locking during session issuance. Extended SessionTest, Postman, API, Database, TODO, verification and handoff. Two backend builds passed. Review P02-03 before P02-04. No new dependencies, migrations or frontend work.
+
+## P02-02 · 2026-12-22
+
+Continued the approved local authentication branch from 75b0995. Added Boot-managed JOSE, AccessTokens, SessionController, SessionService, V3 and SessionTest. Extracted AuthHttp from RegistrationController. Updated Postman, API, Database, Decisions, tracking and handoff. Verified single-use rotation under contention and added a real loopback cookie-jar test. Review before P02-03. No frontend, shared migration or publication.
+
+## P02-01 · 2026-12-22
+
+Explicit module assignment after Agent Kit integration. Synced develop at 75b0995 and created feature/p02-01-registration. Added Boot-managed spring-security-crypto in backend/pom.xml, RegistrationController, RegistrationService, V2__create_users.sql and RegistrationTest. Updated API, Database, Decisions, TODO, TechnicalVerification and Handoff. No frontend or shared DB changes. First regression output pipeline stopped early after six registration passes. See TechnicalVerification for rerun status. Review registration before publication. P02-02 needs a refresh design decision.
+
 ## Current milestone · 2026-12-21
 
 Phase 8A.11 approved and complete. **11/12 milestones (91.67%).** PR #3 squash-merged into develop at 5c8eacb. Both development environments accepted. Laptop two verified persistent test provisioning and restart, 282 passes and 33 intentional provider skips. See [reported evidence](TechnicalVerification.md) for transient issues and limits.

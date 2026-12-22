@@ -17,7 +17,10 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 | ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
 |---|---|---|---|---|---|---|---|---|
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
-| 8A.12 | N/A | N/A | N/A | N/A | Onboarding pending | Documentation checks | Review pending | Local branch |
+| 8A.12 | N/A | N/A | N/A | N/A | Onboarding records pending | Documentation checks | Review pending | Merged 75b0995 |
+| P02-01 | Implemented | N/A | V2 test only | Implemented | MockMvc + PostgreSQL | See TechnicalVerification | Pending | feature/p02-01-registration, unmerged |
+| P02-02 | Verified | N/A | V3 test only | Verified | MockMvc, loopback HTTP and PostgreSQL | 4 session tests passed | Pending | feature/p02-01-registration, unmerged |
+| P02-03 | Verified | N/A | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL | 9 session tests passed cumulatively | Pending | feature/p02-01-registration, unmerged |
 
 ## 1. Foundation (P0)
 - [x] P01-01 Initialize Git repository and frontend/backend directories
@@ -29,9 +32,9 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 - [ ] P01-07 Create OpenAPI contract and CI checks
 
 ## 2. Identity and workspace (P0)
-- [ ] P02-01 Register with BCrypt password hashing
-- [ ] P02-02 Login JWT and refresh rotation
-- [ ] P02-03 Logout and profile/password changes
+- [x] P02-01 Register with BCrypt password hashing
+- [x] P02-02 Login JWT and refresh rotation
+- [x] P02-03 Logout and profile/password changes
 - [ ] P02-04 Rate limiting and cookie endpoint protection
 - [ ] P02-05 Workspace CRUD/archive and membership roles
 - [ ] P02-06 Workspace email invitations (see Invitations.md)
