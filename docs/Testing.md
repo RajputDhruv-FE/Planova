@@ -1,11 +1,12 @@
 # Planova — Testing
 
-Phase 8A.10 adds three context refresh tests with an instantiation observer on DataSource and Flyway. The offline suite keeps all provider flags off. The separate [live verification record](TechnicalVerification.md) documents one authorized run. Do not replay it automatically. Verify the single recipient and endpoints privately before any newly authorized run. Count distinct cases across runs because a filtered Surefire run can overwrite earlier class reports.
+## Backend and integration checks
 
-The [verification record](TechnicalVerification.md) covers 56 transport cases, dynamic test overrides and ten cloud setting checks. Run scripts/Test-Environment.ps1 and scripts/Run-BackendTests.ps1 from the root and npm run verify followed by npm run test:e2e:live from frontend. Keep browser runs sequential.
+Use [the handbook](Development.md) for setup. At the root run `.\scripts\Test-Environment.ps1` for parser checks and `.\scripts\Run-BackendTests.ps1` for Maven verify against the isolated test database. Inspect relevant test selectors first. For focused Maven tests use the same scoped test environment, explicit test profile and disabled provider flags as the runner. Never repoint a test at shared dev or local development. Preserve the three startup-order checks.
 
-Use Run-BackendTests.ps1. Playwright live launches test on 18082. The pgvector suite calls real Gemini and stays opt-in. See [Phase 8A setup](SharedDatabase.md).
+Run `npm.cmd run verify` then `npm.cmd run test:e2e:live` from frontend for relevant integration work. The latter owns ports 5174 and 18082 and uses the test database on 5434. No external AI or delivery calls are needed for it.
 
+Provider runs require separate authorization. Verify exact models, endpoints, budget and single approved test mailbox before enabling only the requested suite. The pgvector suite uses real Gemini embeddings. Do not replay [historical verification](TechnicalVerification.md) automatically. Count distinct cases because targeted Surefire reports can overwrite class results.
 
 ## Frontend foundation checks
 
@@ -34,7 +35,7 @@ Acceptance: users cannot access unauthorized workspace/project IDs; task owner a
 
 Use HTTPS in deployment, strict CORS allowlist, parameterized queries, DTO validation, escaped text rendering (no unsafe HTML), CSRF protection for cookie endpoints, JWT expiry, least privilege DB user, secrets in environment variables, no committed keys. Limit request bodies, file uploads and AI concurrency; proposed AI timeout 45 seconds, one retry only for transient failures, no automatic retry of approvals. Rate limit per user (proposed 10 AI requests/minute) and login per IP/account with bounded memory for single-instance MVP. Never log prompts, documents, credentials or tokens by default. Log trace IDs, operation status and latency. Use transactional audit for approvals and sensitive mutations. Enforce project membership before any AI call or retrieval. Provide generic errors externally. Back up database and document volume; document restore steps. No production claims without security testing.
 
-Environment keys: DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SIGNING_KEY (strong random secret or keypair), JWT_ISSUER, FRONTEND_ORIGIN, AI_PROVIDER=groq, GROQ_API_KEY, GROQ_BASE_URL=https://api.groq.com/openai/v1, GROQ_CHAT_MODEL, EMBEDDING_PROVIDER=gemini, GEMINI_API_KEY, EMBEDDING_MODEL=gemini-embedding-001, EMBEDDING_DIMENSIONS=768, DOCUMENT_STORAGE_DIR, SPRING_PROFILES_ACTIVE. Provide .env.example placeholders. Configure local Postgres+pgvector via Docker Compose; use Flyway to create extension with appropriate privileges. Pin tested dependency and container versions; configure model dimension before first migration, require reindex if embedding model changes. Dev seed only under explicit profile. Production: Vercel frontend, Render Docker backend, Supabase PostgreSQL/pgvector and private object storage; optional OCI VM backend. See docs/Deployment.md (repository root). Health endpoint exposes no sensitive details. README includes prerequisites, setup, migrations, test commands, run commands, model configuration, demo credentials and troubleshooting. Do not hardcode provider prices or assume free quota.
+Current development settings are the [20 profile-aware keys](SharedDatabase.md). JWT signing, issuer, frontend origin and document storage settings belong to future implementation and deployment contracts. Pin tested dependency and container versions; configure model dimension before first migration, require reindex if embedding model changes. Dev seed only under explicit profile. Production: Vercel frontend, Render Docker backend, Supabase PostgreSQL/pgvector and private object storage; optional OCI VM backend. See docs/Deployment.md (repository root). Health endpoint exposes no sensitive details. README includes prerequisites, setup, migrations, test commands, run commands, model configuration, safe demo setup and troubleshooting. Do not hardcode provider prices or assume free quota.
 
 
 ## v2 integration checks
@@ -49,7 +50,7 @@ Invitation security, delivery failure and real SMTP/API smoke tests required; se
 Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
 
 ## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending.

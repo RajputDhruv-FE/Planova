@@ -37,18 +37,9 @@ Package `com.planova.backend.email`: EmailProvider (`void send(EmailMessage mess
 - Initial SmtpEmailProviderTest: 9 tests, 1 failure (constructionFailure assumed multiple sender addresses would throw). Corrected test mocks MessagingException from MimeMessage.setFrom(Address); added invalid sender validation test and constructor validation. Corrected suite: 10/10, zero failures/errors/skips, 17.317s. Coverage includes validation, Unicode, multipart, authentication, uncertain delivery/no retry and MIME failure. 
 - EmailProviderLiveTest: multipart verification email received; individual Maven summary not supplied. Developer subsequently confirmed all builds passed and health good. Full regression counts/skips and exact final health JSON not supplied; do not infer every opt-in test ran. Packaging and startup accepted by developer report.
 
-## Reproduction (backend PowerShell)
-```powershell
-$env:RUN_SMTP_TESTS = "true"
-.\mvnw.cmd "-Dtest=GmailSmtpIntegrationTest" clean test
-.\mvnw.cmd "-Dtest=SmtpEmailProviderTest" clean test
-.\mvnw.cmd "-Dtest=EmailProviderLiveTest" test
-$env:RUN_SMTP_TESTS = "false"
-.\mvnw.cmd clean test
-.\mvnw.cmd "-DskipTests" package
-.\mvnw.cmd spring-boot:run
-```
-From another terminal: `Invoke-RestMethod -Uri http://localhost:8080/actuator/health`. Inspect skips and opt-in flags before claiming coverage. Live tests send real emails; run only intentionally. Existing corrected local source is authoritative; do not reinstall the original Phase 6 ZIP (it predates corrections).
+## Reproduction
+
+Follow [Testing](Testing.md) and [Development](Development.md). The standard runner exercises local SMTP unit tests without delivery. Only explicitly authorized live runs may use real mail credentials. Verify the single test recipient privately, use the isolated test profile, enable only the selected suite and restore the environment. SMTP submission does not establish receipt. See [verification](TechnicalVerification.md) for the scoped commands. Preserve the corrected provider source.
 
 ## Remaining work
-Invitation schema, endpoints, authorization, token hashing/rotation, templates, post-commit delivery, persistent status/idempotency and UI are pending; follow Invitations.md. No blind retry after ambiguous SMTP outcome. Production HTTPS API provider selection, quotas, sender verification and deployment tests deferred. Production must not silently use local SMTP; current wiring is local only and production profile isolation is not yet implemented. SPF/DKIM/DMARC and multipart alternatives can improve deliverability, not guarantee inbox placement. No domain purchase or paid service approved. Phase 7: inspect Git repository, secret exclusions and shared checkout, then verify GitHub/Codex workflow before product slices. Phase 8 deployment deferred.
+Invitation schema, endpoints, authorization, token hashing/rotation, templates, post-commit delivery, persistent status/idempotency and UI are pending; follow Invitations.md. No blind retry after ambiguous SMTP outcome. Production HTTPS API provider selection, quotas, sender verification and deployment tests deferred. Production must not silently use local SMTP; current wiring is local only and production profile isolation is not yet implemented. SPF/DKIM/DMARC and multipart alternatives can improve deliverability, not guarantee inbox placement. No domain purchase or paid service approved.

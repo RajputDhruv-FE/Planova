@@ -7,6 +7,10 @@ Approved for development only. Use the existing postgres administrator on planov
 
 Phase 7.5.9 quality infrastructure is approved. Keep Redux preferences separate from TanStack Query server state. The requested route split defers verification screens while retaining the shared provider tree. Keep mocked regression checks independent of the opt-in live backend test. Frontend foundation merged into develop at 9c91527.
 
+## Phase 8A.12 workflow direction
+
+Both developers use the same [prompt](MasterPrompt.md) and [workflow](AgentWorkflow.md). Independent assignments may proceed in parallel. Dependent work follows integration into develop. Routine implementation within approved scope is autonomous. Explicit approval remains required for publication and consequential actions. Kit review and onboarding remain open. Product contracts are unchanged.
+
 ## Team workflow v2.5 — 2026-12-19
 
 Adopt [AgentWorkflow](AgentWorkflow.md) for sequential development and explicit publication approvals. Product decisions remain unchanged.
@@ -34,7 +38,7 @@ Embeddings are a separate concern: do not assume Groq supplies an embedding endp
 | Embeddings | Gemini Developer API, gemini-embedding-001, 768 dimensions, cosine, document/query retrieval task types |
 | Hosting | Vercel frontend, Render Docker backend, Supabase PostgreSQL/pgvector and private Storage |
 | Alternative | OCI Always Free VM if obtained; initially replace backend only |
-| Delivery | GitHub, GitHub Actions, Docker Compose locally |
+| Delivery | GitHub, GitHub Actions, local Docker via [profile scripts](SharedDatabase.md) |
 
 These selections are approved; local AI and database feasibility is verified as recorded in TechnicalVerification.md. Deployment and account quotas remain unverified. Week 1 must verify exact artifacts, BOM, API model availability, account quotas and real smoke tests. No silent substitutions or automatic paid billing. Free-tier target is zero cost, not guaranteed. Use synthetic/non-confidential documents with free Gemini; user screenshot confirms free input and $0.15/million paid, not quotas. Other previously proposed product defaults remain subject to review. No application code is delivered in this kit.
 
@@ -47,7 +51,7 @@ Approved v2.1: emailed project/workspace invites; Gmail SMTP local; HTTPS email 
 Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
 
 ## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending.

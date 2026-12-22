@@ -15,15 +15,6 @@ planova:
 
 Lazy client initialization; one SDK attempt, application maximum two retries for HTTP 500/502/503/504 with 250/500 ms delays. No automatic retry for 400/401/403/404/429 or timeout; reject invalid inputs locally and invalid responses without retry. Separate overall operation deadline remains unimplemented. Do not log keys or document content. Use synthetic/non-confidential data for free-tier verification. Account quota and deployment availability remain unverified.
 
-## Regression commands (PowerShell, backend directory)
+## Regression checks
 
-```powershell
-$env:RUN_GEMINI_TESTS = "true"
-$env:RUN_PGVECTOR_TESTS = "true"
-$env:RUN_GROQ_TESTS = "true"
-.\mvnw.cmd clean test-compile
-.\mvnw.cmd "-Dtest=GeminiDirectSdkVerificationTest,GeminiEmbeddingIntegrationTest,PgVectorIntegrationTest" test
-.\mvnw.cmd "-Dtest=GroqIntegrationTest,GroqStrictSchemaIntegrationTest#testSpringAiWithExplicitSchema" test
-```
-
-Use existing secure environment keys and running Docker database. Expected Gemini/SQL total 42 tests, no skips. Run GroqFailureHandlingTest separately with temporary mock key and restore original in finally. Check temporary table cleanup and actuator health. Live tests consume quota; do not run unnecessarily. No new application source is included in this documentation archive.
+Use [Testing](Testing.md) with the isolated test database. Routine runs disable provider calls. Gemini document and query checks and Gemini-backed pgvector tests require explicit authorization. Scope flags to one run and restore the environment. Use synthetic data and check temporary fixture cleanup. The [verification log](TechnicalVerification.md) preserves the earlier 42-case baseline and the later split between local and live runs.

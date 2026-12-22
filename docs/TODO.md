@@ -1,13 +1,23 @@
 # Planova — Implementation Checklist
 
-Infrastructure only. Phase 8A.10 approved and complete. Phase 8A progress is 10/12 (83.33%). Git staging authorized. Await explicit approval before committing or publishing. Phase 8A.11 has not started. Product checklist unchanged.
+## Foundation status
 
-Track product acceptance separately from technical evidence. P0 = required MVP. P1 = polish after core acceptance. Use [ ] pending, [-] in progress, [x] verified, [~] blocked.
+Phase 8A progress is **11/12 (91.67%)**. Keep infrastructure acceptance separate from the product checklist. Use [ ] pending, [-] in progress, [x] verified, [~] blocked. P0 is required MVP work and P1 is polish after core acceptance.
 
-## Team foundation (2026-12-19)
-- [x] Frontend 7.5 integrated at 9c91527
-- [-] TEAM-2.5 Workflow prepared and guarded backend verification passed on one laptop. Review, integration and second laptop pending.
-- [ ] Confirm individual 7.6–7.9 gates before closure. Phase 8 deferred.
+- [x] Frontend 7.5 integrated at 9c91527 and TEAM-2.5 integrated at 4d176ee
+- [ ] Confirm individual 7.6–7.9 gates before closure. Production deployment deferred.
+- [x] 8A.1–8A.10 approved, shared foundation merged at 5c8eacb
+- [x] 8A.11 Second-laptop environment and persistent test database verified and approved
+- [-] 8A.12 Agent Kit documentation prepared. Await review, integration and two fresh-session onboarding checks.
+
+## Active slice tracking
+
+Use one row per active ID. Record tests and acceptance independently. Keep the same ID in [Progress](Progress.md) and [Handoff](Handoff.md). A mock or one completed layer cannot close a module. Reconcile earlier evidence against each product criterion before selecting pending work.
+
+| ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
+|---|---|---|---|---|---|---|---|---|
+| 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
+| 8A.12 | N/A | N/A | N/A | N/A | Onboarding pending | Documentation checks | Review pending | Local branch |
 
 ## 1. Foundation (P0)
 - [x] P01-01 Initialize Git repository and frontend/backend directories
@@ -118,7 +128,7 @@ Completion requires code, tests, integration and Progress.md evidence.
 Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
 
 ## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending.

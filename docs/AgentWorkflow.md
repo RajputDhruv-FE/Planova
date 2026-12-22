@@ -1,21 +1,58 @@
-# Team workflow v2.5
+# Autonomous development workflow
 
-Start with [the handover](AgentHandover_v2_5.md) and finish with the [report template](TaskReportTemplate.md). Both developers integrate sequentially through develop. This workflow supersedes older setup and coordination instructions.
+Use [onboarding](AgentHandover_v2_5.md) for context and [Handoff](Handoff.md) for the current boundary. Apply this workflow on both laptops. Repository evidence carries work between sessions.
 
-## SCOPE AND TASK SELECTION
-Accept short requests: Implement Authentication backend; Implement Authentication frontend; Implement the complete Authentication module; Verify Authentication integration; Continue backend development; Continue frontend development; Continue. Explicit scope takes priority over automatic task selection. Backend-only includes necessary database, Java, API, security, tests and docs, not React implementation. Frontend-only uses actual backend contracts, implements UI/API client/tests/docs, and does not change backend behavior without approval. Missing APIs are blockers, not permission to invent contracts. Database-only, testing-only, integration-only, bug fixing and documentation-only are also supported. Generic Continue preserves the current scope or selects the highest-priority ready task from the approved roadmap; ask only if scope is genuinely unclear. Check dependencies and do not duplicate completed work. Work on one bounded task or approved batch at a time.
+## Choose one task
 
-## SAFE TEAM SYNCHRONIZATION
-Before each task inspect Git root, branch, status and remote. Fetch with permission, compare local and remote develop, and fast-forward clean develop before creating a descriptive feature branch. Do not blindly pull into a dirty tree, discard changes or switch away from unfinished work. Ask if divergence or ownership is unclear. The other developer continues from merged develop unless an alternate handover is explicitly agreed. Check actual code and docs, not another agent's conversation. Coordinate shared API and Flyway versions; never rewrite applied migrations. Keep local secrets and databases separate. No complex assignment system is needed; developers coordinate directly. Do not assume Git prevents all conflicts.
+1. Honor the latest explicit objective and restrictions. Translate a short instruction into one ID, affected layers, dependencies, acceptance checks and exclusions. Do not require another specification when the repository supplies the answer.
+2. For “Continue”, resume the unfinished assignment first. For “Implement the next pending task” or an unqualified continuation with no active work, check review holds, then use [roadmap](Roadmap.md) ordering, [TODO](TODO.md) priority and prerequisites, [progress](Progress.md), latest handoff and actual tests. Prefer the earliest ready P0 item in the current milestone over polish. Check for already implemented work and pending acceptance. Select the highest-priority ready task and bound it to one independently testable slice. If a hold blocks the next action, report it. Never treat “Continue” as publication approval or permission to start a held module.
+3. State the selected task, evidence of readiness and planned checks. Ask only when missing information materially affects the outcome. If code and an approved contract disagree, record both sources, affected behavior and decision needed. Pause that part and finish safe independent checks.
 
-## IMPLEMENTATION LOOP
-Identify task ID, scope, dependencies, acceptance criteria, affected contracts and test plan. Inspect actual APIs and source before editing. Implement complete behavior within scope, including DTOs, validation, authorization, transactions, migrations, error handling, safe logging, loading/empty/error UI states and tests where applicable. Preserve approved stack and conventions. Preserve invitation-only membership, server-side authorization, one-level subtasks, independent owner/assignee, no double counting, graph versioning, scoped RAG and portable providers where applicable. AI proposes; Java calculates; manager approves. No autonomous AI writes. Redux holds client state; TanStack Query holds server state. No browser secrets or direct database/AI provider calls. Do not implement unrelated features or change product semantics silently.
+## Synchronize and coordinate
 
-## VERIFICATION AND DEBUGGING
-Inspect existing test guards and use safe local fixtures/test databases. Avoid live external AI or email calls by default. Run targeted tests, then relevant regressions. Backend: existing Maven wrapper compile/test/package as appropriate. Frontend: npm run verify; npm run test:e2e:live when backend is available and relevant. Test actual behavior, negative authorization, validation, failures and integration where applicable. Report commands, exit codes, pass/fail/skip counts, coverage scope and real versus mocked tests. Do not weaken tests, exclude code artificially, suppress warnings or fabricate results. If required checks cannot run, mark partial or blocked. Diagnose errors from evidence, correct root causes and rerun checks. Continue independent safe work where possible.
+Follow the [Git sequence](Development.md) before starting a branch. On a same-task branch, inspect the diff and resume it without discarding edits. If unrelated work prevents a clean start, stop before switching or editing. On divergence, report the refs and preserve both sides. Never assume a branch or historic PR is current.
 
-## DOCUMENTATION AND HANDOVER
-Update docs/TODO.md and Progress.md after each task. Track requirements, API contract, database, backend, backend tests, frontend, frontend tests, integration, documentation and Git integration separately where applicable. Use pending, in progress, implemented, verified, blocked and merged accurately. Do not mark a whole module complete after only one layer. Record actual verification in TechnicalVerification.md, decisions in Decisions.md, milestone status in Roadmap.md and changes in relevant API.md, Database.md, Modules.md, Testing.md, UI and architecture docs. Keep docs and code in the same change. Update Handoff.md with completed layers, pending layers, endpoints/methods, DTOs, auth and validation, errors/status codes, migrations, business rules, UI routes, tests, limitations and next action as relevant. Distinguish local verified work from merged work. Preserve teammate updates and historical evidence. Maintain Agent Kit as repository context, not chat memory. A fresh session on either laptop must be able to resume from synchronized files.
+Developers may work independently on separate modules or layers. Coordinate overlapping files, API shape, schema and migration versions directly. No task locks. For dependent sequential work, the first developer verifies, documents and integrates through approved review into develop. The second fast-forwards develop, confirms the merged contract and starts a separate branch. Do not depend on another laptop's unmerged files.
 
-## APPROVAL AND SECURITY BOUNDARIES
-Routine scoped implementation, safe tests, documentation and feature branch creation are authorized. Ask for approval before new dependencies/version changes, stack or approved contract changes, destructive operations, actual secret changes, live AI/email calls, paid resources, service restarts affecting work, publication or deployment. Respect tool permissions. Never print or read actual .env contents for inspection; use the existing loader for authorized execution without logging values. Never commit secrets, generated outputs or private data. Scan candidate content safely; report only sanitized findings. Do not force push, reset, clean or discard user changes. No direct feature work on main. Prepare focused commits and PRs into develop; commit, push and PR creation require explicit authorization unless standing permission is granted. Merge and production deployment always require explicit approval. Squash feature PRs; review long-lived develop-to-main merge strategy before release.
+## Scope of short instructions
+
+| Request | Deliverable and stopping point |
+|---|---|
+| Implement the authentication backend | Implement authorized Java behavior, DTOs, validation, authorization, persistence, applicable migrations and API/database contracts. Test success, errors and isolation. Hand off client needs. Leave React untouched. |
+| Implement the authentication frontend | Inspect approved designs and available API contracts. Implement pages, services, accessible loading, success, empty, validation and error states. Keep client state in Redux and server state in TanStack Query. Test behavior and document missing endpoints. Leave backend business logic untouched. |
+| Database or migration | Inspect schema, history, existing volumes and latest coordinated version. Add a new migration only within scope. Test against isolated local test, document compatibility and hand off consumers. Applying migrations to shared dev requires separate authorization. |
+| Full-stack | Deliver the requested bounded slice across schema, services, API, UI and integration with tests. Stay inside the named behavior. |
+| Complete authentication integration | Verify real contracts, wire the agreed layers and test positive and negative flows. Surface missing product functionality outside the integration assignment. |
+| Verify the current implementation | Compare requirements and code, execute relevant checks and report evidence and gaps. Add tests only within assignment. Request scope expansion before product fixes. |
+| Fix this issue | Reproduce, isolate the cause, fix the smallest affected behavior, add a regression case and verify adjacent paths. |
+| Documentation | Check statements against implementation, scripts and evidence. Check links, examples, scope and secrets. Skip runtime suites when behavior is unchanged and explain why. |
+
+If delivery requires crossing the assigned boundary, describe the dependency, continue independent in-scope work and obtain permission before crossing it. Clearly label mocks and missing integration.
+
+## Implement and verify
+
+- Map approved requirements to observable outcomes, including rejection paths. Inspect existing patterns before editing. Preserve unrelated work and [project invariants](../AGENTS.md). Use reversible local changes.
+- Add meaningful tests with the implementation. Run focused tests early, diagnose from evidence, correct routine defects and rerun affected checks. Preserve failed attempts and fixes in the record. Never relax assertions, security or coverage to get green results.
+- Use [Testing](Testing.md) and [database safeguards](SharedDatabase.md). Run the relevant regression and real local integration checks. Keep provider flags off unless explicitly approved. On unexpected cost, quota or authentication failures stop the affected external run. Never repeat authorized calls merely to regenerate reports.
+- Record commands, working directories, profiles, exit codes, pass/fail/error/skip counts, reasons, mock versus live coverage and untested risks. Separate current execution from developer-reported or historical evidence. If blocked, give the failed step, cause if known, remaining checks and smallest unblocker.
+- Inspect status, tracked diff, new files and staged content as applicable. Check whitespace, secrets, generated artifacts and dependency drift. Review the candidate before requesting publication. Keep secrets, logs and private data out of reports.
+
+## Record the handoff
+
+Update [TODO](TODO.md) after checking results, [Progress](Progress.md) for changed files, failures, evidence and next step, [TechnicalVerification](TechnicalVerification.md) for reproducible results and [Handoff](Handoff.md) for the next session. Update [Roadmap](Roadmap.md) for milestones, [Decisions](Decisions.md) for approved changes and affected contracts with the code. Preserve earlier evidence as history.
+
+Use one row per active slice in TODO. Record the same ID in Progress and Handoff. Distinguish pending, in progress, implemented, verified, blocked, accepted and merged. Mark unaffected fields N/A. Track backend, frontend, database, API, integration, tests and acceptance separately. A verified layer never closes a whole module. Identify the base, branch, integration status, open dependencies and next permitted action.
+
+- **Backend handoff** includes functionality, methods and paths, request/response DTOs, authentication, authorization, validation, error statuses, business rules, migrations, tests, limitations and frontend needs.
+- **Frontend handoff** includes pages and routes, components and services, client/server state, API calls, validation and error behavior, tests, missing backend capabilities and remaining integration.
+- **Receiver** checks the merged implementation against those claims and records any difference before building on it.
+
+Finish with one [task report](TaskReportTemplate.md). Stop at the assigned boundary.
+
+## Authority
+
+Routine scoped edits, local feature branch creation, safe local testing, debugging and documentation are authorized. Respect tool permissions. For a consequential action explain the action, reason, risk and impact, then request the specific missing approval. Reuse explicit authorization only for its stated scope.
+
+Get explicit authorization before expanding scope, changing approved requirements or semantics, changing architecture or technology, introducing or upgrading dependencies, changing credentials or permissions, interrupting unrelated services, destructive operations, external provider tests, real delivery, paid operations, shared cloud access or migrations and deployment. A read-only grant cannot authorize writes.
+
+Commit, push, PR creation and merge each require explicit authorization. Inspect the proposed diff first. Never work directly on main. Do not force push. Never discard changes, delete branches or perform destructive Git operations without explicit authorization. Keep feature PRs targeted at develop and squash after approval. Review release strategy separately before any develop-to-main integration.

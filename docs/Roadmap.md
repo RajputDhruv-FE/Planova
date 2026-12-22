@@ -1,12 +1,12 @@
 # Planova — Roadmap
 
-Phase 8A.1 through 8A.10 are approved and complete. Phase 8A progress is 10/12 milestones (83.33%). Git integration and second-laptop verification remain pending. See [regression evidence](TechnicalVerification.md).
+**Phase 8A · 11/12 approved (91.67%).** Shared database PR #3 merged into develop at `5c8eacb`. Both environments passed [acceptance](TechnicalVerification.md). 8A.11 is complete. 8A.12 prepares the [Agent Kit](ChangeLog_v2_6.md). Final review, integration and onboarding on both laptops are still required. Deployment remains deferred.
 
-Week 1 checkpoint (2026-12-19) — Phases 1–6 have prior local evidence. Frontend 7.5 merged at 9c91527. Team workflow v2.5 awaits integration. Individual 7.6–7.9 gates remain unconfirmed. Phase 8 deployment deferred. See [Handoff](Handoff.md).
+Frontend 7.5 merged at `9c91527` and team workflow v2.5 at `4d176ee`. Individual 7.6–7.9 gates remain unconfirmed. Follow [Handoff](Handoff.md) for current scope. The delivery plan is a planning baseline. Developers coordinate assignments directly.
 
 ## Delivery plan and agent handoff
 
-Week 1: repo, API contract, version compatibility, real AI/embedding spike, DB migrations. Weeks 2–3: auth, workspace, project, membership. Week 4: task/subtask CRUD and Kanban. Week 5: graph engine and visualization. Week 6: AI planner and approval. Weeks 7–8: updates, risk simulation/approval, analytics. Week 9: document ingestion and RAG. Week 10: end-to-end integration. Week 11: security, tests, deployment. Week 12: evaluation, documentation and demo. Member 1 leads React and integration; member 2 leads Spring Boot, AI and graph engine; share schema, API contract and tests. Prioritize planner + graph + risk workflow; if behind, simplify dashboard polish and document coverage, not security or correctness.
+Week 1: repo, API contract, version compatibility, real AI/embedding spike, DB migrations. Weeks 2–3: auth, workspace, project, membership. Week 4: task/subtask CRUD and Kanban. Week 5: graph engine and visualization. Week 6: AI planner and approval. Weeks 7–8: updates, risk simulation/approval, analytics. Week 9: document ingestion and RAG. Week 10: end-to-end integration. Week 11: security, tests, deployment. Week 12: evaluation, documentation and demo. Coordinate React, backend and integration responsibilities for each slice. Share schema, API contracts and tests. Prioritize planner + graph + risk workflow; if behind, simplify dashboard polish and document coverage, not security or correctness.
 
 Deliver source code, Maven wrapper, frontend lockfile, migrations, Compose config, environment template, OpenAPI spec, ER diagram, architecture diagram, test fixtures/results, README, deployment instructions, demo dataset and known limitations. At each milestone report files changed, commands run, actual test results, unresolved blockers and next steps. Do not generate the entire app in one unverified pass. Start with a runnable skeleton and vertical slice, then integrate modules in order. Final demo: create project from brief, approve hierarchical plan, assign children, report delay, show graph impact, approve revision, inspect dashboard and ask a document-grounded question.
 
@@ -34,7 +34,7 @@ Week 1: verify approved versions, Groq strict JSON, Gemini dimensions/task types
 Week 1 SMTP spike; weeks 2–3 invitation implementation; week 11 production API selection and delivery gate. Preserve 12-week target.
 
 ## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending.

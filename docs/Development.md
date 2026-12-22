@@ -1,40 +1,134 @@
-# Planova — Local development
+# Planova developer handbook
 
-Use the new Windows setup for both laptops. Keep legacy DB keys local only. See [Phase 8A setup](SharedDatabase.md).
+Use this chapter with [private configuration and database operations](SharedDatabase.md), [test procedures](Testing.md), [onboarding](AgentHandover_v2_5.md), [team workflow](AgentWorkflow.md) and the [report template](TaskReportTemplate.md). The [verification log](TechnicalVerification.md) is the evidence appendix.
 
+## Evidence and prerequisites
 
-## Frontend workflow
+These examples use Windows PowerShell. Run each block from the stated directory. Both laptops verified shared and local health, read-only cloud inspection, isolated backend regression, frontend verification and isolated live browser testing. The table records observed versions, not required patch upgrades.
 
-From `frontend`, use the lockfile with `npm ci` on a fresh checkout. The verified Windows environment used Node 24.14.1 and npm 11.11.0. Install the matching browser with `npx --no-install playwright install chromium`. This also initializes a missing Playwright cache. Linux runners may need browser system libraries.
+| Tool | Laptop one | Laptop two |
+|---|---|---|
+| JDK | 21.0.10 | 21.0.13.1 |
+| Maven Wrapper | 3.10.2 | 3.10.2 |
+| Node | 24.14.1 | 24.16.0 |
+| npm | 11.11.0 | 11.13.0 |
 
-`npm run dev` serves localhost on 5173. Playwright starts its own Vite on localhost port 5174 and refuses port reuse. Run suites sequentially with permission to terminate child processes. Both servers proxy health to localhost port 8080.
+Use Git with repository access, Windows PowerShell, JDK 21, Node 24 with npm 11, Docker Desktop with the engine running, and Playwright Chromium. Use the checked-in Maven wrapper. Allow access to required registries on first use. Playwright live invokes powershell.exe. Other platforms, a completely fresh install and every literal command sequence below have not been independently exercised on both laptops. Laptop two reused installed tools and frontend dependencies. It verified fresh persistent test provisioning and restart. Provider tests ran only on laptop one under separate authorization.
 
-Use `npm run typecheck`, `npm run lint` and `npm run format:check` for individual checks. `npm run lint:fix` applies ESLint fixes and `npm run format` writes Prettier changes to maintained frontend files. Review edits before committing.
+## Fresh checkout
 
-Run `npm run verify` before review. See [Testing](Testing.md) for unit, coverage, browser and opt-in live commands. Use `npm run build` and `npm run preview` for a local production build and preview.
+In the parent directory, clone once using your own Git credentials through the credential manager.
 
-Open the repository root in VS Code so Codex sees AGENTS.md and docs. Open backend/pom.xml as a Maven project in IntelliJ IDEA; use JDK 21 for project SDK and Maven runner. Both IDEs must use the same Git checkout, not duplicate copies. Assign frontend/backend ownership and coordinate API changes before editing shared files.
+```powershell
+git clone --branch develop https://github.com/RajputDhruv-FE/Planova.git
+Set-Location Planova
+git status -sb
+git rev-parse --show-toplevel
+```
 
-## Agent loop
-Follow [AgentWorkflow](AgentWorkflow.md) and [Handoff](Handoff.md). Use the repository root discovered by Git. Live AI or email checks require explicit approval.
+Open this root in VS Code with Codex. For IntelliJ open `backend/pom.xml` from the same checkout. Select JDK 21 for the project and Maven runner. Set JAVA_HOME to your own JDK directory and place its bin first on PATH. Check the actual shell and wrapper.
 
+```powershell
+git --version
+java -version
+javac -version
+node --version
+npm.cmd --version
+docker version
+docker compose version
+Push-Location backend
+.\mvnw.cmd -v
+Pop-Location
+```
 
-## Historical setup record
+On a fresh checkout only, create the private template without replacing an existing file. Confirm ignore status and that Git lists no tracked private file before filling it in.
 
-The following import and live regression notes are historical. Do not repeat the import or enable live flags during routine checks. See [TechnicalVerification](TechnicalVerification.md) for guarded local checks.
+```powershell
+if (!(Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+git check-ignore .env
+git ls-files -- .env
+```
 
-Use JDK 21, Maven wrapper 3.10.2 wrapper, Spring Boot 4.1.3 and Spring AI 2.0.3 (verify availability and compatibility before scaffolding). Open root in VS Code and backend/pom.xml in IntelliJ. Use dev profile, YAML, port 8080; configure environment variables in IntelliJ run configuration (Spring does not automatically load arbitrary .env files). Local Docker Compose runs PostgreSQL with pgvector; no Ollama. The local startup loader requires Groq and Gemini keys even for database startup. See Deployment.md for production. Use compose.yaml consistently.
+Follow the [20-key table and CA procedure](SharedDatabase.md). In a separate clean shell, install the locked frontend dependencies on first setup. Do not reinstall a working setup merely to check it.
 
+```powershell
+Set-Location frontend
+npm.cmd ci
+npx.cmd --no-install playwright install chromium
+```
 
-## v2.1 — Email invitations
-For an IDE launch, configure private SMTP settings per EmailIntegration.md. Keep SMTP tests opt-in.
+## Existing checkout and Git synchronization
 
+Start at the root. Run one step at a time. Check status first and stop on unrelated edits. Continue a matching active feature in place. For a fresh assignment check the remote and fast-forward clean develop before branching.
 
-## v2.2 technical verification amendment
-Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
+```powershell
+git status -sb
+git remote
+git fetch origin
+git rev-list --left-right --count develop...origin/develop
+```
 
-## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+A nonzero first count means local commits need review. Stop on divergence. With no local-only commits and a clean tree, use the following commands. Confirm both hashes match.
 
-## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+```powershell
+git switch develop
+git pull --ff-only origin develop
+git rev-parse HEAD origin/develop
+```
+
+For a new task only, substitute a descriptive branch name in `git switch -c feature/short-task-name`. Coordinate shared contracts and the next unused migration version against develop and active work. Review `git status --short --untracked-files=all`, `git diff`, `git diff --check` and any staged diff. Inspect new files separately. Follow the [approval and handoff rules](AgentWorkflow.md) for each Git operation. After an approved squash merge, synchronize again. Check the merged tree against the approved change including any intervening work. Leave main and existing branches intact.
+
+For an upgrade preserve the private file, installed tools, credentials, containers and volumes. Compare key names privately with the template. Migrate the legacy three database keys and add seven cloud and test keys using [SharedDatabase](SharedDatabase.md). Check the tool versions above. Reconcile dependencies only when needed and approved. Never replay historical source imports.
+
+## Daily operation
+
+Choose the backend for your task. From the root, with authorized shared access, run `.\scripts\Start-Backend.ps1` for normal dev. It stays in the foreground on 8080. For an independent local database use these commands instead.
+
+```powershell
+.\scripts\Start-Database.ps1
+.\scripts\Start-Backend.ps1 -Profile local
+```
+
+Use one backend on 8080 at a time. In another terminal check `Invoke-RestMethod http://localhost:8080/actuator/health` for UP. Start the frontend in a clean terminal from the root.
+
+```powershell
+Set-Location frontend
+npm.cmd run dev
+```
+
+Open http://localhost:5173. Normal Vite proxies API and health to 8080. For automated browser checks, the mocked suite intercepts health and the isolated live suite starts its own backend on 18082.
+
+Stop foreground processes with Ctrl+C. Stop only unused local containers you own with `docker stop planova-pgvector-compat` or `docker stop planova-postgres`. Leave volumes and the shared cloud service intact. Restart Docker if needed and rerun the matching start scripts. To check persistence after a test database restart, confirm the same named volume and rerun isolated tests. Do not reset the database.
+
+## Checks before handoff
+
+From the root, verify the test container and run the offline provider suite. The test database must be on loopback 5434. The runner also checks it automatically.
+
+```powershell
+.\scripts\Test-Environment.ps1
+.\scripts\Start-TestDatabase.ps1
+.\scripts\Run-BackendTests.ps1
+```
+
+Test-Environment checks parser fixtures and restoration. It does not authenticate your credentials. Run relevant frontend suites sequentially from a separate terminal at the root.
+
+```powershell
+Set-Location frontend
+npm.cmd run verify
+npm.cmd run test:e2e:live
+```
+
+See [Testing](Testing.md) for coverage, live opt-ins and targeted checks. Use [onboarding](AgentHandover_v2_5.md) and the [common prompt](MasterPrompt.md) for subsequent assignments. Record actual results and open dependencies in the [handoff](Handoff.md). Keep product acceptance separate from toolchain readiness.
+
+## Troubleshooting
+
+| Symptom | Safe next check |
+|---|---|
+| Wrong JDK or wrapper startup failure | Compare java, javac and wrapper versions. Correct JAVA_HOME and PATH for the session. Check wrapper cache permissions and approved network access. |
+| Docker config or engine pipe denied | Confirm Docker Desktop is running and the shell has engine access. Use the approved permission path. Do not recreate resources. |
+| Database identity, password or port mismatch | Inspect container names and ports with `docker ps -a --format "{{.Names}} {{.Ports}}"`. Match the expected volume and existing credentials. Never adopt an unrelated service. |
+| Backend exits or returns 503 | Check profile, UTC JVM setting, database readiness and mail connectivity. Local mode still uses external provider settings. Do not disable health checks to claim success. |
+| TLS or cloud inspection failure | Check exact host, CA path and access. Never weaken verify-full. On transient EOF during authorized inspection, confirm no apply flag and retry read-only once if appropriate. Stop on repeated failures or drift. The laptop-two cause is unknown. |
+| Script execution or browser cleanup blocked | Check local policy and process permissions. Use approved access. Check listeners on 5173, 5174, 8080 and 18082. Close only your own abandoned processes. Run suites sequentially and allow cleanup before retrying. |
+| Missing Chromium or frontend dependencies | Verify the lockfile and matching Playwright cache. Follow the frontend setup steps as needed. |
+| Provider quota, authentication or unexpected costs | Stop affected calls. Report sanitized evidence and seek a decision before further external activity. |
