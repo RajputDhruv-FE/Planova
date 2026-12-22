@@ -1,5 +1,7 @@
 # Planova — Architecture
 
+Organize business features under com.planova.backend according to [Backend Coding Standards](BackendCodingStandards.md).
+
 Spring Boot owns all database access. Shared dev uses the Supabase session pooler with verify-full. Local and test use distinct loopback databases. See [Phase 8A setup](SharedDatabase.md).
 
 
@@ -17,7 +19,7 @@ Use React + TypeScript + Vite, Tailwind CSS, React Router, TanStack Query, Axios
 
 Architecture: browser -> REST /api/v1 -> security -> controllers -> feature services -> repositories -> PostgreSQL. AI services call Groq through Spring AI’s OpenAI-compatible chat adapter; vector retrieval uses pgvector. Keep API keys server-side. Use a modular monolith, package by feature, with DTOs rather than serializing entities. Graph engine is pure Java, independent of JPA and AI. Use transactional services for mutations, optimistic locking for edits and database constraints for integrity. Do not hold database transactions open during external AI calls.
 
-Repository: /frontend, /backend, /docs, /infra, compose.yaml, .env.example, README.md. Backend packages com.planova.auth, user, workspace, project, task, subtask, dependency, progress, risk, ai.planner, ai.rag, document, analytics, audit, config, security, exception. Each feature owns controllers, services, repositories, entities and DTOs as applicable. Frontend src/app, routes, features, components, api, types, hooks, utils. Use shared API types generated from OpenAPI or maintained against contract tests.
+Repository: /frontend, /backend, /docs, /infra, compose.yaml, .env.example, README.md. Backend packages com.planova.backend.auth, user, workspace, project, task, subtask, dependency, progress, risk, ai.planner, ai.rag, document, analytics, audit, config, security, exception. Each feature owns controllers, services, repositories, entities and DTOs as applicable. Frontend src/app, routes, features, components, api, types, hooks, utils. Use shared API types generated from OpenAPI or maintained against contract tests.
 
 ## Security, reliability and configuration
 

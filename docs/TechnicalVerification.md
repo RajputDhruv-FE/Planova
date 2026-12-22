@@ -1,5 +1,45 @@
 # Technical verification
 
+## Developer acceptance and evidence review · 2026-12-22
+
+The developer accepted the BCS-01 through AUTH-REF-08 results below. The 15 saved Surefire summaries reconcile to 212 discovered, 179 passed, 33 intentionally skipped and zero failures or errors. No full rerun was needed. All 41 changed or added Java files matched the final implementation content after line-ending and end-of-file whitespace normalization. The current POM matched the packaged Maven descriptor. The JAR contains ModelMapper 3.2.4 and no Lombok. Migration SHA-256 fingerprints match the preservation baseline. API documentation, Postman collection, runtime resources, scripts and frontend are unchanged against cb3b07e.
+
+The proposed local change set contains 16 modifications, 8 removals and 40 additions. No changes are staged. This acceptance does not authorize staging, committing, publication or further product work.
+
+## BCS-01 through AUTH-REF-08 · 2026-12-22
+
+Branch feature/p02-01-registration, local checkpoint cb3b07e. Process-only JDK 21.0.10 in JAVA_HOME and first on PATH. For each row from the root, set process-only MAVEN_ARGS as shown (empty for default) and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1`. This runs wrapper verify, test profile, loopback 5434 with external tests disabled. All rows exited 0 with zero failures and errors. Counts are per run. Full runs skip 4 Groq, 4 Gemini, 14 Gemini-backed pgvector and 11 email cases.
+
+| Task | MAVEN_ARGS | Total | Passed | Skipped |
+|---|---|---:|---:|---:|
+| BCS-02 original application | -Dtest=RegistrationTest,SessionTest | 22 | 22 | 0 |
+| BCS-03 | clean | 207 | 174 | 33 |
+| AUTH-REF-01 | -Dtest=RegistrationTest,SessionTest | 22 | 22 | 0 |
+| AUTH-REF-02 | clean -Dtest=RegistrationTest,SessionTest | 22 | 22 | 0 |
+| AUTH-REF-03 | default | 207 | 174 | 33 |
+| AUTH-REF-04 | -Dtest=RegistrationTest,SessionTest,MappingPolicyTest | 24 | 24 | 0 |
+| AUTH-REF-05 | -Dtest=SessionTest | 16 | 16 | 0 |
+| AUTH-REF-06 | clean | 208 | 175 | 33 |
+| AUTH-REF-07 | clean -Dtest=RegistrationTest,SessionTest,MappingPolicyTest | 24 | 24 | 0 |
+| AUTH-REF-08 | clean -Dtest=PostmanContractTest,RegistrationTest,SessionTest,MappingPolicyTest | 25 | 25 | 0 |
+| AUTH-REF-08 final including additional boundary and rollback cases | clean | 212 | 179 | 33 |
+
+BCS-01 checked links and diff whitespace. BCS-03 source scan found no Lombok usage. From backend, `.\mvnw.cmd dependency:tree '-Dincludes=org.modelmapper:*,org.projectlombok:*,net.bytebuddy:*,org.ow2.asm:*'` exited 0. ModelMapper 3.2.4 compile, Byte Buddy 1.18.17 runtime, matching test agent and ASM 9.11.1 test. No Lombok. Clean packaged artifact contains ModelMapper, V1–V3 and no Lombok, .env or test profile. No additional security starter or formatting plugin.
+
+Final reports include RegistrationTest 8, SessionTest 18, MappingPolicyTest 1, PostmanContractTest 1 and all 95 database safeguards passing. The collection replay exercised all 19 requests and their expected status sequence over actual loopback HTTP using synthetic credentials. No Postman scripts executed. Tests checked strict scalar types, pre-binding 401 vs 400/403 ordering, issued and invalid signed claims, Unicode and byte limits, cookie rejection, duplicate key behavior, ownership isolation, same-name versions, registration and rotation rollback, password rollback and concurrent registration, profile, login, refresh and password changes. Mapping tests checked strict opt-in assignment and Hibernate proxy output. Expected startup guard failures were asserted. Mockito self-attachment and Git line-ending/global-ignore warnings remain.
+
+Flyway validated all three migrations. Source hashes before and after matched the checkpoint. No migration, shared database, external provider, API document, collection, frontend or script changes.
+
+```text
+V1__enable_pgvector.sql A183B9E16FC492735DB807B4C73D765C12B07B330987CAA5E65C3ECA71BACC16
+V2__create_users.sql 73843C19B8984D35F6E6A77DCD1DBC143DBA4F44FFE216FAB18B5741BE12C8B4
+V3__create_refresh_sessions.sql 6DD4AF173EC269A0EE0A545141AF08D5721D1451B88EE01F482FC52F361157AA
+```
+
+## Authentication preservation · 2026-12-22
+
+From the repository root, process-local Java 21.0.10, PowerShell -NoProfile -ExecutionPolicy Bypass -File with scripts/Test-Environment.ps1 and scripts/Run-BackendTests.ps1 each exited 0. Isolated test 127.0.0.1:5434 validated V1–V3, schema current. 200 discovered, 167 passed, zero failures or errors, 33 intentional provider skips. Registration 7/7, session 9/9 and database guards 95/95. All 19 Postman requests parsed. Before and after baseline and checkpoint, SHA-256 matched for the 21 approved files and V1. Local checkpoint cb3b07e0d8ce78d39ac14e625fa2fba178c55fdd matched the reviewed 21-path index and left a clean tree. No shared or external calls.
+
 ## P02-03 · 2026-12-22
 
 From root on JDK 21.0.10, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1` exited 0 twice on test PostgreSQL port 5434. First run 199 total, 166 passed. Final run 200 total, 167 passed. Both had 0 failures/errors and 33 intentionally skipped provider cases. Mockito self-attachment warning remains.

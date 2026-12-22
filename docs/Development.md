@@ -1,5 +1,7 @@
 # Planova developer handbook
 
+For Java conventions and review criteria follow [Backend Coding Standards](BackendCodingStandards.md).
+
 Use this chapter with [private configuration and database operations](SharedDatabase.md), [test procedures](Testing.md), [onboarding](AgentHandover_v2_5.md), [team workflow](AgentWorkflow.md) and the [report template](TaskReportTemplate.md). The [verification log](TechnicalVerification.md) is the evidence appendix.
 
 ## Evidence and prerequisites

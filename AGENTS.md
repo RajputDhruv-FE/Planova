@@ -1,5 +1,7 @@
 # Planova agent instructions
 
+For all backend business work, including Continue, apply [Backend Coding Standards](docs/BackendCodingStandards.md).
+
 Both developers use this entry point. Start each task with the [onboarding checklist](docs/AgentHandover_v2_5.md), [autonomous workflow](docs/AgentWorkflow.md) and [current handoff](docs/Handoff.md). Apply nested instructions where relevant. Finish with the [task report](docs/TaskReportTemplate.md). The current handoff supersedes dated next steps, old import notes and earlier setup recipes.
 
 ## Contracts and boundaries

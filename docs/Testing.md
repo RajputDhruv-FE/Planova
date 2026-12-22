@@ -1,5 +1,11 @@
 # Planova — Testing
 
+Before backend refactoring, characterize API responses, authorization, rollback and race behavior. Recheck them against isolated PostgreSQL following [Backend Coding Standards](BackendCodingStandards.md).
+
+## Authentication equivalence checks
+
+Use the scoped backend runner below with Java 21. To focus locally set process-only MAVEN_ARGS to `-Dtest=RegistrationTest,SessionTest,MappingPolicyTest,PostmanContractTest` in a disposable backend shell. Clear the selector before full regression. RegistrationTest and SessionTest check strict fields, identity, errors, races and rollback against real test PostgreSQL. MappingPolicyTest checks explicit fields. PostmanContractTest reads [the collection](Planova-Auth.postman_collection.json) from this checkout and replays its request data with a random synthetic user and a loopback HTTP client. It does not execute JavaScript or access the configured server. Keep the collection and its expected outcomes synchronized. Check the Postman client separately when scripts change.
+
 ## Backend and integration checks
 
 Use [the handbook](Development.md) for setup. At the root run `.\scripts\Test-Environment.ps1` for parser checks and `.\scripts\Run-BackendTests.ps1` for Maven verify against the isolated test database. Inspect relevant test selectors first. For focused Maven tests use the same scoped test environment, explicit test profile and disabled provider flags as the runner. Never repoint a test at shared dev or local development. Preserve the three startup-order checks.

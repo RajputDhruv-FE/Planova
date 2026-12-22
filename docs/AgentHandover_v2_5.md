@@ -1,5 +1,7 @@
 # Onboarding and resuming work
 
+Before backend assignments or resuming backend work, read [Backend Coding Standards](BackendCodingStandards.md).
+
 This permanent checklist retains its original filename for existing links. Use it on either laptop and after a fresh session. No previous chat is required. For environment and team procedures, the handbook and workflow supersede legacy setup sections in the reference specification. The product requirements still apply.
 
 1. Open one checkout for both IDEs. Locate it with `git rev-parse --show-toplevel`. Read [AGENTS.md](../AGENTS.md), applicable nested instructions, the [workflow](AgentWorkflow.md) and [handoff](Handoff.md). Check branch, status, remote and local changes before switching or editing.

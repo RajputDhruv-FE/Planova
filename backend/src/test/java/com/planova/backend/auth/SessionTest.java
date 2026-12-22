@@ -1,26 +1,69 @@
 package com.planova.backend.auth;
 
+import com.planova.backend.auth.dto.response.UserProfileResponse;
+import com.planova.backend.auth.entity.User;
+import com.planova.backend.auth.mapper.UserMapper;
+import com.planova.backend.auth.security.AccessTokens;
+import com.planova.backend.auth.security.RefreshTokens;
+import com.planova.backend.auth.service.RegistrationService;
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import java.net.CookieManager;
 import java.net.URI;
-import java.net.http.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.*;
-import java.util.concurrent.*;
-import org.junit.jupiter.api.*;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.*;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.ObjectMapper;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "server.address=127.0.0.1")
@@ -29,30 +72,38 @@ class SessionTest {
     private static final String ROOT = "/api/v1/auth/";
     private static final String ORIGIN = "http://127.0.0.1:18082";
     private static final String COOKIE = "planova_refresh";
-    @Autowired JdbcClient jdbc;
-    @Autowired RegistrationService registrations;
-    @Autowired AccessTokens tokens;
-    @Autowired ObjectMapper mapper;
+    private final JdbcClient jdbc;
+    private final RegistrationService registrations;
+    private final AccessTokens tokens;
+    private final ObjectMapper mapper;
     private MockMvc mvc;
     private final String email = UUID.randomUUID() + "@example.invalid";
     private long user;
 
+    @Autowired
+    SessionTest(JdbcClient jdbc, RegistrationService registrations, AccessTokens tokens, ObjectMapper mapper) {
+        this.jdbc = jdbc;
+        this.registrations = registrations;
+        this.tokens = tokens;
+        this.mapper = mapper;
+    }
+
     @Test
     void loopbackClientReusesRotatedCookies(@LocalServerPort int port) throws Exception {
         String base = "http://127.0.0.1:" + port + ROOT;
-        try (var client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build()) {
+        try (HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager()).build()) {
             String body = mapper.writeValueAsString(Map.of("email", email, "password", "test-password"));
-            var login = HttpRequest.newBuilder(URI.create(base + "login")).header("Origin", ORIGIN)
+            HttpRequest login = HttpRequest.newBuilder(URI.create(base + "login")).header("Origin", ORIGIN)
                     .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
-            var rotate = HttpRequest.newBuilder(URI.create(base + "refresh")).header("Origin", ORIGIN)
+            HttpRequest rotate = HttpRequest.newBuilder(URI.create(base + "refresh")).header("Origin", ORIGIN)
                     .POST(HttpRequest.BodyPublishers.noBody()).build();
-            for (var request : List.of(login, rotate, rotate)) {
-                var result = client.send(request, HttpResponse.BodyHandlers.ofString());
+            for (HttpRequest request : List.of(login, rotate, rotate)) {
+                HttpResponse<String> result = client.send(request, HttpResponse.BodyHandlers.ofString());
                 assertEquals(200, result.statusCode());
                 String access = mapper.readTree(result.body()).get("accessToken").stringValue();
-                var me = HttpRequest.newBuilder(URI.create(base + "me"))
+                HttpRequest me = HttpRequest.newBuilder(URI.create(base + "me"))
                         .header("Authorization", "Bearer " + access).GET().build();
-                var profile = client.send(me, HttpResponse.BodyHandlers.ofString());
+                HttpResponse<String> profile = client.send(me, HttpResponse.BodyHandlers.ofString());
                 assertEquals(200, profile.statusCode());
                 assertEquals(email, mapper.readTree(profile.body()).get("email").stringValue());
             }
@@ -62,7 +113,7 @@ class SessionTest {
     @BeforeEach
     void setup(@Autowired WebApplicationContext context) {
         mvc = MockMvcBuilders.webAppContextSetup(context).build();
-        user = Long.parseLong(registrations.register("Ada", email, "test-password").orElseThrow().id());
+        user = Long.parseLong(registrations.register("Ada", email, "test-password").getId());
     }
 
     @AfterEach
@@ -76,17 +127,179 @@ class SessionTest {
                 .content(mapper.writeValueAsString(Map.of("email", address, "password", password))));
     }
 
+    @Test
+    void errorPrecedenceAndStrictFields() throws Exception {
+        String bearer = "Bearer " + tokens.issue(user);
+        mvc.perform(patch(ROOT + "me").contentType("application/json").content("{"))
+                .andExpect(status().isUnauthorized()).andExpect(header().string("WWW-Authenticate", "Bearer"))
+                .andExpect(jsonPath("$.code").value("INVALID_ACCESS_TOKEN"));
+        mvc.perform(get(ROOT + "me").header("Authorization", bearer, bearer))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get(ROOT + "me").header("Authorization", "Bearer " + tokens.issue(Long.MAX_VALUE)))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post(ROOT + "login").contentType("application/json").content("{"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
+        mvc.perform(post(ROOT + "login").contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("ORIGIN_DENIED"));
+        mvc.perform(post(ROOT + "refresh").header("Origin", ORIGIN, ORIGIN)).andExpect(status().isForbidden());
+        for (String version : List.of("\"0\"", "null", "true", "1.0", "-1", "[]", "{}", "9223372036854775808")) {
+            mvc.perform(patch(ROOT + "me").header("Authorization", bearer).contentType("application/json")
+                    .content("{\"name\":\"Valid\",\"version\":" + version + "}"))
+                    .andExpect(status().is(422)).andExpect(jsonPath("$.fieldErrors.version").exists())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.traceId").isString())
+                    .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
+        }
+        for (String value : List.of("true", "12345678", "null", "{}", "[]")) {
+            mvc.perform(post(ROOT + "change-password").header("Authorization", bearer)
+                    .contentType("application/json").content("{\"currentPassword\":\"test-password\",\"newPassword\":" + value + "}"))
+                    .andExpect(status().is(422)).andExpect(jsonPath("$.fieldErrors.newPassword").exists());
+        }
+        mvc.perform(patch(ROOT + "me").header("Authorization", bearer).contentType("application/json")
+                .content("{\"name\":\"First\",\"name\":\"Last\",\"id\":\"42\",\"role\":\"admin\",\"version\":0}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Last"))
+                .andExpect(jsonPath("$.id").value(Long.toString(user))).andExpect(jsonPath("$.length()").value(4));
+    }
+
+    @Test
+    void whitespaceAndByteLimits() throws Exception {
+        String auth = "Bearer " + tokens.issue(user);
+        change(auth, "test-password", "1234567").andExpect(status().is(422));
+        change(auth, "test-password", " abcdef ").andExpect(status().isNoContent());
+        login(email, "abcdef").andExpect(status().isUnauthorized());
+        login(email, " abcdef ").andExpect(status().isOk());
+    }
+
+    @Test
+    void rotationRollsBackTogether(@Autowired PlatformTransactionManager manager) throws Exception {
+        Cookie original = start();
+        mvc.perform(post(ROOT + "refresh").header("Origin", ORIGIN).cookie(original, original))
+                .andExpect(status().isUnauthorized());
+        new TransactionTemplate(manager).executeWithoutResult(tx -> {
+            assertDoesNotThrow(() -> refresh(original).andExpect(status().isOk()));
+            tx.setRollbackOnly();
+        });
+        assertEquals(1, jdbc.sql("SELECT count(*) FROM refresh_sessions WHERE user_id = ?")
+                .param(user).query(Integer.class).single());
+        refresh(original).andExpect(status().isOk());
+    }
+
+    @Test
+    void simultaneousProfileUpdatesHaveOneWinner() throws Exception {
+        String bearer = "Bearer " + tokens.issue(user);
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            Callable<Integer> update = () -> {
+                gate.await(5, TimeUnit.SECONDS);
+                return mvc.perform(patch(ROOT + "me").header("Authorization", bearer).contentType("application/json")
+                        .content("{\"name\":\"Updated\",\"version\":0}")).andReturn().getResponse().getStatus();
+            };
+            Future<Integer> first = pool.submit(update);
+            Future<Integer> second = pool.submit(update);
+            assertEquals(List.of(200, 409), java.util.stream.Stream.of(first.get(), second.get()).sorted().toList());
+        }
+    }
+
+    @Test
+    void oldPasswordLoginCannotSurviveChange() throws Exception {
+        String bearer = "Bearer " + tokens.issue(user);
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            Future<Integer> old = pool.submit(() -> {
+                gate.await(5, TimeUnit.SECONDS);
+                return login(email, "test-password").andReturn().getResponse().getStatus();
+            });
+            gate.await(5, TimeUnit.SECONDS);
+            change(bearer, "test-password", "replacement").andExpect(status().isNoContent());
+            assertTrue(List.of(200, 401).contains(old.get()));
+        }
+        assertEquals(0, jdbc.sql("SELECT count(*) FROM refresh_sessions WHERE user_id = ? AND revoked_at IS NULL")
+                .param(user).query(Integer.class).single());
+    }
+
+    @Test
+    void wrongCookieAndBadInputDoNotConsumeTheLiveSession() throws Exception {
+        Cookie original = start();
+        refresh(new Cookie(COOKIE, "invalid")).andExpect(status().isUnauthorized());
+        refresh(new Cookie(COOKIE, "a".repeat(43))).andExpect(status().isUnauthorized());
+        mvc.perform(post(ROOT + "logout").header("Origin", "http://localhost:5173/").cookie(original))
+                .andExpect(status().isForbidden()).andExpect(header().doesNotExist("Set-Cookie"));
+        refresh(original).andExpect(status().isOk());
+    }
+
+    @Test
+    void sameNameStillAdvancesVersionAndPasswordChangeRollsBackAsOneUnit(
+            @Autowired PlatformTransactionManager manager) throws Exception {
+        String bearer = "Bearer " + tokens.issue(user);
+        mvc.perform(patch(ROOT + "me").header("Authorization", bearer).contentType("application/json")
+                .content("{\"name\":\"Ada\",\"version\":0}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+        Cookie initial = start();
+        new TransactionTemplate(manager).executeWithoutResult(tx -> {
+            assertDoesNotThrow(() -> change(bearer, "test-password", "replacement")
+                    .andExpect(status().isNoContent()));
+            tx.setRollbackOnly();
+        });
+        refresh(initial).andExpect(status().isOk());
+        login(email, "test-password").andExpect(status().isOk());
+        mvc.perform(get(ROOT + "me").header("Authorization", bearer))
+                .andExpect(jsonPath("$.version").value(1));
+    }
+
+    @Test
+    void rejectsSignedInvalidClaims() throws Exception {
+        JwtEncoder encoder =
+                (JwtEncoder) ReflectionTestUtils
+                        .getField(tokens, "encoder");
+        Instant now = Instant.now();
+        for (String bad : List.of("issuer", "subject", "expiration")) {
+            JwtClaimsSet claims =
+                    JwtClaimsSet.builder()
+                            .issuer(bad.equals("issuer") ? "other" : "planova")
+                            .subject(bad.equals("subject") ? "0" : Long.toString(user))
+                            .issuedAt(now.minusSeconds(120))
+                            .expiresAt(bad.equals("expiration") ? now.minusSeconds(1) : now.plusSeconds(120)).build();
+            String value = encoder.encode(JwtEncoderParameters.from(
+                    JwsHeader.with(
+                            MacAlgorithm.HS256).build(), claims)).getTokenValue();
+            mvc.perform(get(ROOT + "me").header("Authorization", "Bearer " + value))
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Test
+    void mapsHibernateReferenceAndRollsBackRegistration(
+            @Autowired PlatformTransactionManager manager,
+            @Autowired UserMapper profiles,
+            @Autowired EntityManager entities) {
+        String address = "rollback-" + email;
+        new TransactionTemplate(manager).executeWithoutResult(tx -> {
+            long id = Long.parseLong(registrations.register("Proxy", address, "test-password").getId());
+            entities.clear();
+            User reference =
+                    entities.getReference(User.class, id);
+            UserProfileResponse response = profiles.toProfile(reference);
+            assertEquals(Long.toString(id), response.getId());
+            assertEquals("Proxy", response.getName());
+            assertEquals(address, response.getEmail());
+            assertEquals(0L, response.getVersion());
+            tx.setRollbackOnly();
+        });
+        assertEquals(0, jdbc.sql("SELECT count(*) FROM users WHERE email = ?")
+                .param(address).query(Integer.class).single());
+    }
+
     private ResultActions refresh(Cookie cookie) throws Exception {
         return mvc.perform(post(ROOT + "refresh").header("Origin", ORIGIN).cookie(cookie));
     }
 
     private Cookie start() throws Exception {
-        var response = login(email.toUpperCase(Locale.ROOT), "test-password")
+        MockHttpServletResponse response = login(email.toUpperCase(Locale.ROOT), "test-password")
                 .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.expiresIn").value(900)).andExpect(jsonPath("$.tokenType").value("Bearer"))
                 .andExpect(jsonPath("$.length()").value(3)).andReturn().getResponse();
         String access = mapper.readTree(response.getContentAsString()).get("accessToken").stringValue();
-        var jwt = tokens.verify(access);
+        Jwt jwt = tokens.verify(access);
         assertEquals(Long.toString(user), jwt.getSubject());
         assertEquals(Duration.ofMinutes(15), Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()));
         assertThrows(JwtException.class, () -> new AccessTokens().verify(access));
@@ -98,7 +311,7 @@ class SessionTest {
         assertEquals("/api/v1/auth", cookie.getPath());
         assertTrue(cookie.getMaxAge() > 604700 && cookie.getMaxAge() <= 604800);
         assertTrue(jdbc.sql("SELECT token_hash FROM refresh_sessions WHERE user_id = ?")
-                .param(user).query(String.class).single().equals(SessionService.hash(cookie.getValue())));
+                .param(user).query(String.class).single().equals(RefreshTokens.hash(cookie.getValue())));
         return cookie;
     }
 
@@ -147,7 +360,7 @@ class SessionTest {
     void profileUsesVersionAndIsolatesAccounts() throws Exception {
         String auth = "Bearer " + tokens.issue(user);
         long other = Long.parseLong(registrations.register("Other", "other-" + email, "test-password")
-                .orElseThrow().id());
+                .getId());
         try {
             mvc.perform(get(ROOT + "me").header("Authorization", auth))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(4))
@@ -196,18 +409,18 @@ class SessionTest {
     void rotationCannotEscapeConcurrentPasswordChange() throws Exception {
         Cookie cookie = start();
         String auth = "Bearer " + tokens.issue(user);
-        var gate = new CyclicBarrier(2);
-        try (var pool = Executors.newFixedThreadPool(2)) {
-            var rotation = pool.submit(() -> {
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            Future<MockHttpServletResponse> rotation = pool.submit(() -> {
                 gate.await(5, TimeUnit.SECONDS);
                 return refresh(cookie).andReturn().getResponse();
             });
-            var update = pool.submit(() -> {
+            Future<Integer> update = pool.submit(() -> {
                 gate.await(5, TimeUnit.SECONDS);
                 return change(auth, "test-password", "replacement").andReturn().getResponse().getStatus();
             });
             assertEquals(204, update.get());
-            var result = rotation.get();
+            MockHttpServletResponse result = rotation.get();
             if (result.getStatus() == 200) {
                 refresh(result.getCookie(COOKIE)).andExpect(status().isUnauthorized());
             } else {
@@ -221,14 +434,14 @@ class SessionTest {
     @Test
     void concurrentRefreshHasOneWinner() throws Exception {
         Cookie cookie = start();
-        var gate = new CyclicBarrier(2);
-        try (var pool = Executors.newFixedThreadPool(2)) {
+        CyclicBarrier gate = new CyclicBarrier(2);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
             Callable<Integer> attempt = () -> {
                 gate.await(5, TimeUnit.SECONDS);
                 return refresh(cookie).andReturn().getResponse().getStatus();
             };
-            var first = pool.submit(attempt);
-            var second = pool.submit(attempt);
+            Future<Integer> first = pool.submit(attempt);
+            Future<Integer> second = pool.submit(attempt);
             assertEquals(List.of(200, 401), java.util.stream.Stream.of(first.get(), second.get()).sorted().toList());
         }
     }

@@ -1,5 +1,7 @@
 # Shared Codex prompt
 
+For backend assignments and Continue, apply [Backend Coding Standards](BackendCodingStandards.md).
+
 Use the same text in either checkout. Replace the last line with the assignment, or omit it for orientation only. In an active session, a short follow-up is enough.
 
 ```text

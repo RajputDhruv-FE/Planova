@@ -18,9 +18,20 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 |---|---|---|---|---|---|---|---|---|
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
 | 8A.12 | N/A | N/A | N/A | N/A | Onboarding records pending | Documentation checks | Review pending | Merged 75b0995 |
-| P02-01 | Implemented | N/A | V2 test only | Implemented | MockMvc + PostgreSQL | See TechnicalVerification | Pending | feature/p02-01-registration, unmerged |
-| P02-02 | Verified | N/A | V3 test only | Verified | MockMvc, loopback HTTP and PostgreSQL | 4 session tests passed | Pending | feature/p02-01-registration, unmerged |
-| P02-03 | Verified | N/A | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL | 9 session tests passed cumulatively | Pending | feature/p02-01-registration, unmerged |
+| P02-01 | Verified | N/A | V2 test only | Verified | MockMvc + PostgreSQL | 8 registration tests | Pending | Checkpoint cb3b07e, unmerged |
+| P02-02 | Verified | N/A | V3 test only | Verified | MockMvc, loopback HTTP and PostgreSQL | See TechnicalVerification | Pending | Checkpoint cb3b07e, unmerged |
+| P02-03 | Verified | N/A | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL | 18 session tests cumulatively | Pending | Checkpoint cb3b07e, unmerged |
+| BCS-01 | Standards verified | N/A | N/A | N/A | Agent Kit | Links and whitespace | Accepted | Uncommitted on cb3b07e |
+| BCS-02 | Verified | N/A | Test | Contract | Isolated | 22 focused | Accepted | Uncommitted on cb3b07e |
+| BCS-03 | Verified | N/A | Test | Unchanged | Isolated | 207 total | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-01 | Verified | N/A | Test | Verified | Isolated | 22 focused | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-02 | Verified | N/A | Test | Verified | Isolated | 22 focused | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-03 | Verified | N/A | Test | Verified | Isolated | 207 total | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-04 | Verified | N/A | V2 | Verified | Isolated | 24 focused | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-05 | Verified | N/A | V2/V3 | Verified | Isolated | 16 focused | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-06 | Verified | N/A | V2/V3 | Verified | Isolated | 208 total | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-07 | Verified | N/A | Test | Verified | Isolated | 24 focused | Accepted | Uncommitted on cb3b07e |
+| AUTH-REF-08 | Verified | N/A | V1–V3 | Verified | Isolated | 212 total | Accepted | Uncommitted on cb3b07e |
 
 ## 1. Foundation (P0)
 - [x] P01-01 Initialize Git repository and frontend/backend directories

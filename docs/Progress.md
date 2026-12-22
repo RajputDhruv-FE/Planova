@@ -1,5 +1,27 @@
 # Planova progress
 
+## Developer acceptance and pre-commit review · 2026-12-22
+
+The developer formally accepted all 11 tasks listed below and their implementation exceptions. The [accepted regression](TechnicalVerification.md) recorded 212 discovered, 179 passed, 33 intentional skips and zero failures or errors. This review updated only acceptance records. Work remains local on cb3b07e. Await explicit staging and commit authorization. P02-04 and earlier acceptance gates remain open.
+
+## Backend standards and authentication refactoring · 2026-12-22
+
+Started from the approved 21-file local checkpoint cb3b07e on feature/p02-01-registration, parent 75b0995. Each step below is local. See [verification](TechnicalVerification.md) for before/after evidence and [handoff](Handoff.md) for the review boundary.
+
+- **BCS-01** — Permanent standards and Agent Kit entry points. Links and whitespace.
+- **BCS-02** — Characterization on original implementation. 22 focused.
+- **BCS-03** — ModelMapper allowlist and removal of unused Lombok. 207 total.
+- **AUTH-REF-01** — Six public POJOs with strict JSON field checks. 22 focused.
+- **AUTH-REF-02** — Service interfaces, constructor injection and shared BCrypt. 22 focused.
+- **AUTH-REF-03** — Domain failures and central auth REST advice. 207 total.
+- **AUTH-REF-04** — User entity, atomic registration and proxy mapping. 24 focused.
+- **AUTH-REF-05** — Conditional profile edit and locked password change. 16 focused.
+- **AUTH-REF-06** — Refresh entity, session repository and atomic consumption. 208 total.
+- **AUTH-REF-07** — Verified subject, Origin policy, cookie and token components. 24 focused.
+- **AUTH-REF-08** — Loopback collection replay and final equivalence review. Final suite.
+
+Reorganized the eight original auth files under auth subpackages, added config beans and removed unused Lombok in backend/pom.xml. Extended RegistrationTest and SessionTest, added MappingPolicyTest and PostmanContractTest. Linked BackendCodingStandards.md from AGENTS, README, onboarding, MasterPrompt, workflow, architecture, development, testing and decisions. No migration, frontend, shared environment or provider change. Review before publishing or starting P02-04.
+
 ## P02-03 · 2026-12-22
 
 Continued feature/p02-01-registration from 75b0995. Added ProfileController and ProfileService. Updated SessionController and SessionService for cookie logout and user locking during session issuance. Extended SessionTest, Postman, API, Database, TODO, verification and handoff. Two backend builds passed. Review P02-03 before P02-04. No new dependencies, migrations or frontend work.
