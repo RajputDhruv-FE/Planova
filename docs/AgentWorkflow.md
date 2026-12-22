@@ -1,5 +1,7 @@
 # Autonomous development workflow
 
+When choosing or resuming backend work, including Continue, apply [Backend Coding Standards](BackendCodingStandards.md).
+
 Use [onboarding](AgentHandover_v2_5.md) for context and [Handoff](Handoff.md) for the current boundary. Apply this workflow on both laptops. Repository evidence carries work between sessions.
 
 ## Choose one task

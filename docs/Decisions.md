@@ -1,5 +1,23 @@
 # Planova — Decisions
 
+The developer formally accepted [Backend Coding Standards](BackendCodingStandards.md) and the authentication refactoring on 2026-12-22. Acceptance covers BCS-01 through BCS-03 and AUTH-REF-01 through AUTH-REF-08, including ModelMapper 3.2.4 adoption, unused Lombok removal and the documented exceptions below. The accepted approach uses feature packages, separate POJOs, service interfaces with constructor injection, centralized MVC error handling and Spring Data JPA with specialized atomic SQL behind repositories.
+
+## Authentication implementation conventions · 2026-12-22
+
+ModelMapper 3.2.4 passed the Java 21 build, explicit property allowlist, proxy and response checks. Use it for the approved user-to-profile type map with server ID conversion by hand. Authentication requests and secrets remain manually handled. Removed unused Lombok dependency and compiler processor entries after source checks and clean build verification. No new security starter or formatter.
+
+Spring Data handles entity lookup and session creation. Repository fragments retain JDBC for conflict-safe insertion and conditional session consumption with RETURNING in the service transaction. Native modifying queries preserve PostgreSQL wall time and explicit version increments even for unchanged names. Native user locks preserve the tested lock modes. Password changes keep the two-field command, exclusive lock and transactional session revocation. See [API](API.md).
+
+Use the internal immutable session result, consumed-session projection and normalized email constraint target only inside the module. Keep the existing pre-binding bearer check for profile requests. One auth-scoped advice maps typed failure reasons to the existing problem responses. These choices avoid adding security dependencies or altering other controllers.
+
+## P02-02 development sessions
+
+Approved V3 and Boot-managed spring-security-oauth2-jose on the current branch. Use a per-process HS256 key and 15-minute JWTs. Restart invalidates access tokens. Opaque rotation uses a seven-day absolute deadline, hashed storage, HttpOnly SameSite=Strict cookies and mandatory Origin checks. The approved HTTP exception for local/test loopback supersedes the earlier proposed dev exception. Shared dev requires HTTPS. Production signing keys, origins and topology remain deferred.
+
+## P02-01 registration
+
+Approved Boot-managed spring-security-crypto with BCrypt cost 12, unchanged HTTP security, V2 users, public registration with a 201 safe profile and no session, 422 validation and 409 duplicate email including the account enumeration tradeoff. See [API](API.md).
+
 Approved for development only. Use the existing postgres administrator on planova-dev despite DDL and RLS bypass risks. Restricted roles are deferred to production preparation. See [Phase 8A setup](SharedDatabase.md).
 
 
@@ -17,7 +35,7 @@ Adopt [AgentWorkflow](AgentWorkflow.md) for sequential development and explicit 
 
 ## Decisions to confirm before implementation
 
-The product scope and separate task/subtask design are agreed. Proposed defaults needing review: JWT refresh approach, role permissions, archive policy, calendar-day CPM and virtual summary-node semantics, upload limits and severity thresholds. These defaults are intentionally specified so a development agent can proceed with a coherent MVP, but they are not evidence of prior user approval or production validation. No application code has been built or tested by this document.
+The product scope and separate task/subtask design are agreed. Role permissions, archive policy, calendar-day CPM and virtual summary-node semantics, upload limits and severity thresholds remain proposed defaults requiring review.
 
 ## Groq LLM integration (approved provider update)
 

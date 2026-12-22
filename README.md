@@ -1,5 +1,7 @@
 # Planova
 
+Backend contributors should read [Backend Coding Standards](docs/BackendCodingStandards.md).
+
 Planova is a project management and dependency risk analysis application under development. The repository contains the Java 21 Spring Boot backend, React TypeScript frontend and PostgreSQL/pgvector development foundation. Product acceptance is tracked separately.
 
 ## Start here
