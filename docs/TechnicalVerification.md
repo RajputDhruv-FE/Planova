@@ -1,4 +1,39 @@
-# Technical verification — updated 2026-12-19
+# Technical verification
+
+Use [Development](Development.md) and [Testing](Testing.md) for current commands. Earlier sections below are historical results. Superseded profiles, next steps and live flags must not be replayed.
+
+## Phase 8A.12 · documentation checks on the preparation branch
+
+The preparation session compared the earlier team branch with its integrated tree using `git diff --stat feature/team-handover-v2-5 4d176ee`. No differences. `git fetch origin` confirmed the synchronized baseline 5c8eacb. The review used inline PowerShell checks for relative links, file references, script syntax and parameters, npm scripts, the 20 environment keys in template order, 18 report fields and preservation of 71 existing product checklist entries. The candidate scan checked credential patterns and configured secret values without recording them. `.\scripts\Test-Environment.ps1` and `git diff --check` passed. No application, Docker, cloud or live regression rerun was needed for documentation-only changes.
+
+Manual workflow review covered a held “Continue”, a backend-to-frontend handoff, a missing endpoint, conflicts and publication boundaries. These checks are distinct from real onboarding. After authorized integration, record the merged revision, reviewer, outcome, discrepancies and resolution for each fresh session here.
+
+| Onboarding | Merged kit revision | Result |
+|---|---|---|
+| Laptop one | Pending | Pending |
+| Laptop two | Pending | Pending |
+
+## Phase 8A.11 · approved second-laptop acceptance
+
+Developer-supplied evidence, accepted for the second laptop. No application tests were repeated during Agent Kit preparation. PR #3 integrated the shared database at develop `5c8eacb`. Laptop two matched origin/develop with a clean working tree and needed no tracked source changes.
+
+- Java 21.0.13.1, Maven Wrapper 3.10.2, Node 24.16.0 and npm 11.13.0 verified. Existing tools and frontend dependencies reused.
+- Private environment upgraded from 13 to 20 variables. Existing local database and provider credentials preserved. Private file remained excluded from Git. Supabase CA configured and secure JDBC verify-full verified.
+- Initial cloud inspection encountered EOFException. The identical read-only retry succeeded. Root cause unknown. V1 validated with zero pending migrations. Shared dev and offline local backend health both UP.
+- Fresh persistent isolated database provisioned on 5434 with PostgreSQL 17.10 and pgvector 0.8.2. Stop, restart and persistence verified. Existing Docker containers and volumes preserved.
+- Temporary frontend execution permissions, process and port issues were resolved. No unresolved second-laptop setup blockers. No cloud migrations or unauthorized live calls.
+
+| Approved results | Laptop one | Laptop two |
+|---|---:|---:|
+| Backend passed | 184 | 151 |
+| Frontend unit passed | 120 | 120 |
+| Mocked browser passed | 10 | 10 |
+| Isolated live browser passed | 1 | 1 |
+| Total passed | 315 | 282 |
+| Intentionally skipped | 0 | 33 |
+| Failures and errors | 0 | 0 |
+
+Laptop two intentionally excluded Groq, Gemini, Gemini-backed pgvector and SMTP provider tests. Its report supplied outcomes, not per-command exit codes. Do not infer new provider authorization. Saved Supabase Data API state, applying shared migrations with the controlled workflow and production least privilege remain pending. Mockito dynamic-agent, Vite chunk-size and Git line-ending warnings remain open. Both laptops still need the separate Agent Kit onboarding check after integration.
 
 ## 2026-12-21 Phase 8A.10 consolidated regression
 
@@ -57,23 +92,7 @@ Fetched develop contains frontend foundation 9c91527. The 120 unit, 10 mocked br
 
 JAVA_HOME selected JDK 24 and PATH resolved Oracle javapath. Both java and javac reported 24.0.2. Selected installed JDK 21.0.10 for this process only. The sandbox wrapper failed with “Cannot index into a null array” and “Cannot start maven from wrapper” (exit 1). Docker config and engine pipe access were denied. Approved access succeeded without installation. Exact wrapper failure cause remains unisolated. Docker Compose v2.39.1-desktop.1, docker version server 28.3.2 and docker compose ps --services --status running showed postgres.
 
-In a separate backend PowerShell session from Git root, set JAVA_HOME to the discovered JDK 21 directory. Check test guards before reuse. Use the existing local development DB only.
-
-```powershell
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-javac -version
-Set-Location backend
-.\mvnw.cmd -v
-.\mvnw.cmd -o compile
-$ErrorActionPreference = 'Stop'
-. ..\scripts\Load-Environment.ps1
-if ($env:DB_URL -notmatch '^jdbc:postgresql://(localhost|127\.0\.0\.1):5433/planova$') { throw 'Local DB guard' }
-$env:RUN_GEMINI_TESTS = $env:RUN_GROQ_TESTS = $env:RUN_SMTP_TESTS = $env:RUN_PGVECTOR_TESTS = 'false'
-$env:SPRING_FLYWAY_ENABLED = 'false'
-$ErrorActionPreference = 'Continue'
-.\mvnw.cmd -o verify
-$LASTEXITCODE
-```
+The former local database test recipe was retired. Use the isolated runner in [Testing](Testing.md).
 
 Wrapper 3.10.2 reported Java 21.0.10. Version and incremental compile succeeded (exit 0, classes current). First verification shell exited 1 when redirected Mockito stderr met Stop. Rerun with Continue and filtered console output propagated Maven exit 0. Mockito self-attachment, dynamic agent and JVM class sharing warnings remain. Surefire reported 90 total, 57 passed (10 SMTP unit, 24 Gemini local, 22 Groq loopback, 1 Spring context), zero failures/errors, 33 skipped (11 SMTP, 4 Gemini, 4 Groq, 14 pgvector). No live provider calls, migration validation or backend coverage claim. Offline mode requires cached artifacts. Close this session after verification to discard process overrides.
 

@@ -1,4 +1,14 @@
-# Planova — Development handover
+# Planova progress
+
+## Current milestone · 2026-12-21
+
+Phase 8A.11 approved and complete. **11/12 milestones (91.67%).** PR #3 squash-merged into develop at 5c8eacb. Both development environments accepted. Laptop two verified persistent test provisioning and restart, 282 passes and 33 intentional provider skips. See [reported evidence](TechnicalVerification.md) for transient issues and limits.
+
+8A.12 in progress on `feature/phase-8a-12-agent-kit`. Documentation only. Updated the entry points, onboarding, workflow, report, handbook, setup and tracking records. Added [common prompt](MasterPrompt.md) and [change record](ChangeLog_v2_6.md). Backend, frontend, API, database and product acceptance unchanged. Git fetch and v2.5 comparison, PowerShell documentation checks, Test-Environment.ps1 and git diff --check passed (exit 0). Review found stale import, live provider, Compose and port guidance. Corrected those instructions and clarified priority wording. Runtime regression was outside this documentation-only change. Next action is review, then authorized integration and two onboarding checks. See [handoff](Handoff.md).
+
+## Historical session log
+
+Earlier status and next steps below describe their own dates.
 
 2026-12-21 Phase 8A.10. Reviewed 29 modified and 11 new files. Added three refresh-order tests in PlanovaBackendApplicationTests. Fixed inspection pool initialization and sanitized diagnostics in CloudMigration. Updated Testing, TechnicalVerification, Roadmap, TODO, Progress and Handoff. All 184 distinct backend cases passed across offline and authorized live runs. Frontend 120 unit, 10 mocked browser and 1 live browser passed. First inspection failed with one connection, two passed. See [commands and limitations](TechnicalVerification.md). Developer approved 8A.10. Phase 8A progress is 10/12 (83.33%). Updated Roadmap, TODO, Handoff and Progress for integration. Git ls-remote confirmed develop at 4d176ee. Review the explicit git add list, staged diff and credential audit before authorizing a commit. Phase 8A.11 has not started.
 
@@ -11,7 +21,7 @@ Status: local technical foundation phases 1–6 verified by developer-reported t
 
 Technical foundation: 6/8 phases (75%, equally weighted); not product completion.
 
-## Current milestone
+## Historical milestone
 Week 1 — Frontend 7.5 merged. See [current handoff](Handoff.md) before using older entries.
 
 ## 2026-12-19 — TEAM-2.5 on feature/team-handover-v2-5
@@ -36,7 +46,8 @@ Week 1 — Frontend 7.5 merged. See [current handoff](Handoff.md) before using o
 
 ## Session log template
 - Date / developer / branch:
-- Checklist IDs:
+- Checklist IDs and scope:
+- Backend / frontend / database / API / integration / test / acceptance / Git status:
 - Files changed:
 - Commands and actual results:
 - Decisions and contract changes:

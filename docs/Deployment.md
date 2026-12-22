@@ -4,7 +4,7 @@ Shared dev has administrator access. Production requires restricted roles and an
 
 
 ## Approved topology
-Vercel serves React/Vite; Render runs a single Dockerized Spring Boot backend; Supabase hosts PostgreSQL with pgvector and private document storage. Groq and Gemini are external APIs. GitHub Actions runs CI. Local development uses Docker Compose for PostgreSQL and local file storage, IntelliJ for backend and VS Code for frontend. No AI inference server. Target zero cost; verify current limits, eligibility, sleep, storage and billing before provisioning. Never enable paid resources without approval.
+Vercel serves React/Vite; Render runs a single Dockerized Spring Boot backend; Supabase hosts PostgreSQL with pgvector and private document storage. Groq and Gemini are external APIs. GitHub Actions runs CI. Development uses the profiles and Docker scripts in [SharedDatabase](SharedDatabase.md). Local file storage is the development target. Use IntelliJ for backend and VS Code for frontend. No AI inference server. Target zero cost; verify current limits, eligibility, sleep, storage and billing before provisioning. Never enable paid resources without approval.
 
 ## Deployment sequence
 1. Create Supabase project, enable pgvector with appropriate privileges, configure TLS JDBC connection (verify IPv4/pooler compatibility and migration permissions), run Flyway and use least-privilege runtime credentials. Create private bucket; backend alone holds storage credentials. Test backup/restore.
@@ -31,7 +31,7 @@ Production HTTPS email API required; select provider before release. Render free
 Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
 
 ## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending.
