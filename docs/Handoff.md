@@ -1,18 +1,27 @@
-# Backend standards and authentication refactoring · Accepted, awaiting Git authorization
+# Development ready · PR #5 integrated
 
-Branch feature/p02-01-registration. The approved P02-01 to P02-03 checkpoint is cb3b07e0d8ce78d39ac14e625fa2fba178c55fdd. Subsequent work is local and unstaged. BCS-01, BCS-02, BCS-03, AUTH-REF-01, AUTH-REF-02, AUTH-REF-03, AUTH-REF-04, AUTH-REF-05, AUTH-REF-06, AUTH-REF-07 and AUTH-REF-08 were formally accepted by the developer on 2026-12-22, including the implementation exceptions and regression evidence. See [standards](BackendCodingStandards.md), [individual records](Progress.md) and [evidence](TechnicalVerification.md).
+Develop at 0ad0678314a035abc1c1f3d7c843bf948ae02fd5 includes P02-01 through P02-03 and the 11 technically accepted BCS and AUTH-REF tasks. Both developers synchronized. Shared Supabase is current through V3 and the dev startup check passed. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
 
-Stop for explicit staging and commit authorization. Recheck all paths including new files before staging. Technical acceptance covers only these 11 tasks. Product acceptance and integration remain separate. A generic Continue must preserve the hold. No publication, shared migration, provider calls or P02-04. Keep previous foundation gates open. The API and V1–V3 are unchanged. ModelMapper uses explicit user response fields. Native locks and conditional statements remain in repositories. See [implementation choices](Decisions.md).
+The project owner accepted the reconciliation and confirmed successful teammate onboarding. No general review hold remains. Phase 8A stays at 11/12 pending the remaining onboarding evidence and explicit 8A.12 acceptance. The 7.6–7.9 criteria remain unmapped. See [evidence gaps](TechnicalVerification.md). These records do not block independent product work.
 
-## Preserved product handoff
+## Next assignments
 
-Explicit backend assignment on feature/p02-01-registration from develop 75b0995. Local and unmerged. Agent Kit #4 integrated. Keep 8A.12 acceptance separate pending both onboarding records. Foundation criteria 7.6–7.9 remain unmapped.
+Use the [common prompt](MasterPrompt.md) with one layer and task per checkout. Start separate branches from synchronized develop. Coordinate overlapping records, API changes and migration versions directly.
+
+- **Backend P02-04** — Apply [backend standards](BackendCodingStandards.md). Start with login throttling and HTTP 429 behavior, then verify existing Origin, transport and cookie protections for login, refresh and logout. Confirm unspecified policy values before relying on them. Keep React out of scope.
+- **Frontend P02-01** — Start with the public registration form, typed client and contract-based tests. Continue separately with P02-02 login and session handling and P02-03 profile, password and logout work. These are the auth portions of P08-04 and P08-05. Preserve the foundation routes and leave backend policy to Java.
+
+The merged P02-01–03 [API](API.md) and [collection](Planova-Auth.postman_collection.json) support parallel client development. P01-07 OpenAPI schemas and generated examples are required before live frontend integration. Defer checks that rely on new throttling or changed cookie behavior until P02-04 is integrated. Use [approved transport rules](Decisions.md) for shared dev. Workspace behavior depends on P02-05. Mocked checks cannot establish product acceptance.
+
+For dependent changes, the producer verifies and documents the contract and integrates through authorized review. The receiver fast-forwards develop and checks the merged contract before consuming it. Follow [workflow approvals](AgentWorkflow.md) for publication, shared access, providers and other consequential operations.
+
+## Integrated backend handoff
 
 Public POST /api/v1/auth/register takes name, email and password. See [API](API.md) for validation and 400/409/422 problems. Returns 201 id (string), name, normalized email and version. No automatic login. The future client should handle duplicate and field errors and require separate login. No frontend work performed.
 
-Transactional insert with BCrypt cost 12 and atomic email uniqueness. V2 creates users. Test profile only verified against isolated PostgreSQL. Shared dev needs separately approved migration before use. See [verification](TechnicalVerification.md) for MockMvc and regression evidence.
+Transactional insert with BCrypt cost 12 and atomic email uniqueness. V2 creates users. Isolated tests cover registration. Shared startup verified schema compatibility. See [verification](TechnicalVerification.md) for MockMvc and regression evidence.
 
-P02-02 adds public POST /api/v1/auth/login with email and password and POST /api/v1/auth/refresh with a single-use cookie. Both require Origin. See [API](API.md) for 200 responses and 400/401/403 errors. Keep access tokens in memory, send credentials, serialize refresh and sign in again after failed rotation. V3 depends on V2. Both remain local. Test with the [Postman collection](Planova-Auth.postman_collection.json).
+P02-02 adds public POST /api/v1/auth/login with email and password and POST /api/v1/auth/refresh with a single-use cookie. Both require Origin. See [API](API.md) for 200 responses and 400/401/403 errors. Keep access tokens in memory, send credentials, serialize refresh and sign in again after failed rotation. V3 depends on V2. Test with the [Postman collection](Planova-Auth.postman_collection.json).
 
 P02-03 adds bearer-authenticated GET /api/v1/auth/me, PATCH /api/v1/auth/me (name and version) and POST /api/v1/auth/change-password (currentPassword and newPassword). POST /api/v1/auth/logout uses Origin and the refresh cookie. See [API](API.md) for validation and 400/401/403/409/422 responses. Handle stale versions by reloading. Discard access tokens on 204 and sign in again after password change. No new migration, frontend changes or deployment. See [test evidence](TechnicalVerification.md).
 

@@ -1,12 +1,22 @@
 # Planova progress
 
+## Development readiness · 2026-12-23
+
+The project owner accepted the PR #5 reconciliation and confirmed successful teammate onboarding. Independent authentication work can proceed under the [handoff](Handoff.md). Backend P02-04 and frontend P02-01 are ready for separate assignments. P01-07 schemas and examples precede live frontend integration. No product or release acceptance changed.
+
+## PR #5 reconciliation · 2026-12-23
+
+Squash merge 0ad0678 integrated P02-01 through P02-03, BCS-01–03 and AUTH-REF-01–08 into develop. Both developers synchronized. Shared V2 and V3 applied, Flyway current and dev startup healthy. See [verification](TechnicalVerification.md). Product acceptance remains pending.
+
+Phase 8A remains 11/12. PR #4 integrated the kit at 75b0995. See [verification](TechnicalVerification.md) for the owner confirmation and remaining 8A.12 evidence. The individual 7.6–7.9 criteria still need an approved mapping.
+
 ## Developer acceptance and pre-commit review · 2026-12-22
 
-The developer formally accepted all 11 tasks listed below and their implementation exceptions. The [accepted regression](TechnicalVerification.md) recorded 212 discovered, 179 passed, 33 intentional skips and zero failures or errors. This review updated only acceptance records. Work remains local on cb3b07e. Await explicit staging and commit authorization. P02-04 and earlier acceptance gates remain open.
+The developer formally accepted all 11 tasks listed below and their implementation exceptions. The [accepted regression](TechnicalVerification.md) recorded 212 discovered, 179 passed, 33 intentional skips and zero failures or errors. This review updated only acceptance records. PR #5 subsequently integrated the reviewed changes. P02-04 and earlier acceptance gates remain open.
 
 ## Backend standards and authentication refactoring · 2026-12-22
 
-Started from the approved 21-file local checkpoint cb3b07e on feature/p02-01-registration, parent 75b0995. Each step below is local. See [verification](TechnicalVerification.md) for before/after evidence and [handoff](Handoff.md) for the review boundary.
+Started from the approved 21-file local checkpoint cb3b07e on feature/p02-01-registration, parent 75b0995. Steps below describe pre-merge work. See [verification](TechnicalVerification.md) for before/after evidence and [handoff](Handoff.md) for the review boundary.
 
 - **BCS-01** — Permanent standards and Agent Kit entry points. Links and whitespace.
 - **BCS-02** — Characterization on original implementation. 22 focused.
@@ -20,7 +30,7 @@ Started from the approved 21-file local checkpoint cb3b07e on feature/p02-01-reg
 - **AUTH-REF-07** — Verified subject, Origin policy, cookie and token components. 24 focused.
 - **AUTH-REF-08** — Loopback collection replay and final equivalence review. Final suite.
 
-Reorganized the eight original auth files under auth subpackages, added config beans and removed unused Lombok in backend/pom.xml. Extended RegistrationTest and SessionTest, added MappingPolicyTest and PostmanContractTest. Linked BackendCodingStandards.md from AGENTS, README, onboarding, MasterPrompt, workflow, architecture, development, testing and decisions. No migration, frontend, shared environment or provider change. Review before publishing or starting P02-04.
+Reorganized the eight original auth files under auth subpackages, added config beans and removed unused Lombok in backend/pom.xml. Extended RegistrationTest and SessionTest, added MappingPolicyTest and PostmanContractTest. Linked BackendCodingStandards.md from AGENTS, README, onboarding, MasterPrompt, workflow, architecture, development, testing and decisions. No migration, frontend, shared environment or provider change. P02-04 remains pending.
 
 ## P02-03 · 2026-12-22
 
@@ -34,11 +44,11 @@ Continued the approved local authentication branch from 75b0995. Added Boot-mana
 
 Explicit module assignment after Agent Kit integration. Synced develop at 75b0995 and created feature/p02-01-registration. Added Boot-managed spring-security-crypto in backend/pom.xml, RegistrationController, RegistrationService, V2__create_users.sql and RegistrationTest. Updated API, Database, Decisions, TODO, TechnicalVerification and Handoff. No frontend or shared DB changes. First regression output pipeline stopped early after six registration passes. See TechnicalVerification for rerun status. Review registration before publication. P02-02 needs a refresh design decision.
 
-## Current milestone · 2026-12-21
+## Foundation history · 2026-12-21
 
 Phase 8A.11 approved and complete. **11/12 milestones (91.67%).** PR #3 squash-merged into develop at 5c8eacb. Both development environments accepted. Laptop two verified persistent test provisioning and restart, 282 passes and 33 intentional provider skips. See [reported evidence](TechnicalVerification.md) for transient issues and limits.
 
-8A.12 in progress on `feature/phase-8a-12-agent-kit`. Documentation only. Updated the entry points, onboarding, workflow, report, handbook, setup and tracking records. Added [common prompt](MasterPrompt.md) and [change record](ChangeLog_v2_6.md). Backend, frontend, API, database and product acceptance unchanged. Git fetch and v2.5 comparison, PowerShell documentation checks, Test-Environment.ps1 and git diff --check passed (exit 0). Review found stale import, live provider, Compose and port guidance. Corrected those instructions and clarified priority wording. Runtime regression was outside this documentation-only change. Next action is review, then authorized integration and two onboarding checks. See [handoff](Handoff.md).
+8A.12 was prepared on `feature/phase-8a-12-agent-kit`. Documentation only. Updated the entry points, onboarding, workflow, report, handbook, setup and tracking records. Added [common prompt](MasterPrompt.md) and [change record](ChangeLog_v2_6.md). Backend, frontend, API, database and product acceptance unchanged. Git fetch and v2.5 comparison, PowerShell documentation checks, Test-Environment.ps1 and git diff --check passed (exit 0). Review found stale import, live provider, Compose and port guidance. Corrected those instructions and clarified priority wording. Runtime regression was outside this documentation-only change. PR #4 subsequently merged the kit. See [handoff](Handoff.md).
 
 ## Historical session log
 

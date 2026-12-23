@@ -27,7 +27,7 @@ Phase 7.5.9 quality infrastructure is approved. Keep Redux preferences separate 
 
 ## Phase 8A.12 workflow direction
 
-Both developers use the same [prompt](MasterPrompt.md) and [workflow](AgentWorkflow.md). Independent assignments may proceed in parallel. Dependent work follows integration into develop. Routine implementation within approved scope is autonomous. Explicit approval remains required for publication and consequential actions. Kit review and onboarding remain open. Product contracts are unchanged.
+Both developers use the same [prompt](MasterPrompt.md) and [workflow](AgentWorkflow.md). Independent assignments may proceed in parallel. Dependent work follows integration into develop. Routine implementation within approved scope is autonomous. Explicit approval remains required for publication and consequential actions. The owner accepted the PR #5 reconciliation and confirmed teammate onboarding. Outstanding [phase evidence](TechnicalVerification.md) does not suspend eligible development. Product contracts are unchanged.
 
 ## Team workflow v2.5 — 2026-12-19
 
