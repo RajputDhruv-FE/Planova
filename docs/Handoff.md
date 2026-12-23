@@ -6,10 +6,14 @@ The project owner accepted the reconciliation and confirmed successful teammate 
 
 ## Next assignments
 
+P02-02 correction on the current registration branch pending review. Shared dev now accepts the same loopback HTTP origins as local and test. Restart the backend to pick up the change. See [API](API.md) and [verification](TechnicalVerification.md). No shared login was performed during verification.
+
 Use the [common prompt](MasterPrompt.md) with one layer and task per checkout. Start separate branches from synchronized develop. Coordinate overlapping records, API changes and migration versions directly.
 
 - **Backend P02-04** — Apply [backend standards](BackendCodingStandards.md). Start with login throttling and HTTP 429 behavior, then verify existing Origin, transport and cookie protections for login, refresh and logout. Confirm unspecified policy values before relying on them. Keep React out of scope.
-- **Frontend P02-01** — Start with the public registration form, typed client and contract-based tests. Continue separately with P02-02 login and session handling and P02-03 profile, password and logout work. These are the auth portions of P08-04 and P08-05. Preserve the foundation routes and leave backend policy to Java.
+- **Frontend P02-01** — Local branch `feature/p02-01-frontend-registration` from `1bd84d6` adds public `/register` and navigation. React Hook Form and Zod validate inputs. The TanStack mutation posts through Axios to `/api/v1/auth/register` without retries. It checks the 201 profile, handles 400/409/422 and connection errors, and clears the form on success without creating a session. Manual checks reported complete.
+- **Frontend P02-02** — Same local branch adds `/login`, linked from registration and navigation. Credentialed POST login and refresh use the browser Origin. Redux stores status only. An in-memory bearer and tab-local storage hint support expiry rotation and reload. Refresh calls share one promise within a tab. Failed rotation requires sign-in. Developer reported login working.
+- **Frontend P02-03** — Account menu links to protected `/profile` and offers Sign out. TanStack Query loads GET /auth/me. PATCH sends name and version and reloads on conflict. Password confirmation stays local. Session writes queue behind refresh without automatic replay. Successful password change or logout clears the token, timer, tab hint and cached profile. Failed logout offers retry. See [verification](TechnicalVerification.md). Review pending. Preserve foundation routes.
 
 The merged P02-01–03 [API](API.md) and [collection](Planova-Auth.postman_collection.json) support parallel client development. P01-07 OpenAPI schemas and generated examples are required before live frontend integration. Defer checks that rely on new throttling or changed cookie behavior until P02-04 is integrated. Use [approved transport rules](Decisions.md) for shared dev. Workspace behavior depends on P02-05. Mocked checks cannot establish product acceptance.
 

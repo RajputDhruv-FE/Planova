@@ -20,6 +20,7 @@ export default defineConfig({
         'src/api/client.ts',
         'src/api/errors.ts',
         'src/api/health.ts',
+        'src/api/registration.ts',
         'src/app/queryClient.ts',
         'src/app/queryKeys.ts',
         'src/app/store.ts',

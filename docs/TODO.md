@@ -18,9 +18,9 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 |---|---|---|---|---|---|---|---|---|
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
 | 8A.12 | N/A | N/A | N/A | N/A | Teammate onboarding confirmed by owner | Documentation checks | Phase acceptance pending | Merged 75b0995 |
-| P02-01 | Verified | N/A | V2 test + shared dev | Verified | MockMvc + PostgreSQL | 8 registration tests | Pending | Merged #5 at 0ad0678 |
-| P02-02 | Verified | N/A | V3 test + shared dev | Verified | MockMvc, loopback HTTP and PostgreSQL | See TechnicalVerification | Pending | Merged #5 at 0ad0678 |
-| P02-03 | Verified | N/A | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL | 18 session tests cumulatively | Pending | Merged #5 at 0ad0678 |
+| P02-01 | Verified | Registration implemented | V2 test + shared dev | Verified | MockMvc + PostgreSQL, live UI pending P01-07 | 8 backend tests and client contract tests | Pending | Backend merged #5, frontend on feature/p02-01-frontend-registration |
+| P02-02 | Verified | Login and session handling implemented | V3 test + shared dev | Verified | MockMvc, loopback HTTP and PostgreSQL, live UI pending P01-07 | See TechnicalVerification | Pending | Backend merged #5, frontend on feature/p02-01-frontend-registration |
+| P02-03 | Verified | Profile and account controls implemented | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL, live UI pending P01-07 | See TechnicalVerification | Pending | Backend merged #5, frontend on feature/p02-01-frontend-registration |
 | BCS-01 | Standards verified | N/A | N/A | N/A | Agent Kit | Links and whitespace | Accepted | Merged #5 at 0ad0678 |
 | BCS-02 | Verified | N/A | Test | Contract | Isolated | 22 focused | Accepted | Merged #5 at 0ad0678 |
 | BCS-03 | Verified | N/A | Test | Unchanged | Isolated | 207 total | Accepted | Merged #5 at 0ad0678 |
@@ -46,10 +46,13 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 
 P02-01–03 checkmarks cover the merged backend only. Product acceptance is pending. See [handoff](Handoff.md) for the parallel assignments and integration dependencies.
 
-- [ ] Frontend P02-01 registration, then P02-02 login and session handling and P02-03 account controls (auth scope of P08-04 and P08-05)
+- [-] Frontend P02-01 registration implemented, live verification and acceptance pending
+- [-] Frontend P02-02 login and session handling, live verification and acceptance pending
+- [-] Frontend P02-03 account controls implemented, live verification and acceptance pending (auth scope of P08-04 and P08-05)
 - [ ] Verify real client integration after the P01-07 schemas and examples are available. Verify P02-04-dependent behavior against its merged contract.
 
 ### Backend
+- [x] P02-02 loopback HTTP correction for shared dev. Review pending. P02-04 remains separate.
 - [x] P02-01 Register with BCrypt password hashing
 - [x] P02-02 Login JWT and refresh rotation
 - [x] P02-03 Logout and profile/password changes

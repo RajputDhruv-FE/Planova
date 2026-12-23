@@ -1,4 +1,5 @@
 export const queryKeys = {
+  profile: ['account', 'profile'] as const,
   foundation: {
     all: ['foundation'] as const,
 

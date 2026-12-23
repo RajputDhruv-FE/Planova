@@ -4,6 +4,8 @@ Before backend refactoring, characterize API responses, authorization, rollback 
 
 ## Authentication equivalence checks
 
+OriginPolicyTest uses mock requests and mock profile names without loading shared dev. Run it through the isolated backend runner. SessionTest covers cookie rotation and transport behavior with the test database.
+
 Use the scoped backend runner below with Java 21. To focus locally set process-only MAVEN_ARGS to `-Dtest=RegistrationTest,SessionTest,MappingPolicyTest,PostmanContractTest` in a disposable backend shell. Clear the selector before full regression. RegistrationTest and SessionTest check strict fields, identity, errors, races and rollback against real test PostgreSQL. MappingPolicyTest checks explicit fields. PostmanContractTest reads [the collection](Planova-Auth.postman_collection.json) from this checkout and replays its request data with a random synthetic user and a loopback HTTP client. It does not execute JavaScript or access the configured server. Keep the collection and its expected outcomes synchronized. Check the Postman client separately when scripts change.
 
 ## Backend and integration checks

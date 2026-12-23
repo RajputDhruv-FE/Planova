@@ -12,7 +12,9 @@ Use the internal immutable session result, consumed-session projection and norma
 
 ## P02-02 development sessions
 
-Approved V3 and Boot-managed spring-security-oauth2-jose on the current branch. Use a per-process HS256 key and 15-minute JWTs. Restart invalidates access tokens. Opaque rotation uses a seven-day absolute deadline, hashed storage, HttpOnly SameSite=Strict cookies and mandatory Origin checks. The approved HTTP exception for local/test loopback supersedes the earlier proposed dev exception. Shared dev requires HTTPS. Production signing keys, origins and topology remain deferred.
+Approved V3 and Boot-managed spring-security-oauth2-jose on the current branch. Use a per-process HS256 key and 15-minute JWTs. Restart invalidates access tokens. Opaque rotation uses a seven-day absolute deadline, hashed storage, HttpOnly SameSite=Strict cookies and mandatory Origin checks. Production signing keys, origins and topology remain deferred.
+
+On 2026-12-23 the owner approved extending the existing loopback HTTP exception to shared dev, superseding the HTTPS-only rule for that profile. See [API](API.md) for exact restrictions. Local HTTP carries credentials without transport encryption and omits Secure on the refresh cookie. Keep development servers private to the machine. Production still requires HTTPS and Supabase still requires verify-full.
 
 ## P02-01 registration
 

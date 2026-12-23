@@ -100,6 +100,8 @@ npm.cmd run dev
 
 Open http://localhost:5173. Normal Vite proxies API and health to 8080. For automated browser checks, the mocked suite intercepts health and the isolated live suite starts its own backend on 18082.
 
+For shared dev, restart the backend after updating the [Origin policy](API.md). Use the exact localhost URL above with Vite on the same machine. Do not expose the proxy over LAN or tunnels. A 403 ORIGIN_DENIED is a transport or Origin failure before credential validation.
+
 Stop foreground processes with Ctrl+C. Stop only unused local containers you own with `docker stop planova-pgvector-compat` or `docker stop planova-postgres`. Leave volumes and the shared cloud service intact. Restart Docker if needed and rerun the matching start scripts. To check persistence after a test database restart, confirm the same named volume and rerun isolated tests. Do not reset the database.
 
 ## Checks before handoff

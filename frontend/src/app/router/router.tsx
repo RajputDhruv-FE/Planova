@@ -17,6 +17,18 @@ export const router = createBrowserRouter([
         element: <HomePage />,
       },
       {
+        path: 'profile',
+        Component: lazy(() => import('@/routes/ProfilePage')),
+      },
+      {
+        path: 'login',
+        Component: lazy(() => import('@/routes/LoginPage')),
+      },
+      {
+        path: 'register',
+        Component: lazy(() => import('@/routes/RegisterPage')),
+      },
+      {
         path: 'foundation',
         Component: lazy(() => import('@/routes/FoundationPage')),
       },
