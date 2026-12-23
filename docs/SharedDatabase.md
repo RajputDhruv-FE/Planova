@@ -2,6 +2,8 @@
 
 ## Acceptance checks
 
+The [development HTTP exception](Decisions.md) covers loopback session requests only. It does not change Supabase TLS verify-full, shared access approvals, migration controls or test isolation.
+
 Run ` .\scripts\Start-Database.ps1 -Isolated -ProvisionProbe ` with loopback 15434 free. This creates a uniquely named temporary container with the pinned test image, an ephemeral password and memory-backed data. It checks TCP readiness and SQL identity and stops only that probe. Docker automatically removes it. Existing 5433 and 5434 services remain in place. Normal test creation uses persistent storage. Laptop two verified fresh persistent provisioning and restart.
 
 The loader temporarily masks unrelated inherited database and provider credentials. Inspection sets JDBC readOnlyMode to always and requires PostgreSQL transaction_read_only to be on. Review the reported pending count. The application rejects conflicting profile sources even if a higher priority source masks them.

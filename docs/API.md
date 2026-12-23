@@ -27,7 +27,9 @@ Send POST `/api/v1/auth/login` with JSON string fields email and password. Send 
 
 Both return 200 with accessToken (signed JWT), tokenType (Bearer) and expiresIn (900 seconds), Cache-Control no-store and a replacement HttpOnly SameSite=Strict cookie scoped to /api/v1/auth. Keep access tokens in memory. Refresh has an absolute seven-day deadline. Serialize refresh calls. Only one concurrent use can succeed. After a lost rotation response, log in again.
 
-Invalid credentials or missing, expired, consumed or invalid refresh cookie return 401 INVALID_CREDENTIALS. Malformed login JSON returns 400 MALFORMED_REQUEST. Disallowed transport or missing, multiple or untrusted origins return 403 ORIGIN_DENIED. The local/test HTTP exception requires a loopback peer and localhost or 127.0.0.1 host. Allowed HTTP origins are 127.0.0.1:18082 and localhost ports 5173, 5174 and 8080. HTTPS allows https://localhost:5173 and sets Secure. No production origin is configured.
+Invalid credentials or missing, expired, consumed or invalid refresh cookie return 401 INVALID_CREDENTIALS. Malformed login JSON returns 400 MALFORMED_REQUEST. Disallowed transport or missing, multiple or untrusted origins return 403 ORIGIN_DENIED.
+
+Login, refresh and logout allow HTTP only with exactly one active profile (dev, local or test), a loopback peer and a localhost or 127.0.0.1 host. Allowed HTTP origins are 127.0.0.1:18082 and localhost ports 5173, 5174 and 8080. HTTP omits Secure. HTTPS allows https://localhost:5173 and sets Secure. No production origin is configured.
 
 ### P02-01 registration
 

@@ -1,5 +1,21 @@
 # Planova progress
 
+## Frontend P02-03 · 2026-12-23
+
+Developer reported login working after the HTTP correction. Continued on `feature/p02-01-frontend-registration` from `1bd84d6`. Added ProfilePage and profile browser tests. Updated session client and tests, shared profile schema, query keys, router, RootLayout and LoginPage. No backend, migration or dependency changes in this slice. See [verification](TechnicalVerification.md). Review pending.
+
+## P02-02 shared dev transport · 2026-12-23
+
+On the existing authentication branch, updated OriginPolicy and added OriginPolicyTest after reproducing the reported 403. See [decision](Decisions.md) and [test results](TechnicalVerification.md). No migration, frontend or database settings changed for this fix.
+
+## Frontend P02-02 · 2026-12-23
+
+The developer reported completing manual registration checks and requested the next task. Continued on `feature/p02-01-frontend-registration` from `1bd84d6` with the uncommitted P02-01 changes intact. Added LoginPage, the session API and Redux status slice, unit and mocked browser tests. Updated main, store, router, RootLayout and the registration success link. No backend or database changes. See [verification](TechnicalVerification.md). P02-03 remains separate.
+
+## Frontend P02-01 · 2026-12-23
+
+Branch `feature/p02-01-frontend-registration` from `1bd84d6`. Added RegisterPage, the registration API client and unit and Playwright tests. Updated the router, RootLayout navigation and Vitest coverage list. No backend, schema or dependency changes. See [verification](TechnicalVerification.md) for browser startup issues and results. Review and live integration after P01-07 remain pending.
+
 ## Development readiness · 2026-12-23
 
 The project owner accepted the PR #5 reconciliation and confirmed successful teammate onboarding. Independent authentication work can proceed under the [handoff](Handoff.md). Backend P02-04 and frontend P02-01 are ready for separate assignments. P01-07 schemas and examples precede live frontend integration. No product or release acceptance changed.

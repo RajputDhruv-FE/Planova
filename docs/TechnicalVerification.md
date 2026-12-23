@@ -1,5 +1,29 @@
 # Technical verification
 
+## Frontend P02-03 · 2026-12-23
+
+From frontend, `npm.cmd test -- src/api/session.test.ts` passed 7/7 (exit 0). `npm.cmd run verify` passed types, lint, formatting and 130 unit tests before exiting 1 because Vite detected the existing developer server on 5173. Kept that server running. A temporary copy of the Playwright settings added Vite's --bypass-lock on strict port 5174. `playwright.cmd test --config=playwright.profile-check.ts --project=chromium` passed all 17 mocked cases (exit 0). Removed the temporary config. `npm.cmd run build` exited 0 with the existing chunk warning. No test failures, errors or skips on completed runs.
+
+Covered anonymous redirect, stale edit recovery, retry after rejected logout, serialized rotation and logout, cache clearing, rejected writes, password confirmation and mobile password change. No shared requests, live integration or cross-tab verification. P01-07 remains required before live frontend integration.
+
+## P02-02 shared dev loopback HTTP · 2026-12-23
+
+From the repository root, Java 21, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1` used test on loopback 5434 with live flags off. With process MAVEN_ARGS=-Dtest=OriginPolicyTest, the original policy returned ORIGIN_DENIED on the mocked dev request (exit 1, 6 passed, 1 error). After the change all seven passed (exit 0). With MAVEN_ARGS empty, verify exited 0 with 219 total, 186 passed, 33 external provider skips, zero failures or errors. No Supabase operation or live frontend login. Restart required for existing JVMs.
+
+## Frontend P02-02 · 2026-12-23
+
+The developer reported completing P02-01 manual checks. Environment and individual results were unspecified. From frontend, `npm.cmd test -- src/api/session.test.ts` exited 0 with four passes. Initial `npm.cmd run verify` exited 2 on a DOM reference in the Node test configuration. Used Playwright cookie inspection. The next run exited 1 on error chaining lint. Mapped login failures by status to avoid retaining credential-bearing Axios errors and preserved the original protected read failure.
+
+Final `npm.cmd run verify` exited 0. Typecheck, lint, formatting, 127 unit tests, 14 mocked Chromium tests and build passed with zero failures, errors or skips. Existing terminal color and chunk warnings remain. Session tests cover overlapping 401s, forbidden reads, one replay, rotation loss, invalid responses and concurrent sign-in. Chromium covers login errors, synthetic cookie use and reload recovery. Session files are outside the configured coverage list. No live backend, cross-tab coordination, provider or database verification. Live integration awaits P01-07.
+
+## Frontend P02-01 · 2026-12-23
+
+From `frontend`, final `npm.cmd run verify` exited 0. Typecheck, ESLint, formatting, 123 unit tests, 12 mocked Chromium tests and production build passed. Zero failures, errors or skips. Configured coverage files including registration.ts reached 100% statements, lines, functions and branches. Existing chunk-size and terminal color warnings remain.
+
+Three registration unit tests cover validation, whitespace, Unicode and 201 response shape. Two intercepted Chromium tests cover mobile submission and pending state, separate sign-in, 409, 422, 400 and network errors. No live backend, database or provider calls. P01-07 precedes live integration.
+
+Initial sandboxed verify timed out starting Vite. Elevated verify and a browser retry exited 1 on occupied 5174. Normal process stop failed. After confirming the matching Vite command, PID and start time, stopped only the stalled test process with Force and reran the full suite successfully.
+
 ## Owner confirmation · 2026-12-23
 
 The project owner accepted the PR #5 reconciliation, confirmed both repositories were synchronized and confirmed successful teammate onboarding. This closes the reconciliation review and teammate onboarding action. No second checkout or onboarding transcript was independently inspected. The confirmation did not explicitly accept the whole of 8A.12 or define 7.6–7.9.

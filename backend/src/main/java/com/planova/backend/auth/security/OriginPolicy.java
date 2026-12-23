@@ -15,11 +15,13 @@ public class OriginPolicy {
     private static final Set<String> LOOPBACK = Set.of("127.0.0.1", "::1", "0:0:0:0:0:0:0:1");
     private static final Set<String> LOCAL_ORIGINS = Set.of("http://127.0.0.1:18082",
             "http://localhost:5173", "http://localhost:5174", "http://localhost:8080");
-    private final boolean local;
+    private static final Set<String> HTTP_PROFILES = Set.of("dev", "local", "test");
+    private final boolean loopbackHttpEnabled;
 
     @Autowired
     public OriginPolicy(Environment environment) {
-        local = environment.matchesProfiles("local", "test");
+        String[] profiles = environment.getActiveProfiles();
+        loopbackHttpEnabled = profiles.length == 1 && HTTP_PROFILES.contains(profiles[0]);
     }
 
     public void requireAllowed(HttpServletRequest request) {
@@ -33,7 +35,7 @@ public class OriginPolicy {
         if (request.isSecure()) {
             return origin.equals("https://localhost:5173");
         }
-        return local && LOOPBACK.contains(request.getRemoteAddr())
+        return loopbackHttpEnabled && LOOPBACK.contains(request.getRemoteAddr())
                 && Set.of("localhost", "127.0.0.1").contains(request.getServerName())
                 && LOCAL_ORIGINS.contains(origin);
     }
