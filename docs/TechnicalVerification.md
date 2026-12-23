@@ -1,10 +1,38 @@
 # Technical verification
 
+## Owner confirmation · 2026-12-23
+
+The project owner accepted the PR #5 reconciliation, confirmed both repositories were synchronized and confirmed successful teammate onboarding. This closes the reconciliation review and teammate onboarding action. No second checkout or onboarding transcript was independently inspected. The confirmation did not explicitly accept the whole of 8A.12 or define 7.6–7.9.
+
+Local inspection found the seven authentication mappings, two repository interfaces and V1–V3. The frontend router still exposes foundation screens without login or registration. No OpenAPI schema or Springdoc entry was found in the tracked contract files or backend POM. See [API](API.md) for the integration prerequisite.
+
+## PR #5 reconciliation · 2026-12-23
+
+Local checks before documentation edits showed clean develop and origin/develop at 0ad0678314a035abc1c1f3d7c843bf948ae02fd5, single parent 75b0995. Git diff between feature/p02-01-registration (1a72f76) and develop exited 0 with no differences. The developer confirmed squash merge and synchronization on both laptops. The remote-tracking ref was inspected locally.
+
+Developer-reported post-integration checks, retained without rerun
+
+- Shared Supabase applied V2__create_users.sql (Flyway checksum 270607541) and V3__create_refresh_sessions.sql (-2112129189). Current version 3, three validated, zero pending.
+- Active profile dev, shared Supabase PostgreSQL 17.12. Two JPA repositories detected. EntityManagerFactory initialized without schema validation errors. Startup took 12.822 seconds. Health UP, graceful shutdown completed, Maven BUILD SUCCESS.
+
+This verifies startup against the migrated schema. Shared authentication flows and product acceptance remain unverified by this check.
+
+## Phase 7.6–7.9 · criteria missing
+
+[Roadmap](Roadmap.md) and [TODO](TODO.md) identify the range without defining each gate. Obtain the approved wording and source for each ID. Compare existing evidence first, verify only gaps and record reviewer, outcome and any resolution per ID. Frontend 7.5, workflow integration and repository synchronization alone cannot establish closure.
+
+| Gate | Approved criterion | Evidence and decision |
+|---|---|---|
+| 7.6 | Needed | Unmapped, open |
+| 7.7 | Needed | Unmapped, open |
+| 7.8 | Needed | Unmapped, open |
+| 7.9 | Needed | Unmapped, open |
+
 ## Developer acceptance and evidence review · 2026-12-22
 
 The developer accepted the BCS-01 through AUTH-REF-08 results below. The 15 saved Surefire summaries reconcile to 212 discovered, 179 passed, 33 intentionally skipped and zero failures or errors. No full rerun was needed. All 41 changed or added Java files matched the final implementation content after line-ending and end-of-file whitespace normalization. The current POM matched the packaged Maven descriptor. The JAR contains ModelMapper 3.2.4 and no Lombok. Migration SHA-256 fingerprints match the preservation baseline. API documentation, Postman collection, runtime resources, scripts and frontend are unchanged against cb3b07e.
 
-The proposed local change set contains 16 modifications, 8 removals and 40 additions. No changes are staged. This acceptance does not authorize staging, committing, publication or further product work.
+The pre-merge review covered 16 modifications, 8 removals and 40 additions.
 
 ## BCS-01 through AUTH-REF-08 · 2026-12-22
 
@@ -66,12 +94,14 @@ Use [Development](Development.md) and [Testing](Testing.md) for current commands
 
 The preparation session compared the earlier team branch with its integrated tree using `git diff --stat feature/team-handover-v2-5 4d176ee`. No differences. `git fetch origin` confirmed the synchronized baseline 5c8eacb. The review used inline PowerShell checks for relative links, file references, script syntax and parameters, npm scripts, the 20 environment keys in template order, 18 report fields and preservation of 71 existing product checklist entries. The candidate scan checked credential patterns and configured secret values without recording them. `.\scripts\Test-Environment.ps1` and `git diff --check` passed. No application, Docker, cloud or live regression rerun was needed for documentation-only changes.
 
-Manual workflow review covered a held “Continue”, a backend-to-frontend handoff, a missing endpoint, conflicts and publication boundaries. These checks are distinct from real onboarding. After authorized integration, record the merged revision, reviewer, outcome, discrepancies and resolution for each fresh session here.
+Manual workflow review covered a held “Continue”, a backend-to-frontend handoff, a missing endpoint, conflicts and publication boundaries. These checks are distinct from real onboarding. PR #4 merged at 75b0995. For any missing result, use an existing report if available. Otherwise, on the relevant clean synchronized develop checkout, start a fresh read-only session using the [common prompt](MasterPrompt.md). Confirm the baseline, open gates, test ports (database 5434, live backend 18082 and Vite 5174), approvals, next bounded action and backend-only versus frontend-only scope. Compare both reports, resolve discrepancies and obtain final review. Prior environment acceptance and synchronization do not cover this exercise.
 
-| Onboarding | Merged kit revision | Result |
-|---|---|---|
-| Laptop one | Pending | Pending |
-| Laptop two | Pending | Pending |
+| Onboarding | Tested develop revision | Reviewer | Outcome | Discrepancies and resolution |
+|---|---|---|---|---|
+| Teammate | Unreported | Owner confirmation | Successful | Details unreported |
+| Other developer | Unreported | Unreported | Separate result missing | Unreported |
+
+The confirmation did not identify a laptop number. Record the available session details, compare the two results and resolve any differences before final 8A.12 acceptance. No repeat of successful teammate onboarding is requested.
 
 ## Phase 8A.11 · approved second-laptop acceptance
 
@@ -93,7 +123,7 @@ Developer-supplied evidence, accepted for the second laptop. No application test
 | Intentionally skipped | 0 | 33 |
 | Failures and errors | 0 | 0 |
 
-Laptop two intentionally excluded Groq, Gemini, Gemini-backed pgvector and SMTP provider tests. Its report supplied outcomes, not per-command exit codes. Do not infer new provider authorization. Saved Supabase Data API state, applying shared migrations with the controlled workflow and production least privilege remain pending. Mockito dynamic-agent, Vite chunk-size and Git line-ending warnings remain open. Both laptops still need the separate Agent Kit onboarding check after integration.
+Laptop two intentionally excluded Groq, Gemini, Gemini-backed pgvector and SMTP provider tests. Its report supplied outcomes, not per-command exit codes. Do not infer new provider authorization. Saved Supabase Data API state and production least privilege remain unverified. Shared V2 and V3 were subsequently applied after PR #5. Mockito dynamic-agent, Vite chunk-size and Git line-ending warnings remain open. See the separate 8A.12 onboarding record above.
 
 ## 2026-12-21 Phase 8A.10 consolidated regression
 

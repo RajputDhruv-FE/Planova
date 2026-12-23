@@ -1,6 +1,6 @@
 # Planova — Database
 
-V1 remains immutable. Only local and test migrate on startup. Shared cloud migrations use a standalone Flyway entry point. See [Phase 8A setup](SharedDatabase.md).
+V1–V3 are applied on shared dev and immutable. See [verification](TechnicalVerification.md). Only local and test migrate on startup. Shared cloud migrations use a standalone Flyway entry point. See [Phase 8A setup](SharedDatabase.md).
 
 
 ## Database schema contract
@@ -10,9 +10,9 @@ P02-03 reuses V2 and V3 without a migration. Rename compares the signed user's i
 Use BIGINT identity PKs, timestamptz UTC, DATE for calendar dates, varchar enums with CHECK constraints, text for descriptions, JSONB only for variable proposal/snapshot payloads. Use Flyway migrations; Hibernate ddl-auto=validate. All mutable core rows include created_at, updated_at and version where relevant. FK delete RESTRICT for history; explicit service-level archive/delete rules. Index foreign keys and common project/status filters. Never expose password/token hashes.
 
 - users(id, name, email UNIQUE, password_hash, created_at, updated_at, version).
-  P02-01 uses V2__create_users.sql. BIGINT identity, name up to 100 characters, lowercase email up to 254 characters, 60-character BCrypt hash, timestamptz defaults and version 0. INSERT ON CONFLICT (email) DO NOTHING RETURNING prevents replacement during duplicate registration. Shared dev requires separate migration approval before using registration.
+  P02-01 uses V2__create_users.sql. BIGINT identity, name up to 100 characters, lowercase email up to 254 characters, 60-character BCrypt hash, timestamptz defaults and version 0. INSERT ON CONFLICT (email) DO NOTHING RETURNING prevents replacement during duplicate registration.
 - refresh_sessions(id, user_id FK, token_hash UNIQUE, expires_at, revoked_at, created_at).
-  P02-02 V3 references V2 users with delete restriction. Only SHA-256 digests of random 32-byte opaque tokens are persisted. Conditional UPDATE RETURNING consumes one unexpired session. Replacement insertion preserves expires_at within the same transaction. Review retention and apply V2/V3 separately through the authorized shared migration workflow before shared use.
+  P02-02 V3 references V2 users with delete restriction. Only SHA-256 digests of random 32-byte opaque tokens are persisted. Conditional UPDATE RETURNING consumes one unexpired session. Replacement insertion preserves expires_at within the same transaction. Retention review remains open.
 - workspaces(id, name, created_by FK users, archived_at, created_at, updated_at, version).
 - workspace_members(workspace_id FK, user_id FK, role ADMIN/MEMBER, joined_at, PK(workspace_id,user_id)).
 - workspace_invites: see Invitations.md for revised schema; project_invites follows the same lifecycle.

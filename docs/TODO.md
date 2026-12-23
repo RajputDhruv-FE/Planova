@@ -5,10 +5,10 @@
 Phase 8A progress is **11/12 (91.67%)**. Keep infrastructure acceptance separate from the product checklist. Use [ ] pending, [-] in progress, [x] verified, [~] blocked. P0 is required MVP work and P1 is polish after core acceptance.
 
 - [x] Frontend 7.5 integrated at 9c91527 and TEAM-2.5 integrated at 4d176ee
-- [ ] Confirm individual 7.6–7.9 gates before closure. Production deployment deferred.
+- [ ] Obtain approved criteria for 7.6, 7.7, 7.8 and 7.9 and record evidence and acceptance separately in [verification](TechnicalVerification.md). Production deployment deferred.
 - [x] 8A.1–8A.10 approved, shared foundation merged at 5c8eacb
 - [x] 8A.11 Second-laptop environment and persistent test database verified and approved
-- [-] 8A.12 Agent Kit documentation prepared. Await review, integration and two fresh-session onboarding checks.
+- [-] 8A.12 Agent Kit merged in PR #4. Owner confirmed teammate onboarding. Complete the remaining laptop record, reconcile results and obtain phase acceptance.
 
 ## Active slice tracking
 
@@ -17,21 +17,21 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 | ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
 |---|---|---|---|---|---|---|---|---|
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
-| 8A.12 | N/A | N/A | N/A | N/A | Onboarding records pending | Documentation checks | Review pending | Merged 75b0995 |
-| P02-01 | Verified | N/A | V2 test only | Verified | MockMvc + PostgreSQL | 8 registration tests | Pending | Checkpoint cb3b07e, unmerged |
-| P02-02 | Verified | N/A | V3 test only | Verified | MockMvc, loopback HTTP and PostgreSQL | See TechnicalVerification | Pending | Checkpoint cb3b07e, unmerged |
-| P02-03 | Verified | N/A | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL | 18 session tests cumulatively | Pending | Checkpoint cb3b07e, unmerged |
-| BCS-01 | Standards verified | N/A | N/A | N/A | Agent Kit | Links and whitespace | Accepted | Uncommitted on cb3b07e |
-| BCS-02 | Verified | N/A | Test | Contract | Isolated | 22 focused | Accepted | Uncommitted on cb3b07e |
-| BCS-03 | Verified | N/A | Test | Unchanged | Isolated | 207 total | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-01 | Verified | N/A | Test | Verified | Isolated | 22 focused | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-02 | Verified | N/A | Test | Verified | Isolated | 22 focused | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-03 | Verified | N/A | Test | Verified | Isolated | 207 total | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-04 | Verified | N/A | V2 | Verified | Isolated | 24 focused | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-05 | Verified | N/A | V2/V3 | Verified | Isolated | 16 focused | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-06 | Verified | N/A | V2/V3 | Verified | Isolated | 208 total | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-07 | Verified | N/A | Test | Verified | Isolated | 24 focused | Accepted | Uncommitted on cb3b07e |
-| AUTH-REF-08 | Verified | N/A | V1–V3 | Verified | Isolated | 212 total | Accepted | Uncommitted on cb3b07e |
+| 8A.12 | N/A | N/A | N/A | N/A | Teammate onboarding confirmed by owner | Documentation checks | Phase acceptance pending | Merged 75b0995 |
+| P02-01 | Verified | N/A | V2 test + shared dev | Verified | MockMvc + PostgreSQL | 8 registration tests | Pending | Merged #5 at 0ad0678 |
+| P02-02 | Verified | N/A | V3 test + shared dev | Verified | MockMvc, loopback HTTP and PostgreSQL | See TechnicalVerification | Pending | Merged #5 at 0ad0678 |
+| P02-03 | Verified | N/A | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL | 18 session tests cumulatively | Pending | Merged #5 at 0ad0678 |
+| BCS-01 | Standards verified | N/A | N/A | N/A | Agent Kit | Links and whitespace | Accepted | Merged #5 at 0ad0678 |
+| BCS-02 | Verified | N/A | Test | Contract | Isolated | 22 focused | Accepted | Merged #5 at 0ad0678 |
+| BCS-03 | Verified | N/A | Test | Unchanged | Isolated | 207 total | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-01 | Verified | N/A | Test | Verified | Isolated | 22 focused | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-02 | Verified | N/A | Test | Verified | Isolated | 22 focused | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-03 | Verified | N/A | Test | Verified | Isolated | 207 total | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-04 | Verified | N/A | V2 | Verified | Isolated | 24 focused | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-05 | Verified | N/A | V2/V3 | Verified | Isolated | 16 focused | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-06 | Verified | N/A | V2/V3 | Verified | Isolated | 208 total | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-07 | Verified | N/A | Test | Verified | Isolated | 24 focused | Accepted | Merged #5 at 0ad0678 |
+| AUTH-REF-08 | Verified | N/A | V1–V3 | Verified | Isolated | 212 total | Accepted | Merged #5 at 0ad0678 |
 
 ## 1. Foundation (P0)
 - [x] P01-01 Initialize Git repository and frontend/backend directories
@@ -43,6 +43,13 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 - [ ] P01-07 Create OpenAPI contract and CI checks
 
 ## 2. Identity and workspace (P0)
+
+P02-01–03 checkmarks cover the merged backend only. Product acceptance is pending. See [handoff](Handoff.md) for the parallel assignments and integration dependencies.
+
+- [ ] Frontend P02-01 registration, then P02-02 login and session handling and P02-03 account controls (auth scope of P08-04 and P08-05)
+- [ ] Verify real client integration after the P01-07 schemas and examples are available. Verify P02-04-dependent behavior against its merged contract.
+
+### Backend
 - [x] P02-01 Register with BCrypt password hashing
 - [x] P02-02 Login JWT and refresh rotation
 - [x] P02-03 Logout and profile/password changes
