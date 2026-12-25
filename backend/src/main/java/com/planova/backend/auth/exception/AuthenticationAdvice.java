@@ -32,12 +32,24 @@ public class AuthenticationAdvice {
         };
     }
 
+    @ExceptionHandler(LoginThrottledException.class)
+    public ResponseEntity<ProblemDetail> throttled(LoginThrottledException exception) {
+        return problem(429, "LOGIN_RATE_LIMITED", "Too many login attempts. Try again later.", Map.of(),
+                ResponseEntity.status(429).header(HttpHeaders.RETRY_AFTER, Long.toString(exception.getRetryAfterSeconds()))
+                        .header(HttpHeaders.CACHE_CONTROL, "no-store"));
+    }
+
     private ResponseEntity<ProblemDetail> problem(int status, String code, String detail, Map<String, String> fields) {
+        return problem(status, code, detail, fields, ResponseEntity.status(status));
+    }
+
+    private ResponseEntity<ProblemDetail> problem(int status, String code, String detail, Map<String, String> fields,
+            ResponseEntity.BodyBuilder response) {
         ProblemDetail body = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(status), detail);
         body.setProperty("code", code);
         body.setProperty("fieldErrors", fields);
         body.setProperty("traceId", UUID.randomUUID().toString());
-        ResponseEntity.BodyBuilder response = ResponseEntity.status(status).contentType(MediaType.APPLICATION_PROBLEM_JSON);
+        response.contentType(MediaType.APPLICATION_PROBLEM_JSON);
         if (AuthFailure.INVALID_ACCESS_TOKEN.name().equals(code)) {
             response.header(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
         }

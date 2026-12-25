@@ -1,5 +1,9 @@
 # Planova progress
 
+## P02-04 · 2026-12-25
+
+Local feature/p02-04-login-protection from b5c0280. Reconciled PR #7 in TODO, Roadmap and Handoff. Extended SessionTest for Origin rejection and secure cookies. Docker access required elevated execution. All 27 focused checks passed. After policy approval, added LoginRateLimiter, LoginThrottledException and LoginRateLimiterTest, updated SessionController, AuthenticationAdvice, SessionTest, API and Decisions. All 32 focused checks passed. No schema, dependency or frontend changes. Acceptance and merge pending.
+
 ## Frontend P02-03 · 2026-12-23
 
 Developer reported login working after the HTTP correction. Continued on `feature/p02-01-frontend-registration` from `1bd84d6`. Added ProfilePage and profile browser tests. Updated session client and tests, shared profile schema, query keys, router, RootLayout and LoginPage. No backend, migration or dependency changes in this slice. See [verification](TechnicalVerification.md). Review pending.

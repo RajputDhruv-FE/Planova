@@ -33,6 +33,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -443,6 +444,71 @@ class SessionTest {
             Future<Integer> first = pool.submit(attempt);
             Future<Integer> second = pool.submit(attempt);
             assertEquals(List.of(200, 401), java.util.stream.Stream.of(first.get(), second.get()).sorted().toList());
+        }
+    }
+
+    @Test
+    void loginCountsSuccessAndFailuresBeforeIssuingAnotherSession() throws Exception {
+        start();
+        for (int attempt = 1; attempt < 10; attempt++) {
+            login(email, "short").andExpect(status().isUnauthorized());
+        }
+        MockHttpServletResponse response = login(" " + email.toUpperCase(Locale.ROOT) + " ", "test-password")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().doesNotExist("Set-Cookie"))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(content().contentTypeCompatibleWith("application/problem+json"))
+                .andExpect(jsonPath("$.code").value("LOGIN_RATE_LIMITED"))
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.traceId").isNotEmpty()).andReturn().getResponse();
+        int seconds = Integer.parseInt(response.getHeader("Retry-After"));
+        assertTrue(seconds > 0 && seconds <= 300);
+        assertEquals(1, jdbc.sql("SELECT count(*) FROM refresh_sessions WHERE user_id = ?")
+                .param(user).query(Integer.class).single());
+    }
+
+    @Test
+    void deniedOriginsCannotIssueRotateOrRevokeSessions() throws Exception {
+        Cookie original = start();
+        String body = mapper.writeValueAsString(Map.of("email", email, "password", "test-password"));
+        for (String endpoint : List.of("login", "refresh", "logout")) {
+            mvc.perform(post(ROOT + endpoint).cookie(original).contentType("application/json").content(body)
+                            .header("Origin", ORIGIN, ORIGIN))
+                    .andExpect(status().isForbidden()).andExpect(header().doesNotExist("Set-Cookie"));
+            mvc.perform(post(ROOT + endpoint).cookie(original).contentType("application/json").content(body)
+                            .secure(true).header("Origin", ORIGIN))
+                    .andExpect(status().isForbidden()).andExpect(header().doesNotExist("Set-Cookie"));
+        }
+        refresh(original).andExpect(status().isOk());
+    }
+
+    @Test
+    void httpsPreservesCookieProtectionsThroughLogout() throws Exception {
+        String origin = "https://localhost:5173";
+        String body = mapper.writeValueAsString(Map.of("email", email, "password", "test-password"));
+        Cookie current = null;
+        for (String endpoint : List.of("login", "refresh", "logout")) {
+            MockHttpServletRequestBuilder request = post(ROOT + endpoint).secure(true).header("Origin", origin);
+            if (current == null) {
+                request.contentType("application/json").content(body);
+            } else {
+                request.cookie(current);
+            }
+            MockHttpServletResponse response = mvc.perform(request)
+                    .andExpect(status().is(endpoint.equals("logout") ? 204 : 200))
+                    .andExpect(header().string("Cache-Control", "no-store"))
+                    .andExpect(cookie().secure(COOKIE, true)).andExpect(cookie().httpOnly(COOKIE, true))
+                    .andExpect(cookie().path(COOKIE, "/api/v1/auth")).andReturn().getResponse();
+            assertTrue(response.getHeader("Set-Cookie").contains("SameSite=Strict"));
+            current = response.getCookie(COOKIE);
+            assertNotNull(current);
+            assertTrue(current.getDomain() == null);
+            if (endpoint.equals("logout")) {
+                assertEquals(0, current.getMaxAge());
+                assertTrue(current.getValue().isEmpty());
+            } else {
+                assertTrue(current.getMaxAge() > 0);
+            }
         }
     }
 

@@ -1,5 +1,13 @@
 # Technical verification
 
+## P02-04 · 2026-12-25
+
+After approval, used the same Java 21 runner below with MAVEN_ARGS=-Dtest=LoginRateLimiterTest,OriginPolicyTest,SessionTest (32 passed, no skips, exit 0), then cleared MAVEN_ARGS for full verify (226 total, 193 passed, 33 opt-in provider and vector integration skips, zero errors or failures, exit 0). Covered concurrent admission, rolling expiry, bounded capacity, independent peer and account limits, normalized email, 429 response and unchanged session count. No live browser or shared database checks.
+
+### Before policy approval
+
+From repository root with Java 21.0.10 and process-only MAVEN_ARGS=-Dtest=OriginPolicyTest,SessionTest, ran `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1`. Sandbox Docker access denied (exit 1). Authorized isolated reruns on 5434 with providers off passed 25 baseline and 27 expanded tests (both exit 0, no failures, errors or skips). MockMvc covered duplicate Origin and HTTP Origin over HTTPS for login, refresh and logout, continued refresh after rejection and secure host-only cookie issuance, rotation and expiry. No full regression, live UI, shared database or throttling tests in this pass.
+
 ## Frontend P02-03 · 2026-12-23
 
 From frontend, `npm.cmd test -- src/api/session.test.ts` passed 7/7 (exit 0). `npm.cmd run verify` passed types, lint, formatting and 130 unit tests before exiting 1 because Vite detected the existing developer server on 5173. Kept that server running. A temporary copy of the Playwright settings added Vite's --bypass-lock on strict port 5174. `playwright.cmd test --config=playwright.profile-check.ts --project=chromium` passed all 17 mocked cases (exit 0). Removed the temporary config. `npm.cmd run build` exited 0 with the existing chunk warning. No test failures, errors or skips on completed runs.

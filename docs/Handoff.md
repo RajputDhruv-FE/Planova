@@ -1,19 +1,21 @@
-# Development ready · PR #5 integrated
+# Authentication · PR #7 integrated
 
-Develop at 0ad0678314a035abc1c1f3d7c843bf948ae02fd5 includes P02-01 through P02-03 and the 11 technically accepted BCS and AUTH-REF tasks. Both developers synchronized. Shared Supabase is current through V3 and the dev startup check passed. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
+Develop at b5c0280a3f64d3b7fd5429d886aeb792d0d0f9b1 includes P02-01 through P02-03 and the 11 technically accepted BCS and AUTH-REF tasks. Both developers synchronized. Shared Supabase is current through V3 and the dev startup check passed. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
 
 The project owner accepted the reconciliation and confirmed successful teammate onboarding. No general review hold remains. Phase 8A stays at 11/12 pending the remaining onboarding evidence and explicit 8A.12 acceptance. The 7.6–7.9 criteria remain unmapped. See [evidence gaps](TechnicalVerification.md). These records do not block independent product work.
 
 ## Next assignments
 
-P02-02 correction on the current registration branch pending review. Shared dev now accepts the same loopback HTTP origins as local and test. Restart the backend to pick up the change. See [API](API.md) and [verification](TechnicalVerification.md). No shared login was performed during verification.
+P02-04 on local feature/p02-04-login-protection from b5c0280 implements the approved login limits and passes 32 focused tests including Origin and cookie checks. Review before integration. Stop before Google authentication.
+
+PR #7 merged the P02-02 correction and frontend P02-01 through P02-03. Shared dev now accepts the same loopback HTTP origins as local and test. Restart the backend to pick up the change. See [API](API.md) and [verification](TechnicalVerification.md). No shared login was performed during verification.
 
 Use the [common prompt](MasterPrompt.md) with one layer and task per checkout. Start separate branches from synchronized develop. Coordinate overlapping records, API changes and migration versions directly.
 
-- **Backend P02-04** — Apply [backend standards](BackendCodingStandards.md). Start with login throttling and HTTP 429 behavior, then verify existing Origin, transport and cookie protections for login, refresh and logout. Confirm unspecified policy values before relying on them. Keep React out of scope.
-- **Frontend P02-01** — Local branch `feature/p02-01-frontend-registration` from `1bd84d6` adds public `/register` and navigation. React Hook Form and Zod validate inputs. The TanStack mutation posts through Axios to `/api/v1/auth/register` without retries. It checks the 201 profile, handles 400/409/422 and connection errors, and clears the form on success without creating a session. Manual checks reported complete.
-- **Frontend P02-02** — Same local branch adds `/login`, linked from registration and navigation. Credentialed POST login and refresh use the browser Origin. Redux stores status only. An in-memory bearer and tab-local storage hint support expiry rotation and reload. Refresh calls share one promise within a tab. Failed rotation requires sign-in. Developer reported login working.
-- **Frontend P02-03** — Account menu links to protected `/profile` and offers Sign out. TanStack Query loads GET /auth/me. PATCH sends name and version and reloads on conflict. Password confirmation stays local. Session writes queue behind refresh without automatic replay. Successful password change or logout clears the token, timer, tab hint and cached profile. Failed logout offers retry. See [verification](TechnicalVerification.md). Review pending. Preserve foundation routes.
+- **Backend P02-04** — Apply [backend standards](BackendCodingStandards.md). POST /api/v1/auth/login now rejects attempts over 10 per normalized email or 60 per peer IP in five minutes with 429 LOGIN_RATE_LIMITED and Retry-After. Existing DTOs, sessions and V2/V3 are unchanged. See [API](API.md) for client handling. Keep React out of scope.
+- **Frontend P02-01** — PR #7 adds public `/register` and navigation. React Hook Form and Zod validate inputs. The TanStack mutation posts through Axios to `/api/v1/auth/register` without retries. It checks the 201 profile, handles 400/409/422 and connection errors, and clears the form on success without creating a session. Manual checks reported complete.
+- **Frontend P02-02** — PR #7 adds `/login`, linked from registration and navigation. Credentialed POST login and refresh use the browser Origin. Redux stores status only. An in-memory bearer and tab-local storage hint support expiry rotation and reload. Refresh calls share one promise within a tab. Failed rotation requires sign-in. Developer reported login working.
+- **Frontend P02-03** — Account menu links to protected `/profile` and offers Sign out. TanStack Query loads GET /auth/me. PATCH sends name and version and reloads on conflict. Password confirmation stays local. Session writes queue behind refresh without automatic replay. Successful password change or logout clears the token, timer, tab hint and cached profile. Failed logout offers retry. See [verification](TechnicalVerification.md). Live integration and acceptance pending. Preserve foundation routes.
 
 The merged P02-01–03 [API](API.md) and [collection](Planova-Auth.postman_collection.json) support parallel client development. P01-07 OpenAPI schemas and generated examples are required before live frontend integration. Defer checks that rely on new throttling or changed cookie behavior until P02-04 is integrated. Use [approved transport rules](Decisions.md) for shared dev. Workspace behavior depends on P02-05. Mocked checks cannot establish product acceptance.
 
@@ -29,4 +31,4 @@ P02-02 adds public POST /api/v1/auth/login with email and password and POST /api
 
 P02-03 adds bearer-authenticated GET /api/v1/auth/me, PATCH /api/v1/auth/me (name and version) and POST /api/v1/auth/change-password (currentPassword and newPassword). POST /api/v1/auth/logout uses Origin and the refresh cookie. See [API](API.md) for validation and 400/401/403/409/422 responses. Handle stale versions by reloading. Discard access tokens on 204 and sign in again after password change. No new migration, frontend changes or deployment. See [test evidence](TechnicalVerification.md).
 
-P02-04 rate limits and remaining cookie protection checks are pending. No publication, external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.
+P02-04 awaits review and merge. No publication, external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.
