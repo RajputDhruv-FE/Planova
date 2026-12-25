@@ -1,5 +1,9 @@
 # Planova — Decisions
 
+## P02-04 login protection · 2026-12-25
+
+Owner approved 10 attempts per normalized email and 60 per IP in five minutes, counting successes and failures. Each in-memory index holds up to 10,000 active keys. At capacity, reject new keys with 429 and Retry-After until space expires. Implementation uses a rolling window with monotonic time, shared within one JVM and cleared at restart. Use the servlet peer address without parsing forwarded headers. Revisit trusted proxy configuration and shared limits before multi-instance deployment.
+
 The developer formally accepted [Backend Coding Standards](BackendCodingStandards.md) and the authentication refactoring on 2026-12-22. Acceptance covers BCS-01 through BCS-03 and AUTH-REF-01 through AUTH-REF-08, including ModelMapper 3.2.4 adoption, unused Lombok removal and the documented exceptions below. The accepted approach uses feature packages, separate POJOs, service interfaces with constructor injection, centralized MVC error handling and Spring Data JPA with specialized atomic SQL behind repositories.
 
 ## Authentication implementation conventions · 2026-12-22

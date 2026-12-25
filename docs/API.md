@@ -21,6 +21,12 @@ Password change uses the two-field command in the auth contract. The server lock
 
 Run the [Postman collection](Planova-Auth.postman_collection.json) with a fresh synthetic email each time. The runner uses a temporary accessToken variable. For individual sends supply the latest token locally in the Authorization header. The sample rename expects version 0 and the duplicate edit intentionally expects 409.
 
+### P02-04 login throttling
+
+POST `/api/v1/auth/login` admits up to 10 attempts per normalized email and 60 per direct peer IP over a rolling five minutes. Both successful and failed attempts count after binding and Origin checks. Empty or oversized email values count against the peer only. Blocked requests do not extend the window or issue a session. Login limits do not affect refresh or logout.
+
+HTTP 429 returns application/problem+json with code `LOGIN_RATE_LIMITED`, empty fieldErrors, traceId, `Cache-Control: no-store` and `Retry-After` in whole seconds rounded up. Display a wait message and allow manual resubmission. Do not retry automatically. The response does not identify the limiting key or reveal registration status.
+
 ### P02-02 login and refresh
 
 Send POST `/api/v1/auth/login` with JSON string fields email and password. Send POST `/api/v1/auth/refresh` with an empty body and the current planova_refresh cookie. Both require one Origin header. For Postman use `Origin: http://127.0.0.1:18082` and enable cookies. Run the collection in order. It includes a rejected origin followed by two valid rotations.

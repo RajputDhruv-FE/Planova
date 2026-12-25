@@ -3,6 +3,7 @@ package com.planova.backend.auth.controller;
 import com.planova.backend.auth.dto.request.LoginRequest;
 import com.planova.backend.auth.dto.response.AuthenticationResponse;
 import com.planova.backend.auth.security.AccessTokens;
+import com.planova.backend.auth.security.LoginRateLimiter;
 import com.planova.backend.auth.security.OriginPolicy;
 import com.planova.backend.auth.service.SessionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,18 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class SessionController {
     private final SessionService sessions;
     private final OriginPolicy origins;
+    private final LoginRateLimiter limiter;
 
     @Autowired
-    public SessionController(SessionService sessions, OriginPolicy origins) {
+    public SessionController(SessionService sessions, OriginPolicy origins, LoginRateLimiter limiter) {
         this.sessions = sessions;
         this.origins = origins;
+        this.limiter = limiter;
     }
 
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AuthenticationResponse> login(@RequestBody LoginRequest login, HttpServletRequest request) {
         origins.requireAllowed(request);
-        return respond(sessions.login(RequestFields.text(login.getEmail()),
-                RequestFields.text(login.getPassword())), request);
+        String email = RequestFields.text(login.getEmail());
+        limiter.check(request.getRemoteAddr(), email);
+        return respond(sessions.login(email, RequestFields.text(login.getPassword())), request);
     }
 
     @PostMapping("/refresh")
