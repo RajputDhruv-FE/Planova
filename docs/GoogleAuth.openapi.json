@@ -1,0 +1,210 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Planova Google authentication extension",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/auth/google/challenge": {
+      "post": {
+        "summary": "Issue browser challenge",
+        "description": "Retain the HttpOnly challenge cookie in this browser.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Issue browser challenge",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "challengeId",
+                    "nonce",
+                    "expiresIn"
+                  ],
+                  "properties": {
+                    "challengeId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "nonce": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "expiresIn": {
+                      "type": "integer",
+                      "const": 300
+                    }
+                  }
+                },
+                "example": {
+                  "challengeId": "ccccccccccccccccccccccccccccccccccccccccccc",
+                  "nonce": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+                  "expiresIn": 300
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem response. See API.md for codes and statuses.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds on 429",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "detail",
+                    "traceId",
+                    "code",
+                    "fieldErrors"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "post": {
+        "summary": "Exchange Google ID token",
+        "description": "Requires matching challenge cookie and nonce. Synthetic example credentials intentionally fail.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "challengeId",
+                  "idToken"
+                ],
+                "properties": {
+                  "challengeId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "idToken": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "example": {
+                "challengeId": "ccccccccccccccccccccccccccccccccccccccccccc",
+                "idToken": "synthetic-invalid-id-token"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Exchange Google ID token",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accessToken",
+                    "tokenType",
+                    "expiresIn"
+                  ],
+                  "properties": {
+                    "accessToken": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "tokenType": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "expiresIn": {
+                      "type": "integer",
+                      "const": 900
+                    }
+                  }
+                },
+                "example": {
+                  "accessToken": "synthetic-planova-token",
+                  "tokenType": "Bearer",
+                  "expiresIn": 900
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem response. See API.md for codes and statuses.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds on 429",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "detail",
+                    "traceId",
+                    "code",
+                    "fieldErrors"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

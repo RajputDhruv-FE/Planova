@@ -1,5 +1,9 @@
 # Planova — Decisions
 
+## P02-GAUTH · 2026-12-25
+
+P02-GAUTH retains a separate provider identity table, both uniqueness rules, nullable local credentials, a commit-time integrity check, one transaction for account and identity creation and no email linking. Only Google is enabled as a provider type. The offline implementation uses five-minute browser-bound single-use challenges, 10,000 pending entries and 60 challenges per peer per five minutes. Initial enrollment requires Gmail or Workspace evidence. See [implementation choices and release gates](GoogleAuthentication.md). No shared or live approval is implied.
+
 ## P02-04 login protection · 2026-12-25
 
 Owner approved 10 attempts per normalized email and 60 per IP in five minutes, counting successes and failures. Each in-memory index holds up to 10,000 active keys. At capacity, reject new keys with 429 and Retry-After until space expires. Implementation uses a rolling window with monotonic time, shared within one JVM and cleared at restart. Use the servlet peer address without parsing forwarded headers. Revisit trusted proxy configuration and shared limits before multi-instance deployment.

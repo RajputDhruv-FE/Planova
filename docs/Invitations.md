@@ -1,5 +1,9 @@
 # Planova — Email invitations (v2.1)
 
+## P02-GAUTH · 2026-12-25
+
+[Google authentication](GoogleAuthentication.md) captures the initial /invite fragment before router initialization and returns to /invite after authentication. The current screen reports pending acceptance. The membership implementation must consume the in-memory token only on explicit acceptance, check the authenticated Planova email and clear pending state after completion. Reload requires the original link.
+
 ## Approved change
 Workspace and project invitations are sent by email. No direct addition of project members except project creator bootstrap. Local development uses Gmail SMTP with Spring Boot Mail; production uses an HTTPS email API (provider deferred until deployment). No domain purchase assumed. Keep shared templates and provider interface; implement SMTP first, no automatic fallback. General notifications remain out of scope.
 

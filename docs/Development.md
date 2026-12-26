@@ -1,5 +1,9 @@
 # Planova developer handbook
 
+## P02-GAUTH · 2026-12-25
+
+[Google setup](GoogleAuthentication.md) is optional for development. Use process-only launch settings. The public web client ID is the only Google sign-in identifier required. Keep the integration off for offline tests. Shared dev requires separately authorized V4 before starting this binary.
+
 For Java conventions and review criteria follow [Backend Coding Standards](BackendCodingStandards.md).
 
 Use this chapter with [private configuration and database operations](SharedDatabase.md), [test procedures](Testing.md), [onboarding](AgentHandover_v2_5.md), [team workflow](AgentWorkflow.md) and the [report template](TaskReportTemplate.md). The [verification log](TechnicalVerification.md) is the evidence appendix.

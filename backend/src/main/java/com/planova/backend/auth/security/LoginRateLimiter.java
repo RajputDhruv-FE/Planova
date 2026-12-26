@@ -15,6 +15,7 @@ public final class LoginRateLimiter {
     private static final long WINDOW = TimeUnit.MINUTES.toNanos(5);
     private static final long SECOND = TimeUnit.SECONDS.toNanos(1);
 
+    private final LinkedHashMap<String, ArrayDeque<Long>> challenges = new LinkedHashMap<>();
     private final AuthenticationValidator validator;
     private final LongSupplier clock;
     private final LinkedHashMap<String, ArrayDeque<Long>> peers = new LinkedHashMap<>();
@@ -36,16 +37,35 @@ public final class LoginRateLimiter {
         reserve(peer, account.isEmpty() || account.length() > 254 ? null : account);
     }
 
+    public synchronized void checkChallenge(String peer) {
+        long now = clock.getAsLong();
+        long delay = remaining(challenges, peer, 60, now);
+        if (delay > 0) {
+            throw new LoginThrottledException(Math.ceilDiv(delay, SECOND), true);
+        }
+        recordAttempt(challenges, peer, now);
+    }
+
+    public void checkGooglePeer(String peer) {
+        reserve(peer, null);
+    }
+
+    public void checkVerifiedAccount(String normalizedEmail) {
+        reserve(null, normalizedEmail);
+    }
+
     private synchronized void reserve(String peer, String account) {
         long now = clock.getAsLong();
-        long delay = remaining(peers, peer, 60, now);
+        long delay = peer == null ? 0 : remaining(peers, peer, 60, now);
         if (account != null) {
             delay = Math.max(delay, remaining(accounts, account, 10, now));
         }
         if (delay > 0) {
             throw new LoginThrottledException(Math.ceilDiv(delay, SECOND));
         }
-        recordAttempt(peers, peer, now);
+        if (peer != null) {
+            recordAttempt(peers, peer, now);
+        }
         if (account != null) {
             recordAttempt(accounts, account, now);
         }

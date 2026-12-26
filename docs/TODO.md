@@ -21,7 +21,8 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 | P02-01 | Verified | Registration implemented | V2 test + shared dev | Verified | MockMvc + PostgreSQL, live UI pending P01-07 | 8 backend tests and client contract tests | Pending | Backend merged #5, frontend merged #7 |
 | P02-02 | Verified | Login and session handling implemented | V3 test + shared dev | Verified | MockMvc, loopback HTTP and PostgreSQL, live UI pending P01-07 | See TechnicalVerification | Pending | Backend merged #5, frontend merged #7 |
 | P02-03 | Verified | Profile and account controls implemented | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL, live UI pending P01-07 | See TechnicalVerification | Pending | Backend merged #5, frontend merged #7 |
-| P02-04 | Login limits and cookie checks verified | Deferred | Isolated V2/V3 | 429 verified | MockMvc | 32 focused passes | Pending | Local feature/p02-04-login-protection |
+| P02-04 | Login limits and cookie checks verified | Deferred | Isolated V2/V3 | 429 verified | MockMvc | 32 focused passes | Merged | PR #8 |
+| P02-GAUTH | Offline tested | Mocked | V4 isolated | Extension documented | Live pending P01-07 | See verification | Pending | Local feature/p02-google-identity-foundation |
 | BCS-01 | Standards verified | N/A | N/A | N/A | Agent Kit | Links and whitespace | Accepted | Merged #5 at 0ad0678 |
 | BCS-02 | Verified | N/A | Test | Contract | Isolated | 22 focused | Accepted | Merged #5 at 0ad0678 |
 | BCS-03 | Verified | N/A | Test | Unchanged | Isolated | 207 total | Accepted | Merged #5 at 0ad0678 |
@@ -57,7 +58,11 @@ P02-01–03 checkmarks cover the merged backend only. Product acceptance is pend
 - [x] P02-01 Register with BCrypt password hashing
 - [x] P02-02 Login JWT and refresh rotation
 - [x] P02-03 Logout and profile/password changes
-- [x] P02-04 Backend login throttling, HTTP 429 and cookie endpoint protection verified locally. Review pending.
+- [x] P02-04 Backend login throttling, HTTP 429 and cookie endpoint protection verified and merged in PR #8.
+- [x] P02-G01–G04 Contracts, V4, identity mapping and nullable password compatibility (local)
+- [x] P02-G05–G10 Challenge, verifier, transactional sessions and backend regression (offline)
+- [-] P02-G11–G13 Google UI and invitation continuation tested with mocks. Explicit acceptance deferred to membership work.
+- [ ] P02-G14–G15 Configure client ID, verify authorized live integration and obtain acceptance after P01-07.
 - [ ] P02-05 Workspace CRUD/archive and membership roles
 - [ ] P02-06 Workspace email invitations (see Invitations.md)
 - [ ] P02-07 Project CRUD/archive and invitation-based project membership

@@ -1,5 +1,9 @@
 # Planova progress
 
+## P02-GAUTH · 2026-12-25
+
+Local feature/p02-google-identity-foundation from e8121ab includes the credential-free work in one uncommitted checkout. V4 and the auth module add external identities, password compatibility, challenges, verification, shared session issuance, account capabilities and rate limits. React adds optional Google controls, profile handling and invitation continuation. Tests use isolated data and synthetic identities. See [verification](TechnicalVerification.md). No shared migration, real Google requests, commit, push or PR. Review the foundation, server and UI changes separately before integration.
+
 ## P02-04 · 2026-12-25
 
 Local feature/p02-04-login-protection from b5c0280. Reconciled PR #7 in TODO, Roadmap and Handoff. Extended SessionTest for Origin rejection and secure cookies. Docker access required elevated execution. All 27 focused checks passed. After policy approval, added LoginRateLimiter, LoginThrottledException and LoginRateLimiterTest, updated SessionController, AuthenticationAdvice, SessionTest, API and Decisions. All 32 focused checks passed. No schema, dependency or frontend changes. Acceptance and merge pending.

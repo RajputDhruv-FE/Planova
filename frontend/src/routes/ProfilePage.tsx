@@ -226,7 +226,18 @@ function Account() {
             setStale(true)
           }}
         />
-        <PasswordForm />
+        {data.hasPassword === false ? (
+          <section className="space-y-2 rounded-xl border bg-card p-6">
+            <h2 className="font-semibold">Sign-in method</h2>
+            <p>Google</p>
+            <p className="text-sm text-muted-foreground">Your sign-in is managed through Google.</p>
+          </section>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Sign-in method · Email and password</p>
+            <PasswordForm />
+          </div>
+        )}
       </div>
     </>
   )

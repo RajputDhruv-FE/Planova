@@ -9,6 +9,7 @@ Invoke-Planova $testKeys @{
     SPRING_PROFILES_ACTIVE='test'
     GROQ_API_KEY='offline'
     SMTP_USERNAME='offline@example.invalid'
+    GOOGLE_AUTH_ENABLED='false'
     RUN_GROQ_TESTS='false'
     RUN_GEMINI_TESTS='false'
     RUN_PGVECTOR_TESTS='false'

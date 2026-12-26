@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "Planova Google authentication · synthetic contract examples",
+    "description": "Illustrations only. The isolated test server disables Google by default. Never store real tokens in this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18082/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Issue browser challenge",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/google/challenge",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://127.0.0.1:18082"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Exchange Google ID token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/google",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://127.0.0.1:18082"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"challengeId\":\"ccccccccccccccccccccccccccccccccccccccccccc\",\"idToken\":\"synthetic-invalid-id-token\"}"
+        }
+      }
+    }
+  ]
+}

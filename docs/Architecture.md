@@ -1,5 +1,9 @@
 # Planova — Architecture
 
+## P02-GAUTH · 2026-12-25
+
+[Google authentication](GoogleAuthentication.md) uses an optional GIS browser client, a single-use challenge and a separate Google signature verifier. ExternalIdentityService resolves provider and subject and issues the normal Planova session transactionally. Provider networking precedes database work. AccessTokens continues to authenticate API requests. Project permissions and explicit invitation acceptance remain independent. Challenge state and login budgets are process-local.
+
 Organize business features under com.planova.backend according to [Backend Coding Standards](BackendCodingStandards.md).
 
 Spring Boot owns all database access. Shared dev uses the Supabase session pooler with verify-full. Local and test use distinct loopback databases. See [Phase 8A setup](SharedDatabase.md).

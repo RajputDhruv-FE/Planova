@@ -1,5 +1,9 @@
 # Planova — Database
 
+## P02-GAUTH · 2026-12-25
+
+V4 introduces user_identities(id, user_id, provider, provider_subject, created_at). The user reference restricts deletion. Both (provider, provider_subject) and (user_id, provider) are unique. Provider is constrained to GOOGLE until a future migration. Subject comparison is case sensitive. Password hashes become nullable, with BCrypt format validation for non-null values. A deferred users trigger checks final identity presence for passwordless accounts. Identity deletion updates the parent so removal serializes with password changes and rechecks the invariant. Identity mutation and truncation are blocked. Application registration inserts both rows and a refresh session in one transaction. V1–V3 are unchanged. Check existing hash compatibility before authorizing shared V4. Rollback requires planning because an older binary assumes passwords are mandatory.
+
 V1–V3 are applied on shared dev and immutable. See [verification](TechnicalVerification.md). Only local and test migrate on startup. Shared cloud migrations use a standalone Flyway entry point. See [Phase 8A setup](SharedDatabase.md).
 
 

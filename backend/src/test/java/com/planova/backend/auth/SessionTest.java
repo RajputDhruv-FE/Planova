@@ -159,7 +159,8 @@ class SessionTest {
         mvc.perform(patch(ROOT + "me").header("Authorization", bearer).contentType("application/json")
                 .content("{\"name\":\"First\",\"name\":\"Last\",\"id\":\"42\",\"role\":\"admin\",\"version\":0}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Last"))
-                .andExpect(jsonPath("$.id").value(Long.toString(user))).andExpect(jsonPath("$.length()").value(4));
+                .andExpect(jsonPath("$.id").value(Long.toString(user))).andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.hasPassword").value(true)).andExpect(jsonPath("$.authProviders[0]").value("PASSWORD"));
     }
 
     @Test
@@ -364,7 +365,7 @@ class SessionTest {
                 .getId());
         try {
             mvc.perform(get(ROOT + "me").header("Authorization", auth))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(4))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(6))
                     .andExpect(jsonPath("$.id").value(Long.toString(user)))
                     .andExpect(jsonPath("$.email").value(email)).andExpect(jsonPath("$.version").value(0));
             mvc.perform(patch(ROOT + "me").header("Authorization", auth).contentType("application/json")

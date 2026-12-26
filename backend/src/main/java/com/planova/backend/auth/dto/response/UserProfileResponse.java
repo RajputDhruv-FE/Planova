@@ -1,6 +1,25 @@
 package com.planova.backend.auth.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.util.List;
+
 public class UserProfileResponse {
+    private List<String> authProviders;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public Boolean getHasPassword() {
+        return authProviders == null ? null : authProviders.contains("PASSWORD");
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public List<String> getAuthProviders() {
+        return authProviders;
+    }
+
+    public void setAuthProviders(List<String> providers) {
+        this.authProviders = List.copyOf(providers);
+    }
+
     private String id;
     private String name;
     private String email;

@@ -1,5 +1,11 @@
 # Technical verification
 
+## P02-GAUTH · 2026-12-25
+
+From the root, Java 21.0.10 with powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1 on isolated test 5434 passed focused authentication (42), IdentityTest (3), compatibility (33) and Google tests (6). Those overlapping runs preceded the final rollback and shared limit cases. Full verify with MAVEN_ARGS cleared exited 0 with 237 total, 204 passed, 33 opt-in skips, zero failures or errors. Shared data and provider calls were excluded.
+
+From frontend, npm.cmd run verify initially found lint issues retaining error causes and a browser test typing error. After corrections, type checking, lint, formatting, 136 unit tests and all 17 standard mocked Chromium cases passed. The combined process stalled during server cleanup on 5174. No combined success exit claimed. npm.cmd run build, npm.cmd run lint and npm.cmd run format:check passed separately. Existing chunk warning remains. Google Playwright initially found 5174 occupied. Moved mocks to 5176. After explicitly mocking refresh on reload, .\node_modules\.bin\playwright.cmd test --config=playwright.google.config.ts --project=chromium passed all four cases, exit 0. No real SDK, browser-to-live-backend authentication, invitation acceptance or production verification.
+
 ## P02-04 · 2026-12-25
 
 After approval, used the same Java 21 runner below with MAVEN_ARGS=-Dtest=LoginRateLimiterTest,OriginPolicyTest,SessionTest (32 passed, no skips, exit 0), then cleared MAVEN_ARGS for full verify (226 total, 193 passed, 33 opt-in provider and vector integration skips, zero errors or failures, exit 0). Covered concurrent admission, rolling expiry, bounded capacity, independent peer and account limits, normalized email, 429 response and unchanged session count. No live browser or shared database checks.

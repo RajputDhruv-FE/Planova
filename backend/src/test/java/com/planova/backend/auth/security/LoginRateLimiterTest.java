@@ -45,6 +45,25 @@ class LoginRateLimiterTest {
     }
 
     @Test
+    void googleAndPasswordShareBudgetsAndChallengeRequestsAreIndependent() {
+        for (int index = 0; index < 60; index++) {
+            limiter.checkChallenge("peer");
+        }
+        assertEquals("AUTH_CHALLENGE_LIMITED", assertThrows(LoginThrottledException.class,
+                () -> limiter.checkChallenge("peer")).getMessage());
+        for (int index = 0; index < 9; index++) {
+            limiter.checkGooglePeer("peer");
+            limiter.checkVerifiedAccount("user@example.invalid");
+        }
+        limiter.check("peer", "USER@example.invalid");
+        assertEquals(300, blocked("another", "user@example.invalid"));
+        for (int index = 0; index < 50; index++) {
+            limiter.checkGooglePeer("peer");
+        }
+        assertEquals(300, blocked("peer", "other"));
+    }
+
+    @Test
     void concurrentAttemptsCannotExceedAccountLimit() {
         long admitted = IntStream.range(0, 100).parallel().filter(index -> {
             try {

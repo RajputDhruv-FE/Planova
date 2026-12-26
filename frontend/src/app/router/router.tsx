@@ -6,6 +6,10 @@ import HomePage from '@/routes/HomePage'
 import NotFoundPage from '@/routes/NotFoundPage'
 import RouteErrorPage from '@/routes/RouteErrorPage'
 
+import { captureInvitation } from '@/features/invitation'
+
+captureInvitation()
+
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -15,6 +19,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: 'invite',
+        Component: lazy(() => import('@/routes/InvitationPage')),
       },
       {
         path: 'profile',

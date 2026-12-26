@@ -1,5 +1,18 @@
 # Planova — API
 
+## P02-GAUTH · 2026-12-25
+
+Enabled only with Google configuration. See [Google sign-in](GoogleAuthentication.md), [OpenAPI extension](GoogleAuth.openapi.json) and [Postman examples](GoogleAuth.postman_collection.json). Both endpoints require an approved Origin, credentialed requests and no automatic retry.
+
+| POST under /api/v1 | Input | HTTP 200 |
+|---|---|---|
+| /auth/google/challenge | Empty body | challengeId, nonce, expiresIn=300 and a per-challenge HttpOnly binding cookie |
+| /auth/google | JSON string fields challengeId and idToken plus matching cookie | Existing login response and rotating refresh cookie |
+
+Errors include 400 MALFORMED_REQUEST, 401 INVALID_AUTH_CHALLENGE or INVALID_GOOGLE_CREDENTIAL, 403 ORIGIN_DENIED, 409 ACCOUNT_LINK_REQUIRED, 422 GOOGLE_PROFILE_INCOMPLETE, 429 AUTH_CHALLENGE_LIMITED or LOGIN_RATE_LIMITED with Retry-After, and 503 GOOGLE_AUTH_UNAVAILABLE. Never resend credentials. Obtain a fresh challenge on an explicit new attempt. Challenge creation has an independent 60-per-IP budget per five minutes. Google exchange charges the peer before verification and the verified account before session issuance, sharing password login budgets.
+
+GET and PATCH /auth/me add hasPassword (boolean) and authProviders (array of PASSWORD or GOOGLE). POST /auth/register retains its four-field response. POST /auth/change-password rejects a Google-only account with 422 PASSWORD_AUTH_UNAVAILABLE. No provider subject is exposed.
+
 ## REST API contract
 
 Base /api/v1. JSON camelCase, ISO dates, IDs serialized as strings to avoid JS integer precision loss, pagination page=0,size=20 max100, stable sort. Success 200/201/204; errors application/problem+json with status, title, detail, code, fieldErrors, traceId. 400 malformed, 401 unauthenticated, 403 forbidden, 404 inaccessible/not found, 409 conflict/cycle/stale, 413 upload limit, 422 invalid semantic input, 429 rate limit, 503 provider unavailable. All update requests include version for optimistic locking; graph mutations include graphVersion. Never trust project ID in body over route. Define OpenAPI schemas and generate examples before frontend integration.
@@ -12,7 +25,7 @@ Use a single Authorization header with `Bearer <accessToken>` for the three prot
 
 | Method and path under /api/v1 | Input | Success |
 |---|---|---|
-| GET /auth/me | None | 200 id (string), name, email, version |
+| GET /auth/me | None | 200 id (string), name, email, version, hasPassword, authProviders |
 | PATCH /auth/me | `{"name":"Ada Updated","version":0}` | 200 updated profile. Use the latest nonnegative integer version and registration name rules. Reload on 409 STALE_PROFILE. |
 | POST /auth/change-password | currentPassword and newPassword as JSON strings, each 8–72 UTF-8 bytes | 204, all refresh sessions for this account revoked and cookie expired. Incorrect current password returns 422 CURRENT_PASSWORD_INVALID. |
 | POST /auth/logout | Empty body, Origin as for refresh and current cookie. No bearer required. | 204 even when already signed out. Expires the cookie and revokes only the presented refresh session. Invalid Origin returns 403. |
