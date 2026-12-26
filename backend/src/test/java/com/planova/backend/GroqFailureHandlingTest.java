@@ -29,7 +29,6 @@ import java.util.function.Supplier;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@org.springframework.test.context.ActiveProfiles("test")
 @Execution(ExecutionMode.SAME_THREAD)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class GroqFailureHandlingTest {

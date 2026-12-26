@@ -13,7 +13,6 @@ import org.springframework.context.ApplicationContext;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@org.springframework.test.context.ActiveProfiles("test")
 @EnabledIfEnvironmentVariable(named="RUN_GEMINI_TESTS", matches="true")
 class GeminiEmbeddingIntegrationTest {
     @Autowired ApplicationContext context;

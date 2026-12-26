@@ -1,10 +1,5 @@
 # Planova — Product Requirements
 
-## P02-GAUTH-R · 2026-12-26
-
-Continue with Google on registration and login uses the [server-side OAuth2 code flow](GoogleAuthentication.md) and OpenID Connect with openid, profile and email only. A first eligible sign-in creates the user and identity atomically. Returning users retain their Planova email and name. Preserve email and password sign-in, prevent automatic linking and require explicit invitation acceptance. Google-only accounts may edit their name but have no password controls. No Google API access or credential retention is authorized.
-
-
 Version 1.0 | MVP | Two developers | 12 weeks
 
 ## Product definition and instructions to the development agent
@@ -87,7 +82,7 @@ Acceptance: users cannot access unauthorized workspace/project IDs; task owner a
 | Embeddings | Gemini Developer API, gemini-embedding-001, 768 dimensions, cosine, document/query retrieval task types |
 | Hosting | Vercel frontend, Render Docker backend, Supabase PostgreSQL/pgvector and private Storage |
 | Alternative | OCI Always Free VM if obtained; initially replace backend only |
-| Delivery | GitHub, GitHub Actions, local Docker via [profile scripts](SharedDatabase.md) |
+| Delivery | GitHub, GitHub Actions, Docker Compose locally |
 
 These selections are approved; local AI and database feasibility is verified as recorded in TechnicalVerification.md. Deployment and account quotas remain unverified. Week 1 must verify exact artifacts, BOM, API model availability, account quotas and real smoke tests. No silent substitutions or automatic paid billing. Free-tier target is zero cost, not guaranteed. Use synthetic/non-confidential documents with free Gemini; user screenshot confirms free input and $0.15/million paid, not quotas. Other previously proposed product defaults remain subject to review. No application code is delivered in this kit.
 
@@ -96,4 +91,4 @@ These selections are approved; local AI and database feasibility is verified as 
 Email delivery and explicit acceptance are required for workspace/project membership; see Invitations.md.
 
 ## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
+Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).

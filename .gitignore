@@ -12,9 +12,6 @@ secrets/
 credentials/
 secrets.json
 credentials.json
-client_secret*.json
-client-secret*.json
-google-oauth-credentials*.json
 service-account*.json
 
 # Certificates and private keys
@@ -98,4 +95,3 @@ playwright-report/
 # Local technical inspection reports
 backend/*Inspection.txt
 backend/*Inspection.log
-!backend/src/main/resources/application-local.yaml
