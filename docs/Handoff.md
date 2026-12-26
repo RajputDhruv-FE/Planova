@@ -6,7 +6,9 @@ The project owner accepted the reconciliation and confirmed successful teammate 
 
 ## Next assignments
 
-P02-GAUTH on feature/p02-google-identity-foundation from e8121ab includes the offline V4, backend and UI work. Review [Google authentication](GoogleAuthentication.md), [API](API.md) and [verification](TechnicalVerification.md). Keep flags off. Shared dev remains at V3 and requires separate V4 authorization before use with this branch. P01-07, live client setup, real provider checks and invitation acceptance remain open. No secret required.
+P02-GAUTH-R18 passed developer-run login, reload, logout, repeat Google sign-in and edited-name preservation checks. See [verification](TechnicalVerification.md). Live cancellation and account conflict remain unconfirmed. This report grants no additional provider or database access.
+
+Work continues on feature/p02-google-identity-foundation from e8121ab with local checkpoint 00b0b4c. The server-side [Google flow](GoogleAuthentication.md) replaces browser credential submission. See [API](API.md) and [verification](TechnicalVerification.md). The controller now exposes GET /api/v1/auth/providers. Login and registration navigate through the scoped OAuth chain. A pending invitation stays in the opener. V4 is required even when Google is off. The test runner uses a mock registration only, never private Google settings. The owner authorized a feature branch commit and push after verification and will handle the PR. Merge, live provider tests by agents and shared access remain outside scope. P01-07, remaining live error cases and membership acceptance remain open.
 
 PR #7 merged the P02-02 correction and frontend P02-01 through P02-03. Shared dev now accepts the same loopback HTTP origins as local and test. Restart the backend to pick up the change. See [API](API.md) and [verification](TechnicalVerification.md). No shared login was performed during verification.
 
@@ -31,4 +33,4 @@ P02-02 adds public POST /api/v1/auth/login with email and password and POST /api
 
 P02-03 adds bearer-authenticated GET /api/v1/auth/me, PATCH /api/v1/auth/me (name and version) and POST /api/v1/auth/change-password (currentPassword and newPassword). POST /api/v1/auth/logout uses Origin and the refresh cookie. See [API](API.md) for validation and 400/401/403/409/422 responses. Handle stale versions by reloading. Discard access tokens on 204 and sign in again after password change. No new migration, frontend changes or deployment. See [test evidence](TechnicalVerification.md).
 
-P02-04 merged in PR #8. No publication, external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.
+P02-04 merged in PR #8. Publication is limited to the feature branch. No external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.

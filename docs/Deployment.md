@@ -1,8 +1,9 @@
 # Planova — Deployment
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-Google sign-in adds only the public client ID and feature flag to browser build settings. Preserve same-origin proxying, strict cookie protections and environment-specific allowlists. Review [Google deployment boundaries](GoogleAuthentication.md) before enabling a real origin. Separate cross-site deployment is unverified.
+The [OAuth implementation](GoogleAuthentication.md) currently allows only the approved localhost callback. Vercel and Render on unrelated domains do not reliably support Strict refresh cookies. Prefer a same-origin HTTPS proxy for API, OAuth start and callback. Production requires explicit fixed URLs, Secure cookies, approved Origin and trusted forwarding settings, and browser validation of CSRF, CORS and popup behavior. Do not relax cookie policy without approval.
+
 
 Shared dev has administrator access. Production requires restricted roles and an independent deployment review. Data API saved state remains unconfirmed. See [Phase 8A setup](SharedDatabase.md).
 
@@ -13,7 +14,7 @@ Vercel serves React/Vite; Render runs a single Dockerized Spring Boot backend; S
 ## Deployment sequence
 1. Create Supabase project, enable pgvector with appropriate privileges, configure TLS JDBC connection (verify IPv4/pooler compatibility and migration permissions), run Flyway and use least-privilege runtime credentials. Create private bucket; backend alone holds storage credentials. Test backup/restore.
 2. Build multi-stage Java 21 Docker image, non-root runtime, configurable PORT (default 8080), minimal health endpoint, bounded JVM heap and connection pool. Render filesystem is not durable; store documents in Supabase. Configure secrets via platform environment, not image or Git. Test memory and restart recovery.
-3. Deploy Vite build to Vercel with SPA fallback. Only the public API base URL, Google client ID and public feature flags belong in frontend config. Prefer same-origin /api proxy for refresh cookies; validate forwarding and Set-Cookie behavior. If separate origins are used, explicitly validate CORS credentials, Secure/SameSite cookies, CSRF and browser third-party-cookie restrictions before release. Never use wildcard credentialed CORS.
+3. Deploy Vite build to Vercel with SPA fallback. Keep all Google client configuration on the backend. Prefer same-origin /api proxy for refresh cookies; validate forwarding and Set-Cookie behavior. If separate origins are used, explicitly validate CORS credentials, Secure/SameSite cookies, CSRF and browser third-party-cookie restrictions before release. Never use wildcard credentialed CORS.
 4. GitHub Actions runs Maven verify and frontend lint/test/build; no live provider secrets in ordinary CI. Deploy only after passing checks. Record deployment URLs, versions, rollback steps and smoke results. Keep dev and prod credentials separate.
 5. Smoke test login/refresh/logout, workspace isolation, graph, planner, document upload/retrieval and persistence after restart. Verify quota and free-tier privacy notices. Warm up sleeping backend before demo.
 

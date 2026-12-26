@@ -3,8 +3,8 @@ package com.planova.backend.auth.security;
 import com.planova.backend.auth.exception.LoginThrottledException;
 import com.planova.backend.auth.validation.AuthenticationValidator;
 import jakarta.validation.Validator;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -45,12 +45,12 @@ class LoginRateLimiterTest {
     }
 
     @Test
-    void googleAndPasswordShareBudgetsAndChallengeRequestsAreIndependent() {
+    void googleAndPasswordShareBudgetsAndAuthorizationStartsAreIndependent() {
         for (int index = 0; index < 60; index++) {
-            limiter.checkChallenge("peer");
+            limiter.checkAuthorizationStart("peer");
         }
-        assertEquals("AUTH_CHALLENGE_LIMITED", assertThrows(LoginThrottledException.class,
-                () -> limiter.checkChallenge("peer")).getMessage());
+        assertEquals("OAUTH_START_LIMITED", assertThrows(LoginThrottledException.class,
+                () -> limiter.checkAuthorizationStart("peer")).getMessage());
         for (int index = 0; index < 9; index++) {
             limiter.checkGooglePeer("peer");
             limiter.checkVerifiedAccount("user@example.invalid");

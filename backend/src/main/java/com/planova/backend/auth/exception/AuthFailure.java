@@ -1,9 +1,7 @@
 package com.planova.backend.auth.exception;
 
 public enum AuthFailure {
-    INVALID_AUTH_CHALLENGE,
     INVALID_GOOGLE_CREDENTIAL,
-    GOOGLE_AUTH_UNAVAILABLE,
     ACCOUNT_LINK_REQUIRED,
     GOOGLE_PROFILE_INCOMPLETE,
     EMAIL_EXISTS,

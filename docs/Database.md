@@ -1,5 +1,9 @@
 # Planova — Database
 
+## P02-GAUTH-R · 2026-12-26
+
+P02-GAUTH-R preserves V1–V4 byte-for-byte relative to checkpoint 00b0b4c. No schema migration is needed for OAuth. Resolve existing GOOGLE identities by the same subject and preserve the original user ID, email, edited name and refresh-session model. The isolated compatibility test signs in through the new callback against a previously populated identity. Shared migration state was not queried.
+
 ## P02-GAUTH · 2026-12-25
 
 V4 introduces user_identities(id, user_id, provider, provider_subject, created_at). The user reference restricts deletion. Both (provider, provider_subject) and (user_id, provider) are unique. Provider is constrained to GOOGLE until a future migration. Subject comparison is case sensitive. Password hashes become nullable, with BCrypt format validation for non-null values. A deferred users trigger checks final identity presence for passwordless accounts. Identity deletion updates the parent so removal serializes with password changes and rechecks the invariant. Identity mutation and truncation are blocked. Application registration inserts both rows and a refresh session in one transaction. V1–V3 are unchanged. Check existing hash compatibility before authorizing shared V4. Rollback requires planning because an older binary assumes passwords are mandatory.

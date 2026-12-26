@@ -1,31 +1,44 @@
 # Google sign-in and signup
 
-P02-GAUTH extends the existing Planova session. Offline tests use synthetic credentials. Live Google verification, shared V4 migration, explicit invitation acceptance and production deployment remain open.
+P02-GAUTH-R uses the server-side authorization code flow with OpenID Connect. The browser discovers availability through GET /api/v1/auth/providers and uses ordinary navigation. Only Spring Boot receives Google client configuration. This feature requests openid, profile and email. Drive, Calendar, Gmail, offline access, account linking and unlinking remain outside scope.
 
-## Enablement after review
+## Protocol
 
-Both flags default to disabled. The browser button needs the public Google **web application client ID**. The backend checks that same audience. No client secret, OAuth access token, delegated Google API scopes or Gemini settings are needed.
+1. On login and registration, the Google button navigates to http://localhost:8080/oauth2/authorization/google in local Vite development. A pending invitation opens this URL in a popup with a fresh 32-character hexadecimal popup identifier. No invite data is sent.
+2. Spring Security creates state, OIDC nonce and S256 PKCE. The server stores the authorization request with its verifier, popup correlation and a digest of a separate random browser secret. A unique host-only cookie per attempt is HttpOnly, SameSite=Lax, scoped to /login/oauth2/code/google and valid for 300 seconds. Lax permits the cross-site top-level GET callback. Browser binding and state must both match. Successful consumption clears that cookie and atomically removes the record, including on provider cancellation. Unfinished records expire in five minutes. The bounded store holds at most 10,000 entries and resets on restart.
+3. Google redirects to exactly http://localhost:8080/login/oauth2/code/google. Spring exchanges the single-use code server-side with client authentication and the verifier. The token request has three-second connect and five-second read limits. OIDC validates the signed token, issuer, timestamps, audience and nonce. Planova checks subject, authorized party where present, verified email, audience and profile eligibility. There is no extra UserInfo call. No Google authorized client, provider token or Spring login session is retained. Never log callback query strings, cookies, tokens, client configuration or raw provider errors.
+4. ExternalIdentityService resolves GOOGLE plus the case-sensitive verified subject. Existing Planova names and emails are preserved. Eligible new accounts require Gmail or signed Workspace hosted-domain evidence, a valid email and a name of 2–100 characters. Equal email never links accounts. User, identity and Planova refresh session creation share one transaction. A failed insert rolls back. V1–V4 are unchanged.
+5. A successful callback writes the normal HttpOnly SameSite=Strict Planova refresh cookie on /api/v1/auth. It redirects with HTTP 303 to the fixed http://localhost:5173/auth/callback destination carrying only an allowlisted result and optional popup correlation. No Google or Planova token is placed in a frontend URL. The browser restores through POST /api/v1/auth/refresh once, even without a session hint. Only an in-memory Planova access token is used. The completion route strips its query from history.
+6. With an invitation, the original tab retains its fragment token in memory. The popup posts a result only to the exact frontend origin. The opener checks origin, source window, message type and attempt ID before restoring. A blocked, cancelled or disconnected popup offers recovery in the original tab. Do not reload that tab unless you can reopen the original invitation. Membership requires explicit acceptance and a server-side email check in the pending invitation module.
 
-1. Register exact authorized JavaScript origins for each approved environment, starting with http://localhost:5173 for development. Register port 5174 separately only for an approved live browser check. Port 5176 runs mocks only.
-2. In the backend launch process set GOOGLE_AUTH_ENABLED=true and GOOGLE_CLIENT_ID to the web client ID. The configuration reads google.auth.enabled and google.client.id. Missing or malformed enabled configuration fails startup. Leave the test runner offline.
-3. In the Vite launch process set VITE_GOOGLE_AUTH_ENABLED=true and VITE_GOOGLE_CLIENT_ID to the same public ID. Restart or rebuild Vite. Never put credentials in frontend config.
-4. Keep ordinary email registration and login available. Before shared startup, coordinate V4 even when the feature is disabled. Hibernate maps the new table independently of the feature flag. Shared migrations and live calls require explicit authorization.
+## Security boundaries
 
-## Authentication
+The two-route Spring chain runs at order 1 and is inactive when no Google web registration exists. The current registration is limited to dev/local profiles on localhost port 8080 with a loopback peer. The callback is a cross-site GET guarded by browser binding and state. Start rejects cross-site fetch metadata and arbitrary destinations. Password login, refresh, logout and protected API methods keep existing Origin and bearer controls. Authorization starts have a separate 60-per-peer five-minute budget. The callback charges the login peer before exchange and the account after verification, sharing 60 per IP and 10 per normalized account over five minutes with password login.
 
-Both buttons open the official Google Identity Services popup flow. A fresh same-origin iframe gives each nonce its own SDK initialization. The script is loaded only when configured. Each challenge is issued after Origin and rate checks. It contains a random ID and nonce, with an independent 256-bit random secret in an HttpOnly, host-only, SameSite=Strict cookie named planova_g_<id> scoped to /api/v1/auth/google. HTTPS sets Secure. The backend retains the binding digest and nonce in a bounded, synchronized, process-local map. The five-minute lifetime uses a monotonic clock. A restart requires a new challenge. Separate cookies support concurrent tabs. The server rejects missing or duplicate binding cookies and consumes a matching challenge once, before verifying the ID token. Failures require explicit restart.
+The current local URIs deliberately do not enable production. Vercel and Render on unrelated sites can break Strict refresh cookies and browser third-party cookie rules. Prefer a same-origin HTTPS reverse proxy with approved fixed callback and frontend destinations, Secure cookies, trusted proxy forwarding and tested popup/COOP behavior. Proxy /api, /oauth2 and /login/oauth2 correctly. Never infer return destinations from caller headers. Separate origins require explicit credentialed CORS and preflight verification. CORS alone cannot make Strict cookies work cross-site. Do not relax SameSite or enable production without review. Before scaling, coordinate shared state and login budgets.
 
-Spring Security JOSE checks RS256 using the fixed Google certificate endpoint. Connection and read timeouts are three and five seconds. Verify issuer, sole audience, authorized party when present, expiry, issue time, nonce, verified email and nonempty subject. [Google verification guidance](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) explains email authority. New accounts need Gmail or signed Workspace hosted-domain evidence, a valid normalized email and a name of 2–100 characters. Ineligible profiles can use email registration. No password or name is fabricated.
+## Local live check after separate authorization
 
-Resolve returning accounts by provider and case-sensitive subject. Ignore name and email changes. A matching email alone never links an identity. Enforce limits against the stored address for returning identities. Verify credentials before opening the service transaction. Atomic inserts and uniqueness checks protect registration races. A lost race can return 409. Roll back the entire creation if identity, session or commit fails. Return only Planova tokens after commit. No automatic authentication retries.
+Complete the P01-07 integration gate and verify that isolated tests passed first. Use a controlled account. A successful new sign-in creates a local Planova user. Keep browser traces, screenshots of credentials, token logging and verbose network diagnostics off.
 
-## Deployment boundaries
+1. Use Java 21, Docker Desktop and the documented local database configuration. In the private root .env, enable GOOGLE_AUTH_ENABLED=true and provide GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET for the same web application. The startup script reads them conditionally. Never place the secret in Vite configuration or a command. Restart the backend after changes. The default for missing or disabled configuration is off. An enabled incomplete configuration fails startup.
+2. Confirm the authorized Google callback URI exactly matches http://localhost:8080/login/oauth2/code/google including case, port and absence of a trailing slash. Use localhost throughout the browser flow.
+3. From the repository root, start the local database and backend in one PowerShell terminal. Local startup runs any pending local migrations through V4. The unqualified backend script selects shared dev, which requires separate authorization and verification of V4.
 
-Prefer a same-origin HTTPS /api proxy. Validate trusted forwarding, actual peer address, Origin, Set-Cookie handling, CSP, popup headers and mobile browser behavior before release. Production origins and production Planova signing keys remain unconfigured. Cross-origin requests would require explicit origins, credentialed CORS and preflight tests. Never use wildcard credentials. A genuinely cross-site frontend would need separate approval for SameSite=None with Secure, CSRF review and third-party cookie tests. Strict cookies currently assume a same-site topology. The single-instance limiter and challenge store reset on restart. Coordinate shared state before scaling out.
+```powershell
+.\scripts\Start-Database.ps1
+.\scripts\Start-Backend.ps1 -Profile local
+```
 
-## Acceptance gates
+4. In another terminal at the repository root, check the public capability, then launch Vite. Expect google=true.
 
-- Review the [API](API.md), [database](Database.md), migration and rollback evidence. Apply no shared migration without approval.
-- Complete P01-07 schemas, generated examples and CI checks before live UI integration. Use the [offline request examples](GoogleAuth.postman_collection.json) only with synthetic values. Do not save a real ID token to Postman.
-- With explicit provider authorization, verify popup initialization, cancellation, expiry, consent, new and returning accounts, conflict rejection, profile preservation, refresh, logout and multiple tabs. Test real key retrieval, audience mismatch and unavailable-provider behavior separately.
-- Finish invitation acceptance in the membership module. Authentication preserves the pending token in memory but grants no role or membership.
+```powershell
+Invoke-RestMethod http://localhost:8080/api/v1/auth/providers
+Set-Location frontend
+npm.cmd run dev
+```
+
+5. Open http://localhost:5173/login and select Continue with Google. Verify only the three identity scopes, return to /profile and the correct authentication method. Edit the name, reload, sign out and sign in again from /register. Confirm the original account and edited name are preserved. Verify cancellation, password-account conflict and ordinary password login independently.
+6. With an authorized invitation fixture, verify the popup and original-tab continuation. Full membership acceptance remains pending. Record only sanitized results. Shared development startup, shared migrations and production deployment require independent authorization.
+
+See [API](API.md), [OpenAPI](GoogleAuth.openapi.json), [testing](Testing.md) and [verification](TechnicalVerification.md).

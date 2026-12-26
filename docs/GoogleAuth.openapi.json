@@ -1,92 +1,38 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Planova Google authentication extension",
-    "version": "0.1.0"
+    "title": "Planova OAuth sign-in",
+    "version": "3.0.0",
+    "description": "Browser navigation only. Never record callback queries, state, cookies, credentials or token responses."
   },
   "servers": [
     {
-      "url": "/api/v1"
+      "url": "http://localhost:8080"
     }
   ],
   "paths": {
-    "/auth/google/challenge": {
-      "post": {
-        "summary": "Issue browser challenge",
-        "description": "Retain the HttpOnly challenge cookie in this browser.",
-        "parameters": [
-          {
-            "name": "Origin",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+    "/api/v1/auth/providers": {
+      "get": {
+        "summary": "Discover authentication providers",
         "responses": {
           "200": {
-            "description": "Issue browser challenge",
-            "headers": {
-              "Set-Cookie": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
+            "description": "Safe provider availability",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "challengeId",
-                    "nonce",
-                    "expiresIn"
+                    "google"
                   ],
+                  "additionalProperties": false,
                   "properties": {
-                    "challengeId": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "nonce": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "expiresIn": {
-                      "type": "integer",
-                      "const": 300
+                    "google": {
+                      "type": "boolean"
                     }
                   }
                 },
                 "example": {
-                  "challengeId": "ccccccccccccccccccccccccccccccccccccccccccc",
-                  "nonce": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
-                  "expiresIn": 300
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Problem response. See API.md for codes and statuses.",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds on 429",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "detail",
-                    "traceId",
-                    "code",
-                    "fieldErrors"
-                  ]
+                  "google": false
                 }
               }
             }
@@ -94,114 +40,113 @@
         }
       }
     },
-    "/auth/google": {
-      "post": {
-        "summary": "Exchange Google ID token",
-        "description": "Requires matching challenge cookie and nonce. Synthetic example credentials intentionally fail.",
+    "/oauth2/authorization/google": {
+      "get": {
+        "summary": "Initiate Google sign-in",
         "parameters": [
           {
-            "name": "Origin",
-            "in": "header",
+            "name": "popup",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Google authorization redirect and temporary binding cookie",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Fixed frontend completion route. Only a successful callback sets the Planova refresh cookie.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds when throttled",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid start parameters or context"
+          },
+          "403": {
+            "description": "Disallowed transport"
+          },
+          "404": {
+            "description": "Provider disabled"
+          }
+        }
+      }
+    },
+    "/login/oauth2/code/google": {
+      "get": {
+        "summary": "Handle a single-use OAuth response with state and either code or error",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "challengeId",
-                  "idToken"
-                ],
-                "properties": {
-                  "challengeId": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "idToken": {
-                    "type": "string",
-                    "minLength": 1
-                  }
+        "responses": {
+          "303": {
+            "description": "Fixed frontend completion route. Only a successful callback sets the Planova refresh cookie.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
                 }
               },
-              "example": {
-                "challengeId": "ccccccccccccccccccccccccccccccccccccccccccc",
-                "idToken": "synthetic-invalid-id-token"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Exchange Google ID token",
-            "headers": {
-              "Set-Cookie": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "accessToken",
-                    "tokenType",
-                    "expiresIn"
-                  ],
-                  "properties": {
-                    "accessToken": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "tokenType": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "expiresIn": {
-                      "type": "integer",
-                      "const": 900
-                    }
-                  }
-                },
-                "example": {
-                  "accessToken": "synthetic-planova-token",
-                  "tokenType": "Bearer",
-                  "expiresIn": 900
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Problem response. See API.md for codes and statuses.",
-            "headers": {
               "Retry-After": {
-                "description": "Seconds on 429",
+                "description": "Seconds when throttled",
                 "schema": {
                   "type": "integer"
                 }
               }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "detail",
-                    "traceId",
-                    "code",
-                    "fieldErrors"
-                  ]
-                }
-              }
             }
+          },
+          "403": {
+            "description": "Disallowed transport"
+          },
+          "404": {
+            "description": "Provider disabled"
           }
         }
       }

@@ -1,8 +1,9 @@
 # Planova — Product Requirements
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-P02-GAUTH extends login and signup with [Continue with Google](GoogleAuthentication.md). Eligible first sign-in creates a Google-only profile and a session atomically. Returning users keep their Planova name and email. Never link by email, synchronize profile edits, add membership or consume an invitation during sign-in. Keep local registration and login available. Google-only users may edit their name but cannot change a local password. Linking, unlinking and adding a password are deferred.
+Continue with Google on registration and login uses the [server-side OAuth2 code flow](GoogleAuthentication.md) and OpenID Connect with openid, profile and email only. A first eligible sign-in creates the user and identity atomically. Returning users retain their Planova email and name. Preserve email and password sign-in, prevent automatic linking and require explicit invitation acceptance. Google-only accounts may edit their name but have no password controls. No Google API access or credential retention is authorized.
+
 
 Version 1.0 | MVP | Two developers | 12 weeks
 

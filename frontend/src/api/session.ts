@@ -55,11 +55,7 @@ function serialize<T>(operation: () => Promise<T>) {
   return next
 }
 
-type GoogleCredential = { challengeId: string; idToken: string }
-async function issue(
-  path: '/auth/login' | '/auth/refresh' | '/auth/google',
-  body?: z.output<typeof credentials> | GoogleCredential,
-) {
+async function issue(path: '/auth/login' | '/auth/refresh', body?: z.output<typeof credentials>) {
   const response = await apiClient.post<unknown>(path, body, { withCredentials: true })
   const result = responseSchema.safeParse(response.data)
   if (response.status !== 200 || !result.success) throw new Error('Invalid session response')
@@ -158,35 +154,27 @@ function loginFailure(status?: number) {
   return new Error('Could not sign in. Check your connection and try again.')
 }
 
-export async function googleChallenge(signal: AbortSignal) {
-  const response = await apiClient.post<unknown>('/auth/google/challenge', undefined, {
-    withCredentials: true,
-    signal,
-  })
-  return z
-    .object({
-      challengeId: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-      nonce: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-      expiresIn: z.literal(300),
-    })
-    .parse(response.data)
+export function completeGoogleSession() {
+  if (signingIn || token)
+    return Promise.reject(new Error('A session is already active or starting.'))
+  store.dispatch(sessionChanged('restoring'))
+  return rotate(true)
 }
 
-export async function signIn(input: z.output<typeof credentials> | GoogleCredential) {
+export async function signIn(input: z.output<typeof credentials>) {
   if (signingIn || rotation || token) throw new Error('A session is already active or starting.')
   signingIn = true
   try {
-    if ('idToken' in input) await issue('/auth/google', input)
-    else await issue('/auth/login', input)
+    await issue('/auth/login', input)
   } catch (error) {
-    throw signInError(error, 'idToken' in input)
+    throw signInError(error)
   } finally {
     signingIn = false
   }
 }
 
-// A raw Axios error can retain a password or ID token in the request body.
-function signInError(error: unknown, google: boolean) {
+// A raw Axios error can retain a password in the request body.
+function signInError(error: unknown) {
   const status = isAxiosError(error) ? error.response?.status : undefined
   if (status === 429) {
     const seconds = Number(
@@ -197,14 +185,6 @@ function signInError(error: unknown, google: boolean) {
         ? `Too many attempts. Try again in ${seconds} seconds.`
         : 'Too many attempts. Please wait before trying again.',
     )
-  }
-  if (google) {
-    if (status === 409) return new Error('Use your existing sign-in method for this email.')
-    if (status === 422)
-      return new Error('This Google profile is not eligible. Use email registration.')
-    if (status === 401)
-      return new Error('Google sign-in expired or was rejected. Please start again.')
-    return new Error('Google sign-in is unavailable. Please try again later.')
   }
   return loginFailure(status)
 }

@@ -3,9 +3,9 @@ package com.planova.backend.auth.security;
 import com.planova.backend.auth.exception.LoginThrottledException;
 import com.planova.backend.auth.validation.AuthenticationValidator;
 import java.util.ArrayDeque;
-import java.util.LinkedHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
+import java.util.LinkedHashMap;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +15,7 @@ public final class LoginRateLimiter {
     private static final long WINDOW = TimeUnit.MINUTES.toNanos(5);
     private static final long SECOND = TimeUnit.SECONDS.toNanos(1);
 
-    private final LinkedHashMap<String, ArrayDeque<Long>> challenges = new LinkedHashMap<>();
+    private final LinkedHashMap<String, ArrayDeque<Long>> starts = new LinkedHashMap<>();
     private final AuthenticationValidator validator;
     private final LongSupplier clock;
     private final LinkedHashMap<String, ArrayDeque<Long>> peers = new LinkedHashMap<>();
@@ -37,13 +37,13 @@ public final class LoginRateLimiter {
         reserve(peer, account.isEmpty() || account.length() > 254 ? null : account);
     }
 
-    public synchronized void checkChallenge(String peer) {
+    public synchronized void checkAuthorizationStart(String peer) {
         long now = clock.getAsLong();
-        long delay = remaining(challenges, peer, 60, now);
+        long delay = remaining(starts, peer, 60, now);
         if (delay > 0) {
             throw new LoginThrottledException(Math.ceilDiv(delay, SECOND), true);
         }
-        recordAttempt(challenges, peer, now);
+        recordAttempt(starts, peer, now);
     }
 
     public void checkGooglePeer(String peer) {

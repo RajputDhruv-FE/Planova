@@ -1,96 +1,148 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const challengeId = 'c'.repeat(43)
-const nonce = 'n'.repeat(43)
-async function install(page: Page) {
-  await page.route('https://accounts.google.com/**', (route) =>
-    route.fulfill({
-      contentType: 'application/javascript',
-      body: `let settings
-    window.google = {accounts:{id:{
-      initialize(options){ settings = options },
-      renderButton(host){
-        const button = document.createElement('button')
-        button.textContent = 'Continue with Google'
-        button.onclick = () => { if(settings.nonce === '${nonce}') settings.callback({credential:'synthetic-google'}) }
-        host.appendChild(button)
-      }
-    }}}`,
-    }),
+const start = 'http://localhost:8080/oauth2/authorization/google*'
+const base = 'http://localhost:5176'
+const button = (page: Page) => page.getByRole('button', { name: 'Continue with Google' })
+
+async function setup(page: Page, result = 'success') {
+  const refreshes: Page[] = []
+  const context = page.context()
+  await context.route('**/api/v1/auth/providers', (route) =>
+    route.fulfill({ json: { google: true } }),
   )
-  await page.route('**/api/v1/auth/google/challenge', (route) =>
-    route.fulfill({ json: { challengeId, nonce, expiresIn: 300 } }),
-  )
-  await page.route('**/api/v1/auth/google', async (route) => {
-    expect(route.request().postDataJSON()).toEqual({ challengeId, idToken: 'synthetic-google' })
-    await route.fulfill({
-      json: { tokenType: 'Bearer', accessToken: 'synthetic-local', expiresIn: 900 },
+  await context.route(start, (route) => {
+    const url = new URL(route.request().url())
+    expect(url.href).not.toContain('invitation')
+    const popup = url.searchParams.get('popup')
+    if (popup) expect(popup).toMatch(/^[a-f0-9]{32}$/)
+    return route.fulfill({
+      status: 303,
+      headers: {
+        Location: base + '/auth/callback?result=' + result + (popup ? '&popup=' + popup : ''),
+      },
     })
   })
-}
-function google(page: Page) {
-  return page
-    .frameLocator('iframe[title="Continue with Google"]')
-    .getByRole('button', { name: 'Continue with Google' })
-}
-
-test('Google registration opens a passwordless profile', async ({ page }) => {
-  await install(page)
-  await page.route('**/api/v1/auth/me', (route) =>
+  await context.route('**/api/v1/auth/refresh', (route) => {
+    refreshes.push(route.request().frame().page())
+    return route.fulfill({
+      json: { accessToken: 'synthetic-planova', tokenType: 'Bearer', expiresIn: 900 },
+    })
+  })
+  await context.route('**/api/v1/auth/me', (route) =>
     route.fulfill({
       json: {
-        id: '1',
-        email: 'ada@example.test',
+        id: '12',
         name: 'Ada',
+        email: 'ada@example.test',
         version: 0,
         hasPassword: false,
         authProviders: ['GOOGLE'],
       },
     }),
   )
-  await page.goto('/register')
-  await google(page).click()
-  await page.getByRole('link', { name: 'View profile' }).click()
-  await expect(page.getByText('Google', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Current password')).toHaveCount(0)
-})
+  return refreshes
+}
 
-test('an invitation survives Google authentication in memory only', async ({ page }) => {
-  await install(page)
+for (const path of ['/login', '/register']) {
+  test('full page authorization from ' + path + ' restores exactly once', async ({ page }) => {
+    const refreshes = await setup(page)
+    await page.goto(path)
+    await button(page).click()
+    await expect(page).toHaveURL(base + '/profile')
+    await expect(page.getByText('Google', { exact: true })).toBeVisible()
+    await expect(page.getByLabel('Current password')).toHaveCount(0)
+    expect(refreshes.length).toBe(1)
+    expect(await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]))).not.toContain(
+      'synthetic',
+    )
+  })
+}
+
+test('invitation stays in the opener and only the opener rotates', async ({ page }) => {
+  const refreshes = await setup(page)
   await page.goto('/invite#token=synthetic-invitation')
   await expect(page).toHaveURL(/\/login$/)
-  await google(page).click()
+  await button(page).click()
   await expect(page).toHaveURL(/\/invite$/)
   await expect(page.getByRole('heading', { name: 'Invitation pending' })).toBeVisible()
+  expect(refreshes.length).toBe(1)
+  expect(refreshes[0] === page).toBe(true)
   expect(
     await page.evaluate(() =>
       JSON.stringify([localStorage, sessionStorage, Reflect.get(globalThis, 'history').state]),
     ),
-  ).not.toContain('synthetic-')
-  await page.route('**/api/v1/auth/refresh', (route) => route.fulfill({ status: 401 }))
+  ).not.toContain('synthetic')
   await page.reload()
   await expect(page.getByText('Reopen your original invitation link.')).toBeVisible()
 })
 
-test('conflict requires an explicit fresh attempt', async ({ page }) => {
-  await install(page)
-  let attempts = 0
-  await page.route('**/api/v1/auth/google', async (route) => {
-    attempts++
-    await route.fulfill({ status: 409, json: { code: 'ACCOUNT_LINK_REQUIRED' } })
-  })
-  await page.goto('/login')
-  await google(page).click()
-  await expect(page.getByText(/existing sign-in method/)).toBeVisible()
-  await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(google(page)).toBeVisible()
-  expect(attempts).toBe(1)
+test('blocked popup keeps email authentication available on mobile', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 375, height: 740 })
+  await page.addInitScript(() => Object.defineProperty(globalThis, 'open', { value: () => null }))
+  await page.goto('/invite#token=synthetic-invitation')
+  await button(page).click()
+  await expect(page.getByRole('alert')).toContainText('Allow popups')
+  await expect(page.getByLabel('Email address')).toBeEditable()
 })
 
-test('SDK failure keeps password login available', async ({ page }) => {
-  await page.route('https://accounts.google.com/**', (route) => route.abort())
-  await page.setViewportSize({ width: 375, height: 740 })
+for (const [result, text] of [
+  ['cancelled', 'cancelled'],
+  ['account_conflict', 'existing sign-in method'],
+  ['expired', 'expired'],
+  ['rate_limited', 'Too many'],
+  ['provider_unavailable', 'temporarily unavailable'],
+  ['unexpected', 'failed'],
+]) {
+  test('handles ' + result + ' without rotating', async ({ page }) => {
+    const refreshes = await setup(page, result)
+    await page.goto('/login')
+    await button(page).click()
+    await expect(page.getByRole('alert')).toContainText(text)
+    expect(refreshes.length).toBe(0)
+    await expect(page).toHaveURL(base + '/auth/callback')
+  })
+}
+
+test('closed popup keeps the invitation available for another attempt', async ({ page }) => {
+  const refreshes = await setup(page)
+  await page
+    .context()
+    .route(start, (route) => route.fulfill({ contentType: 'text/html', body: 'Cancelled' }))
+  await page.goto('/invite#token=synthetic-invitation')
+  const opened = page.waitForEvent('popup')
+  await button(page).click()
+  await (await opened).close()
+  await expect(page.getByRole('alert')).toContainText('lost contact')
+  await expect(button(page)).toBeEnabled()
+  expect(refreshes.length).toBe(0)
+})
+
+test('disabled provider is hidden on both forms', async ({ page }) => {
+  await page.route('**/api/v1/auth/providers', (route) =>
+    route.fulfill({ json: { google: false } }),
+  )
+  for (const path of ['/login', '/register']) {
+    const ready = page.waitForResponse('**/api/v1/auth/providers')
+    await page.goto(path)
+    await ready
+    await expect(button(page)).toHaveCount(0)
+    await expect(page.getByLabel('Email address')).toBeEditable()
+  }
+})
+
+test('a disconnected popup never rotates even if a previous tab hint exists', async ({ page }) => {
+  const refreshes = await setup(page)
+  await page.addInitScript(() => sessionStorage.setItem('planova.session', '1'))
+  await page.goto('/auth/callback?result=success&popup=' + 'b'.repeat(32))
+  await expect(page.getByRole('alert')).toContainText('original tab')
+  expect(refreshes.length).toBe(0)
+})
+
+test('unavailable discovery does not block passwords', async ({ page }) => {
+  await page.route('**/api/v1/auth/providers', (route) => route.abort())
   await page.goto('/login')
-  await expect(page.getByText(/Google sign-in is unavailable/)).toBeVisible()
+  await expect(page.getByText(/still use email/)).toBeVisible()
   await expect(page.getByLabel('Email address')).toBeEditable()
+  await expect(button(page)).toHaveCount(0)
 })

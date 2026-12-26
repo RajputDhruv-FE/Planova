@@ -1,8 +1,9 @@
 # Planova — Architecture
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-[Google authentication](GoogleAuthentication.md) uses an optional GIS browser client, a single-use challenge and a separate Google signature verifier. ExternalIdentityService resolves provider and subject and issues the normal Planova session transactionally. Provider networking precedes database work. AccessTokens continues to authenticate API requests. Project permissions and explicit invitation acceptance remain independent. Challenge state and login budgets are process-local.
+[Google authentication](GoogleAuthentication.md) uses Boot-managed Spring Security OAuth2 Client. An order-1 stateless chain handles the two Google navigation routes only. Browser-bound state, nonce and S256 PKCE protect the authorization exchange. A non-persisting authorized-client repository and null security-context repository prevent provider sessions from becoming API credentials. The existing external identity service handles transactional resolution. Only Planova JWTs authenticate protected API requests.
+
 
 Organize business features under com.planova.backend according to [Backend Coding Standards](BackendCodingStandards.md).
 

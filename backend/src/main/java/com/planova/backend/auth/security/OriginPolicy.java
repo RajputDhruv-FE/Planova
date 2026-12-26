@@ -31,6 +31,11 @@ public class OriginPolicy {
         }
     }
 
+    public boolean googleTransportAllowed(HttpServletRequest request) {
+        return "localhost".equals(request.getServerName()) && request.getServerPort() == 8080
+                && loopbackHttpEnabled && LOOPBACK.contains(request.getRemoteAddr()) && !request.isSecure();
+    }
+
     private boolean allowed(HttpServletRequest request, String origin) {
         if (request.isSecure()) {
             return origin.equals("https://localhost:5173");

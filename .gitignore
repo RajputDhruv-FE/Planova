@@ -12,6 +12,9 @@ secrets/
 credentials/
 secrets.json
 credentials.json
+client_secret*.json
+client-secret*.json
+google-oauth-credentials*.json
 service-account*.json
 
 # Certificates and private keys

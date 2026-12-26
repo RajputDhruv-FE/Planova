@@ -1,4 +1,9 @@
-﻿import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/auth/providers', (route) =>
+    route.fulfill({ json: { google: false } }),
+  )
+})
 
 const profile = { id: '42', name: 'Ada', email: 'ada@example.test', version: 0 }
 async function openProfile(page: Page) {
@@ -16,6 +21,7 @@ async function openProfile(page: Page) {
 test('protects the profile route without requesting private data', async ({ page }) => {
   let calls = 0
   await page.route('**/api/v1/auth/**', (route) => {
+    if (route.request().url().endsWith('/providers')) return route.fallback()
     calls++
     return route.abort()
   })

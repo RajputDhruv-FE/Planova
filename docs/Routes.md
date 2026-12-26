@@ -1,8 +1,9 @@
 # Planova — Frontend routes
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-/invite captures the initial token fragment in memory and removes it from history before router startup. Unauthenticated visitors continue through login or signup. Successful sign-in returns to the pending screen, with no automatic membership or acceptance request.
+/auth/callback is a public completion route. Suppress ordinary session-hint restoration there. Successful full-page sign-in refreshes once and replaces history with /profile. A popup signals its opener and never rotates. /invite captures the original fragment in memory and returns to pending acceptance after login or registration. Reopen the original link after a reload.
+
 
 Proposed React Router paths; API authorization is authoritative. Workspace admin counts as manager for its projects.
 

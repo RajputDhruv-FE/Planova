@@ -1,8 +1,9 @@
 # Planova — Decisions
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-P02-GAUTH retains a separate provider identity table, both uniqueness rules, nullable local credentials, a commit-time integrity check, one transaction for account and identity creation and no email linking. Only Google is enabled as a provider type. The offline implementation uses five-minute browser-bound single-use challenges, 10,000 pending entries and 60 challenges per peer per five minutes. Initial enrollment requires Gmail or Workspace evidence. See [implementation choices and release gates](GoogleAuthentication.md). No shared or live approval is implied.
+The approved v3 refactor supersedes browser credential submission. Google web credentials stay backend-only. Use the Boot-managed OAuth2 Client, confidential authorization code and S256 PKCE, state and OIDC nonce. Keep browser-bound, five-minute single-use requests in memory, capped at 10,000. Keep the V4 identity model and Strict refresh cookie. Allow Lax only for temporary callback correlation. Use full-page navigation normally and a popup for pending invitations. No provider credential storage, linking or extra service permissions. See [OAuth security](GoogleAuthentication.md).
+
 
 ## P02-04 login protection · 2026-12-25
 

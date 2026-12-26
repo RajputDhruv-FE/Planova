@@ -1,4 +1,9 @@
-﻿import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/auth/providers', (route) =>
+    route.fulfill({ json: { google: false } }),
+  )
+})
 
 async function fill(page: Page) {
   await page.getByLabel('Email address').fill('ada@example.test')
@@ -52,6 +57,7 @@ test('handles login rejection without automatic retry or refresh', async ({ page
   const statuses = [401, 403, 400, 500]
   let calls = 0
   await page.route('**/api/v1/auth/**', async (route) => {
+    if (route.request().url().endsWith('/providers')) return route.fallback()
     expect(route.request().url()).toMatch(/\/login$/)
     await route.fulfill({ status: statuses[calls++], json: {} })
   })

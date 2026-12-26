@@ -1,4 +1,4 @@
-﻿import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const input = { email: 'ada@example.test', password: ' 123456 ' }
 const issued = (accessToken: string) => ({
@@ -7,38 +7,31 @@ const issued = (accessToken: string) => ({
 })
 const unauthorized = { isAxiosError: true, response: { status: 401 } }
 
-it('exchanges a browser challenge without persisting Google credentials', async () => {
-  const { post, store, signIn, googleChallenge } = await setup()
-  const signal = new AbortController().signal
-  const challenge = { challengeId: 'a'.repeat(43), nonce: 'b'.repeat(43), expiresIn: 300 }
-  post.mockResolvedValueOnce({ data: challenge }).mockResolvedValueOnce(issued('local'))
-  expect(await googleChallenge(signal)).toEqual(challenge)
-  expect(post).toHaveBeenCalledWith('/auth/google/challenge', undefined, {
-    withCredentials: true,
-    signal,
-  })
-  const input = { challengeId: challenge.challengeId, idToken: 'offline-google' }
-  await signIn(input)
-  expect(post).toHaveBeenLastCalledWith('/auth/google', input, { withCredentials: true })
+it('coalesces callback completion without a session hint', async () => {
+  const { post, store, completeGoogleSession } = await setup()
+  post.mockResolvedValueOnce(issued('local'))
+  await Promise.all([completeGoogleSession(), completeGoogleSession()])
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post).toHaveBeenCalledWith('/auth/refresh', undefined, { withCredentials: true })
   expect(store.getState().session).toBe('active')
-  expect(JSON.stringify(store.getState())).not.toContain('offline-google')
   expect(sessionStorage.setItem).toHaveBeenCalledExactlyOnceWith('planova.session', '1')
 })
 
-it.each([
-  [409, 'existing sign-in method'],
-  [401, 'expired'],
-  [422, 'not eligible'],
-  [429, '30 seconds'],
-  [503, 'unavailable'],
-] as const)('handles Google %i without automatic retry', async (status, message) => {
+it('clears a failed completion without retrying', async () => {
+  const { post, completeGoogleSession, store } = await setup()
+  post.mockRejectedValueOnce(unauthorized)
+  await expect(completeGoogleSession()).rejects.toThrow('Sign in again')
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(store.getState().session).toBe('expired')
+})
+
+it('retains password login cooldown feedback', async () => {
   const { post, signIn } = await setup()
   post.mockRejectedValueOnce({
     isAxiosError: true,
-    response: { status, headers: { 'retry-after': '30' } },
+    response: { status: 429, headers: { 'retry-after': '30' } },
   })
-  await expect(signIn({ challengeId: 'offline', idToken: 'offline' })).rejects.toThrow(message)
-  expect(post).toHaveBeenCalledTimes(1)
+  await expect(signIn(input)).rejects.toThrow('30 seconds')
 })
 
 beforeEach(() => {

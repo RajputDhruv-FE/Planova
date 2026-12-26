@@ -1,15 +1,17 @@
 # Planova — API
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-Enabled only with Google configuration. See [Google sign-in](GoogleAuthentication.md), [OpenAPI extension](GoogleAuth.openapi.json) and [Postman examples](GoogleAuth.postman_collection.json). Both endpoints require an approved Origin, credentialed requests and no automatic retry.
+The [OAuth navigation contract](GoogleAuthentication.md) uses [OpenAPI](GoogleAuth.openapi.json). Use [Postman](GoogleAuth.postman_collection.json) for safe discovery only. The browser follows redirects. No API accepts a Google token from React.
 
-| POST under /api/v1 | Input | HTTP 200 |
-|---|---|---|
-| /auth/google/challenge | Empty body | challengeId, nonce, expiresIn=300 and a per-challenge HttpOnly binding cookie |
-| /auth/google | JSON string fields challengeId and idToken plus matching cookie | Existing login response and rotating refresh cookie |
+| Method and path | Behavior |
+|---|---|
+| GET /api/v1/auth/providers | Public, no-store, 200 with only the boolean google. Disabled configuration returns false. |
+| GET /oauth2/authorization/google | Enabled only. Optional popup parameter is 32 lowercase hexadecimal characters. Sets a Lax browser binding and redirects to Google with 302. Other parameters are rejected. |
+| GET /login/oauth2/code/google | Google callback with state and either code or error. Validates and consumes the transaction. On success sets the standard refresh cookie. Redirects with 303 to the fixed frontend completion route. |
+| POST /api/v1/auth/refresh | Existing Origin and cookie checks. The completion page or the original invitation tab restores once. |
 
-Errors include 400 MALFORMED_REQUEST, 401 INVALID_AUTH_CHALLENGE or INVALID_GOOGLE_CREDENTIAL, 403 ORIGIN_DENIED, 409 ACCOUNT_LINK_REQUIRED, 422 GOOGLE_PROFILE_INCOMPLETE, 429 AUTH_CHALLENGE_LIMITED or LOGIN_RATE_LIMITED with Retry-After, and 503 GOOGLE_AUTH_UNAVAILABLE. Never resend credentials. Obtain a fresh challenge on an explicit new attempt. Challenge creation has an independent 60-per-IP budget per five minutes. Google exchange charges the peer before verification and the verified account before session issuance, sharing password login budgets.
+Completion outcomes are success, cancelled, expired, authentication_failed, account_conflict, profile_incomplete, rate_limited and provider_unavailable. Rate-limited navigation carries Retry-After. No caller-supplied destination, provider error text or credentials enter the completion URL.
 
 GET and PATCH /auth/me add hasPassword (boolean) and authProviders (array of PASSWORD or GOOGLE). POST /auth/register retains its four-field response. POST /auth/change-password rejects a Google-only account with 422 PASSWORD_AUTH_UNAVAILABLE. No provider subject is exposed.
 

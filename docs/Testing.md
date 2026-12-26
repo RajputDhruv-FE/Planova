@@ -1,8 +1,9 @@
 # Planova — Testing
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-Run the scoped Java 21 backend runner with Google disabled. GoogleAuthenticationTest uses locally signed RSA fixtures and isolated PostgreSQL. IdentityTest exercises commit failures and a V2/V3 upgrade in a rolled-back temporary schema. From frontend run npm.cmd run verify, then .\node_modules\.bin\playwright.cmd test --config=playwright.google.config.ts --project=chromium. Port 5176 uses intercepted SDK and API requests and an offline client ID. Do not use browser tracing with real provider credentials.
+From the root run .\scripts\Test-GoogleEnvironment.ps1 with synthetic settings, then .\scripts\Run-BackendTests.ps1 using Java 21 and isolated PostgreSQL 5434. The test profile excludes real registration. GoogleAuthenticationTest drives Spring filters against a loopback mock token endpoint and JWKS with synthetic keys. Do not supply provider credentials. From frontend run npm.cmd run typecheck, npm.cmd run lint, npm.cmd run format:check, npm.cmd run test:coverage, npm.cmd run build and .\node_modules\.bin\playwright.cmd test --config=playwright.google.config.ts --project=chromium. The latter includes standard and OAuth mocked cases on localhost:5176. [Live instructions](GoogleAuthentication.md) require separate authorization.
+
 
 Before backend refactoring, characterize API responses, authorization, rollback and race behavior. Recheck them against isolated PostgreSQL following [Backend Coding Standards](BackendCodingStandards.md).
 

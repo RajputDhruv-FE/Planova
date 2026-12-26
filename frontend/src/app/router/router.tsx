@@ -12,6 +12,11 @@ captureInvitation()
 
 export const router = createBrowserRouter([
   {
+    path: '/auth/callback',
+    Component: lazy(() => import('@/routes/GoogleAuthCallbackPage')),
+    errorElement: <RouteErrorPage />,
+  },
+  {
     path: '/',
     element: <RootLayout />,
     errorElement: <RouteErrorPage />,

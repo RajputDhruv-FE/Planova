@@ -21,7 +21,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   webServer: {
     command: 'npm run dev -- --port 5174 --strictPort',
-    env: { VITE_GOOGLE_AUTH_ENABLED: 'false' },
+    // Authentication availability is discovered from the backend.
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60000,

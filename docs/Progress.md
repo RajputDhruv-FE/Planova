@@ -1,5 +1,11 @@
 # Planova progress
 
+## P02-GAUTH-R · 2026-12-26
+
+**Live follow-up.** Developer confirmed Google sign-in through to the Google-only profile. See [verification](TechnicalVerification.md). The developer also confirmed that reload retained the session, logout and repeat sign-in worked, and the edited Planova name survived another sign-in.
+
+Continued feature/p02-google-identity-foundation from e8121ab. Reviewed 40 modified and 25 untracked files. Local pre-refactor checkpoint 00b0b4c contains 64 named files and excludes the edited template. Normalized the template separately. Added the Boot-managed OAuth2 Client starter, bounded authorization repository, scoped filters, transient client storage, success and failure handlers, conditional PowerShell configuration and credential ignore rules. React now discovers providers, navigates to the backend, restores once at /auth/callback and preserves invitation context using an opener-validated popup. Removed obsolete SDK, challenge endpoints, DTOs and fixtures. Reused identity, session, profile and rate limiting code. V1–V4 unchanged. [Offline tests](TechnicalVerification.md) passed. Review, live verification and delivery remain pending.
+
 ## P02-GAUTH · 2026-12-25
 
 Local feature/p02-google-identity-foundation from e8121ab includes the credential-free work in one uncommitted checkout. V4 and the auth module add external identities, password compatibility, challenges, verification, shared session issuance, account capabilities and rate limits. React adds optional Google controls, profile handling and invitation continuation. Tests use isolated data and synthetic identities. See [verification](TechnicalVerification.md). No shared migration, real Google requests, commit, push or PR. Review the foundation, server and UI changes separately before integration.

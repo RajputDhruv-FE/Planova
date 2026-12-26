@@ -22,9 +22,7 @@ public class AuthenticationAdvice {
     public ResponseEntity<ProblemDetail> handle(AuthenticationException exception) {
         String code = exception.getFailure().name();
         return switch (exception.getFailure()) {
-            case INVALID_AUTH_CHALLENGE -> problem(401, code, "Request a new sign-in challenge.", Map.of());
             case INVALID_GOOGLE_CREDENTIAL -> problem(401, code, "Invalid Google credential.", Map.of());
-            case GOOGLE_AUTH_UNAVAILABLE -> problem(503, code, "Google sign-in is unavailable.", Map.of());
             case ACCOUNT_LINK_REQUIRED -> problem(409, code, "Use your existing sign-in method.", Map.of());
             case GOOGLE_PROFILE_INCOMPLETE -> problem(422, code, "Google profile is not eligible.", Map.of());
             case EMAIL_EXISTS -> problem(409, code, "Email already registered.", Map.of("email", "Already registered."));

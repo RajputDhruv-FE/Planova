@@ -1,128 +1,112 @@
 import { useEffect, useRef, useState } from 'react'
-import { googleChallenge, signIn } from '@/api/session'
-
-type GoogleFrame = Window & {
-  google?: {
-    accounts: {
-      id: {
-        initialize(options: {
-          client_id: string
-          nonce: string
-          callback: (result: { credential: string }) => void
-        }): void
-        renderButton(
-          element: HTMLElement,
-          options: { text: 'continue_with'; size: 'large'; width: number },
-        ): void
-      }
-    }
-  }
-}
-
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
-const enabled = import.meta.env.VITE_GOOGLE_AUTH_ENABLED === 'true'
+import { googleAvailable, googleError, googleStart, popupResult } from '@/api/google'
+import { completeGoogleSession } from '@/api/session'
+import { pendingInvitation } from '@/features/invitation'
+import { Button } from '@/components/ui/button'
 
 export default function GoogleAuthButton() {
-  const [attempt, setAttempt] = useState(0)
+  const [enabled, setEnabled] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const container = useRef<HTMLDivElement>(null)
+  const dispose = useRef<() => void>(() => {})
 
   useEffect(() => {
-    const host = container.current
-    if (!enabled || !clientId || !host) return
     const controller = new AbortController()
-    const { signal } = controller
-    // GIS initializes once per document. Each fresh nonce gets a separate same-origin document.
-    const frame = document.createElement('iframe')
-    frame.title = 'Continue with Google'
-    frame.className = 'h-12 w-full border-0'
-    host.replaceChildren(frame)
-    const scope = frame.contentWindow as GoogleFrame
-    const doc = scope.document
-    doc.body.style.margin = '0'
-    const script = doc.createElement('script')
-    let submitted = false
-    let timer: ReturnType<typeof setTimeout>
-    function fail(text: string) {
-      if (signal.aborted) return
-      clearTimeout(timer)
-      controller.abort()
-      frame.remove()
+    void googleAvailable(controller.signal).then(
+      (available) => {
+        if (!controller.signal.aborted) setEnabled(available)
+      },
+      () => {
+        if (!controller.signal.aborted)
+          setMessage('Google sign-in is unavailable. You can still use email.')
+      },
+    )
+    const reset = () => {
+      dispose.current()
       setBusy(false)
-      setMessage(text)
     }
-    const unavailable = 'Google sign-in is unavailable. You can still use email.'
-    timer = setTimeout(() => fail(unavailable), 35000)
-    script.onerror = () => fail(unavailable)
-    script.onload = async () => {
-      if (signal.aborted) return
-      try {
-        const api = scope.google?.accounts.id
-        if (!api) return fail(unavailable)
-        const challenge = await googleChallenge(signal)
-        if (signal.aborted) return
-        clearTimeout(timer)
-        timer = setTimeout(() => fail('Google sign-in expired.'), challenge.expiresIn * 1000)
-        api.initialize({
-          client_id: clientId,
-          nonce: challenge.nonce,
-          callback: ({ credential }) => {
-            if (signal.aborted || submitted) return
-            submitted = true
-            clearTimeout(timer)
-            setBusy(true)
-            void signIn({ challengeId: challenge.challengeId, idToken: credential }).catch(
-              (error: unknown) => fail(error instanceof Error ? error.message : unavailable),
-            )
-          },
-        })
-        api.renderButton(doc.body, {
-          text: 'continue_with',
-          size: 'large',
-          width: Math.min(host.clientWidth, 400),
-        })
-      } catch {
-        fail(unavailable)
-      }
-    }
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.async = true
-    doc.head.appendChild(script)
+    window.addEventListener('pageshow', reset)
     return () => {
       controller.abort()
-      clearTimeout(timer)
-      frame.remove()
+      window.removeEventListener('pageshow', reset)
+      dispose.current()
     }
-  }, [attempt])
+  }, [])
 
-  if (!enabled) return null
+  function start() {
+    if (busy) return
+    setBusy(true)
+    setMessage('')
+    if (!pendingInvitation()) {
+      window.location.assign(googleStart())
+      return
+    }
+
+    const id = crypto.randomUUID().replaceAll('-', '')
+    const popup = window.open(googleStart(id), '_blank', 'popup,width=520,height=700')
+    if (!popup) {
+      setMessage('Allow popups for Planova to sign in without losing your invitation.')
+      setBusy(false)
+      return
+    }
+    function finish(text: string) {
+      dispose.current()
+      setMessage(text)
+      setBusy(false)
+    }
+    function receive(event: MessageEvent) {
+      if (!popup) return
+      const result = popupResult(event, popup, id)
+      if (!result) return
+      if (result !== 'success') return finish(googleError(result))
+      dispose.current()
+      void completeGoogleSession().catch(() => finish('Please sign in again.'))
+    }
+    window.addEventListener('message', receive)
+    // A completion message may already be queued when the popup closes.
+    let closedAt = 0
+    const poll = window.setInterval(() => {
+      if (!popup.closed) return
+      closedAt ||= Date.now()
+      if (Date.now() - closedAt > 1000)
+        finish('Google sign-in closed or lost contact. Allow popups and try again.')
+    }, 500)
+    const timeout = window.setTimeout(() => finish(googleError('expired')), 300000)
+    dispose.current = () => {
+      window.removeEventListener('message', receive)
+      window.clearTimeout(timeout)
+      window.clearInterval(poll)
+      if (!popup.closed) popup.close()
+    }
+  }
+
+  if (!enabled && !message) return null
   return (
     <div className="mt-5 space-y-3">
-      <div ref={container} hidden={busy || !!message} />
-      {busy && <p role="status">Signing in with Google…</p>}
-      {(!clientId || message) && (
+      {enabled && (
+        <Button
+          className="min-h-11 w-full"
+          type="button"
+          variant="outline"
+          disabled={busy}
+          aria-busy={busy}
+          onClick={start}
+        >
+          {busy ? 'Waiting for Google…' : 'Continue with Google'}
+        </Button>
+      )}
+      {message && (
         <p role="alert" className="text-sm">
-          {message || 'Google sign-in is not configured.'}{' '}
-          {clientId && (
-            <button
-              type="button"
-              className="underline"
-              onClick={() => {
-                setMessage('')
-                setAttempt((n) => n + 1)
-              }}
-            >
-              Try again
-            </button>
-          )}
+          {message}
         </p>
       )}
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        or
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {enabled && (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      )}
     </div>
   )
 }

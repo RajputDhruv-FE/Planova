@@ -1,8 +1,9 @@
 # Planova — Screens
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-[Continue with Google](GoogleAuthentication.md) is optional on both auth forms. Keep email controls available on SDK errors. Profile shows the sign-in method and hides local password changes for Google-only users.
+Both auth forms discover Google availability through GET /api/v1/auth/providers. Discovery failure preserves email access. The Google button starts backend navigation, with a popup only for pending invitations. /auth/callback reports progress and safe errors. Google-only profiles retain their sign-in method display without password controls.
+
 
 ## Analytics and user interface
 

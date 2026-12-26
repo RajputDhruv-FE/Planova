@@ -7,8 +7,8 @@ public final class LoginThrottledException extends RuntimeException {
         this(retryAfterSeconds, false);
     }
 
-    public LoginThrottledException(long retryAfterSeconds, boolean challenge) {
-        super(challenge ? "AUTH_CHALLENGE_LIMITED" : "LOGIN_RATE_LIMITED");
+    public LoginThrottledException(long retryAfterSeconds, boolean start) {
+        super(start ? "OAUTH_START_LIMITED" : "LOGIN_RATE_LIMITED");
         this.retryAfterSeconds = retryAfterSeconds;
     }
 

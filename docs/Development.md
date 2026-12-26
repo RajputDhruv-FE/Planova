@@ -1,8 +1,9 @@
 # Planova developer handbook
 
-## P02-GAUTH · 2026-12-25
+## P02-GAUTH-R · 2026-12-26
 
-[Google setup](GoogleAuthentication.md) is optional for development. Use process-only launch settings. The public web client ID is the only Google sign-in identifier required. Keep the integration off for offline tests. Shared dev requires separately authorized V4 before starting this binary.
+[Google setup and live checks](GoogleAuthentication.md) use the normal PowerShell startup script. Set GOOGLE_AUTH_ENABLED=true only when authorized, with GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the private root .env. Missing flag defaults to disabled. No IntelliJ or frontend Google configuration is needed. The local profile serves the fixed localhost:8080 callback. Shared dev requires separate authorization and V4 verification.
+
 
 For Java conventions and review criteria follow [Backend Coding Standards](BackendCodingStandards.md).
 

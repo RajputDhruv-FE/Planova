@@ -2,7 +2,7 @@
 
 **Phase 8A · 11/12 approved (91.67%).** Shared database PR #3 merged into develop at `5c8eacb`. Both environments passed [acceptance](TechnicalVerification.md). 8A.11 is complete. PR #4 merged the 8A.12 [Agent Kit](ChangeLog_v2_6.md) at 75b0995. The owner confirmed teammate onboarding. Remaining laptop evidence and phase acceptance are tracked in [verification](TechnicalVerification.md). Deployment remains deferred.
 
-Frontend 7.5 merged at `9c91527` and team workflow v2.5 at `4d176ee`. Individual 7.6–7.9 gates remain unconfirmed. Follow [Handoff](Handoff.md) for current scope. The delivery plan is a planning baseline. Developers coordinate assignments directly. PR #7 merged the authentication frontend and loopback correction. PR #8 merged P02-04 at e8121ab. Review [P02-GAUTH](GoogleAuthentication.md) before workspace work. Live integration remains open. See the handoff for integration prerequisites.
+Frontend 7.5 merged at `9c91527` and team workflow v2.5 at `4d176ee`. Individual 7.6–7.9 gates remain unconfirmed. Follow [Handoff](Handoff.md) for current scope. The delivery plan is a planning baseline. Developers coordinate assignments directly. PR #7 merged the authentication frontend and loopback correction. PR #8 merged P02-04 at e8121ab. P02-GAUTH-R [OAuth sign-in](GoogleAuthentication.md) passed isolated and mocked checks. Developer-run live sign-in, session restoration, logout, repeat sign-in and name preservation also passed. Final review remains open. See the handoff for integration prerequisites.
 
 ## Delivery plan and agent handoff
 
