@@ -1,5 +1,11 @@
 # Technical verification
 
+## P01-07 authentication contract
+
+From frontend, `npm run check:contract` verified 10 operations and eight schema examples. `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (137 passed) and `npm run build` exited 0. Vite reported the existing chunk-size warning. The initial NodeNext JSON import and schema type errors were corrected before rerunning.
+
+`npm run test:e2e:live` exited 0 with two Chromium passes. Vite 5174 proxied Spring test 18082 and isolated PostgreSQL 5434. A synthetic account exercised registration, a 401 problem, login, refresh, profile read and update, password change, repeat login and logout. Health passed. Google was disabled. Rate-limit feedback is unit tested. Hosted CI and the full backend suite were not run for this slice.
+
 ## P02-GAUTH-R19 post-merge verification
 
 At repository root, `git fetch origin` succeeded. `git rev-list --left-right --count develop...origin/develop` returned 0 0. `git diff --exit-code --stat 9a7004f 61cf704` exited 0 with no changes. PR #9 preserves the tested tree. The application suites below were run before merge.

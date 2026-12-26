@@ -1,5 +1,11 @@
 # Planova — API
 
+## P01-07 authentication contract
+
+The [OpenAPI 3.1 entry point](Planova.openapi.json) covers the seven implemented password and session operations and references [Google navigation and discovery](GoogleAuth.openapi.json) via relative path items. Keep both JSON files together. Schema examples use synthetic values. Workspace and project endpoints below are planned.
+
+From frontend run `npm run check:contract` to compare literal Spring mappings and DTO getters, validate references and examples and check required session protections. This targeted check does not validate every OpenAPI rule. Run `npm run test:e2e:live` separately against the isolated test profile. The GitHub workflow runs offline contract checks, type checking and unit tests without database or provider credentials.
+
 ## P02-GAUTH-R · 2026-12-26
 
 The [OAuth navigation contract](GoogleAuthentication.md) uses [OpenAPI](GoogleAuth.openapi.json). Use [Postman](GoogleAuth.postman_collection.json) for safe discovery only. The browser follows redirects. No API accepts a Google token from React.

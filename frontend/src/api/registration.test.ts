@@ -1,6 +1,18 @@
 ﻿import { expect, it, vi } from 'vitest'
 import { registration, createAccount } from './registration'
 import { apiClient } from './client'
+import contract from '../../../docs/Planova.openapi.json'
+
+it('accepts the OpenAPI registration examples without issuing a session', async () => {
+  const { Registration, Registered } = contract.components.schemas
+  const post = vi
+    .spyOn(apiClient, 'post')
+    .mockResolvedValueOnce({ status: 201, data: Registered.example })
+  await expect(createAccount(registration.parse(Registration.example))).resolves.toEqual(
+    Registered.example,
+  )
+  expect(post).toHaveBeenCalledWith('/auth/register', Registration.example)
+})
 
 const input = { name: 'Ada', email: 'ada@example.test', password: ' 123456 ' }
 it('normalizes contact fields and preserves password spaces', () => {

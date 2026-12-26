@@ -12,7 +12,7 @@ export default defineConfig({
       timeout: 120000,
     },
     {
-      command: 'npm run dev -- --port 5174 --strictPort',
+      command: 'npm run dev -- --port 5174 --strictPort --bypass-lock',
       env: { PLANOVA_LIVE_TEST: 'true' },
       url: 'http://localhost:5174',
       reuseExistingServer: false,

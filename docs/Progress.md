@@ -1,5 +1,9 @@
 # Planova progress
 
+## P01-07 authentication contract
+
+Added the OpenAPI entry point, a contract checker, GitHub workflow, client example tests and an isolated browser round trip. The first Playwright import required a JSON attribute. Corrected that and the schema type, then verified the client and test backend. See [verification](TechnicalVerification.md). Review and hosted CI remain open.
+
 ## P02-GAUTH-R · 2026-12-26
 
 **Live follow-up.** Developer confirmed Google sign-in through to the Google-only profile. See [verification](TechnicalVerification.md). The developer also confirmed that reload retained the session, logout and repeat sign-in worked, and the edited Planova name survived another sign-in.
