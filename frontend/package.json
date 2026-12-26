@@ -13,6 +13,7 @@
     "format": "prettier \"src\" \"e2e\" \"*.config.{js,ts}\" \"tsconfig*.json\" components.json package.json .prettierrc.json index.html --write",
     "format:check": "prettier \"src\" \"e2e\" \"*.config.{js,ts}\" \"tsconfig*.json\" components.json package.json .prettierrc.json index.html --check",
     "test": "vitest run",
+    "check:contract": "node scripts/check-openapi.mjs",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test --project=chromium",

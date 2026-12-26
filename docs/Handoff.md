@@ -23,6 +23,10 @@ The merged P02-01–03 [API](API.md) and [collection](Planova-Auth.postman_colle
 
 For dependent changes, the producer verifies and documents the contract and integrates through authorized review. The receiver fast-forwards develop and checks the merged contract before consuming it. Follow [workflow approvals](AgentWorkflow.md) for publication, shared access, providers and other consequential operations.
 
+## P01-07 authentication contract
+
+Local branch feature/p01-07-openapi includes PR #10 at b705e5d. See [API](API.md) and [verification](TechnicalVerification.md). Hosted CI remains pending. Extend the contract with P02-05 after review. No shared migration needed.
+
 ## Integrated backend handoff
 
 Public POST /api/v1/auth/register takes name, email and password. See [API](API.md) for validation and 400/409/422 problems. Returns 201 id (string), name, normalized email and version. No automatic login. The future client should handle duplicate and field errors and require separate login. No frontend work performed.

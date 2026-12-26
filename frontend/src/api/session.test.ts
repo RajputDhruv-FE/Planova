@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import contract from '../../../docs/Planova.openapi.json'
 
 const input = { email: 'ada@example.test', password: ' 123456 ' }
 const issued = (accessToken: string) => ({
@@ -51,6 +52,20 @@ async function setup() {
   const get = vi.spyOn(apiClient, 'get')
   return { post, get, store, ...session }
 }
+it('reads the documented login, session and Google profile examples', async () => {
+  const { Login, Session, Profile } = contract.components.schemas
+  const { post, get, signIn, getProfile, credentials } = await setup()
+  post.mockResolvedValueOnce({ status: 200, data: Session.example })
+  await signIn(credentials.parse(Login.example))
+  get.mockResolvedValueOnce({ status: 200, data: Profile.example })
+  await expect(getProfile(new AbortController().signal)).resolves.toEqual(Profile.example)
+  expect(get).toHaveBeenCalledWith(
+    '/auth/me',
+    expect.objectContaining({
+      headers: { Authorization: 'Bearer ' + Session.example.accessToken },
+    }),
+  )
+})
 it('keeps tokens out of Redux and storage and coalesces concurrent 401 responses', async () => {
   const { post, get, store, signIn, authenticatedGet } = await setup()
   post.mockResolvedValueOnce(issued('first')).mockResolvedValueOnce(issued('second'))

@@ -16,11 +16,12 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 
 | ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
 |---|---|---|---|---|---|---|---|---|
+| P01-07 | MVC routes and DTOs checked | Examples tested | Test only | Auth OpenAPI 3.1 | Chromium round trip | 137 unit and 2 browser passed | Hosted CI and review pending | Local feature/p01-07-openapi |
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
 | 8A.12 | N/A | N/A | N/A | N/A | Teammate onboarding confirmed by owner | Documentation checks | Phase acceptance pending | Merged 75b0995 |
-| P02-01 | Verified | Registration implemented | V2 test + shared dev | Verified | MockMvc + PostgreSQL, live UI pending P01-07 | 8 backend tests and client contract tests | Pending | Backend merged #5, frontend merged #7 |
-| P02-02 | Verified | Login and session handling implemented | V3 test + shared dev | Verified | MockMvc, loopback HTTP and PostgreSQL, live UI pending P01-07 | See TechnicalVerification | Pending | Backend merged #5, frontend merged #7 |
-| P02-03 | Verified | Profile and account controls implemented | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL, live UI pending P01-07 | See TechnicalVerification | Pending | Backend merged #5, frontend merged #7 |
+| P02-01 | Verified | Registration implemented | V2 test + shared dev | Verified | MockMvc + PostgreSQL, isolated browser verified | 8 backend tests and client contract tests | Pending | Backend merged #5, frontend merged #7 |
+| P02-02 | Verified | Login and session handling implemented | V3 test + shared dev | Verified | MockMvc, loopback HTTP and PostgreSQL, isolated browser verified | See TechnicalVerification | Pending | Backend merged #5, frontend merged #7 |
+| P02-03 | Verified | Profile and account controls implemented | Reuses V2/V3 | Verified | MockMvc, loopback profile and PostgreSQL, isolated browser verified | See TechnicalVerification | Pending | Backend merged #5, frontend merged #7 |
 | P02-04 | Login limits and cookie checks verified | Deferred | Isolated V2/V3 | 429 verified | MockMvc | 32 focused passes | Merged | PR #8 |
 | P02-GAUTH-R | Code flow verified offline | 135 unit, 31 mocked browser | V4 unchanged | Redirect and discovery contracts | Developer confirmed login, reload, logout, repeat login and name preservation | 212 backend passes | Pending | Local after 00b0b4c |
 | BCS-01 | Standards verified | N/A | N/A | N/A | Agent Kit | Links and whitespace | Accepted | Merged #5 at 0ad0678 |
@@ -42,16 +43,16 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 - [ ] P01-04 Configure PostgreSQL/pgvector and Flyway
 - [ ] P01-05 Verify Groq GPT-OSS 120B strict JSON and Gemini 768-dimensional retrieval; check account quotas
 - [ ] P01-06 Configure environment placeholders and secret exclusions
-- [ ] P01-07 Create OpenAPI contract and CI checks
+- [-] P01-07 Authentication OpenAPI and CI checks verified locally. Hosted run pending.
 
 ## 2. Identity and workspace (P0)
 
 P02-01–03 checkmarks cover the merged backend only. Product acceptance is pending. See [handoff](Handoff.md) for the parallel assignments and integration dependencies.
 
-- [-] Frontend P02-01 registration implemented, live verification and acceptance pending
-- [-] Frontend P02-02 login and session handling, live verification and acceptance pending
-- [-] Frontend P02-03 account controls implemented, live verification and acceptance pending (auth scope of P08-04 and P08-05)
-- [ ] Verify real client integration after the P01-07 schemas and examples are available. Verify P02-04-dependent behavior against its merged contract.
+- [-] Frontend P02-01 registration implemented, isolated browser verified, acceptance pending
+- [-] Frontend P02-02 login and session handling, isolated browser verified, acceptance pending
+- [-] Frontend P02-03 account controls implemented, isolated browser verified, acceptance pending (auth scope of P08-04 and P08-05)
+- [-] P01-07 password flow passed in Chromium. P02-04 cooldown covered by unit tests. Live throttle response remains unverified.
 
 ### Backend
 - [x] P02-02 loopback HTTP correction for shared dev. Merged #7. P02-04 remains separate.
