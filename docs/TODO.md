@@ -62,7 +62,7 @@ P02-01–03 checkmarks cover the merged backend only. Product acceptance is pend
 - [x] P02-G01–G04 Contracts, V4, identity mapping and nullable password compatibility (local)
 - [x] P02-GAUTH-R01–R11 Local checkpoint, startup configuration, scoped OAuth chain, transactional sign-in, state, PKCE, nonce and session protections verified offline.
 - [x] P02-GAUTH-R12–R17 Provider discovery, callback, invitation continuation, regression and contract updates verified offline.
-- [-] P02-GAUTH-R18–R19 Developer confirmed all three manual Google session and profile checks after live login. P01-07, live cancellation and conflict checks, and final acceptance remain open. Membership acceptance remains separate.
+- [-] P02-GAUTH-R18–R19 PR #9 merged. Shared V4 and dev startup verified. Developer confirmed all three manual Google session and profile checks after live login. Live cancellation and conflict checks passed. P01-07 and final acceptance remain open. Membership acceptance remains separate.
 - [ ] P02-05 Workspace CRUD/archive and membership roles
 - [ ] P02-06 Workspace email invitations (see Invitations.md)
 - [ ] P02-07 Project CRUD/archive and invitation-based project membership

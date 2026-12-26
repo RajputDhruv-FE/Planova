@@ -1,14 +1,14 @@
-# Authentication · PR #8 integrated
+# Authentication · PR #9 integrated
 
-Develop at e8121ab1627e06a295c3d61078349ad660e0ddec includes P02-01 through P02-04 and the 11 technically accepted BCS and AUTH-REF tasks. Both developers synchronized. Shared Supabase is current through V3 and the dev startup check passed. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
+Develop at 61cf704 includes P02-01 through P02-04 and the 11 technically accepted BCS and AUTH-REF tasks. PR #9 adds Google authentication. Shared Supabase is at V4 with no pending migrations. Dev startup passed on loopback port 18080. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
 
 The project owner accepted the reconciliation and confirmed successful teammate onboarding. No general review hold remains. Phase 8A stays at 11/12 pending the remaining onboarding evidence and explicit 8A.12 acceptance. The 7.6–7.9 criteria remain unmapped. See [evidence gaps](TechnicalVerification.md). These records do not block independent product work.
 
 ## Next assignments
 
-P02-GAUTH-R18 passed developer-run login, reload, logout, repeat Google sign-in and edited-name preservation checks. See [verification](TechnicalVerification.md). Live cancellation and account conflict remain unconfirmed. This report grants no additional provider or database access.
+P02-GAUTH-R18 passed developer-run login, reload, logout, repeat Google sign-in and edited-name preservation checks. See [verification](TechnicalVerification.md). The developer also confirmed live cancellation and account conflict checks passed. This report grants no additional provider or database access.
 
-Work continues on feature/p02-google-identity-foundation from e8121ab with local checkpoint 00b0b4c. The server-side [Google flow](GoogleAuthentication.md) replaces browser credential submission. See [API](API.md) and [verification](TechnicalVerification.md). The controller now exposes GET /api/v1/auth/providers. Login and registration navigate through the scoped OAuth chain. A pending invitation stays in the opener. V4 is required even when Google is off. The test runner uses a mock registration only, never private Google settings. The owner authorized a feature branch commit and push after verification and will handle the PR. Merge, live provider tests by agents and shared access remain outside scope. P01-07, remaining live error cases and membership acceptance remain open.
+PR #9 matches the tested feature tree at 9a7004f. The server-side [Google flow](GoogleAuthentication.md) replaces browser credential submission. See [API](API.md) and [verification](TechnicalVerification.md). The controller now exposes GET /api/v1/auth/providers. Login and registration navigate through the scoped OAuth chain. A pending invitation stays in the opener. V4 is required even when Google is off. The test runner uses a mock registration only, never private Google settings. The approved [V4 migration](SharedDatabase.md) completed from clean develop at 61cf704. P01-07 and membership acceptance remain open.
 
 PR #7 merged the P02-02 correction and frontend P02-01 through P02-03. Shared dev now accepts the same loopback HTTP origins as local and test. Restart the backend to pick up the change. See [API](API.md) and [verification](TechnicalVerification.md). No shared login was performed during verification.
 
@@ -33,4 +33,4 @@ P02-02 adds public POST /api/v1/auth/login with email and password and POST /api
 
 P02-03 adds bearer-authenticated GET /api/v1/auth/me, PATCH /api/v1/auth/me (name and version) and POST /api/v1/auth/change-password (currentPassword and newPassword). POST /api/v1/auth/logout uses Origin and the refresh cookie. See [API](API.md) for validation and 400/401/403/409/422 responses. Handle stale versions by reloading. Discard access tokens on 204 and sign in again after password change. No new migration, frontend changes or deployment. See [test evidence](TechnicalVerification.md).
 
-P02-04 merged in PR #8. Publication is limited to the feature branch. No external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.
+P02-04 merged in PR #8. The V4 approval is complete. Further shared operations and live provider tests require separate approval. Keep temporary review routes until deployment preparation.
