@@ -1,10 +1,5 @@
 # Planova — Frontend routes
 
-## P02-GAUTH-R · 2026-12-26
-
-/auth/callback is a public completion route. Suppress ordinary session-hint restoration there. Successful full-page sign-in refreshes once and replaces history with /profile. A popup signals its opener and never rotates. /invite captures the original fragment in memory and returns to pending acceptance after login or registration. Reopen the original link after a reload.
-
-
 Proposed React Router paths; API authorization is authoritative. Workspace admin counts as manager for its projects.
 
 | Path | Access | Screen |
