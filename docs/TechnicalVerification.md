@@ -1,10 +1,20 @@
 # Technical verification
 
+## P02-05 workspace management
+
+After the isolated preview, the owner approved local startup with V5. Start-Backend.ps1 -Profile local applied V4 to V5 on port 5433. Health returned UP through Vite on 5173 and Chromium confirmed Google buttons on login and registration. The owner reported that the manual checklist passed, covering authentication, workspace naming and lifecycle, sole-admin protection, account isolation, concurrent edits and responsive UI. Invitations and actions involving additional existing members were excluded from manual verification. Shared Supabase was unchanged.
+
+From the repository root, the scoped Run-BackendTests.ps1 with process-local MAVEN_ARGS=-Dtest=WorkspaceTest passed the first six tests. After adding archive and roster coverage, powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1 exited 0. Test profile on 5434 applied V5. Of 252 tests, 219 passed, 33 opt-in tests skipped and none failed. Seven workspace tests exercise rollback, name races, concurrent administrator removal, revocation, archive visibility, validation, optimistic locking and creator-scoped conflicts. Additional members are isolated SQL fixtures.
+
+From frontend, npm run check:contract, npm run typecheck, npm run lint, npm run format:check, npm run test:coverage and npm run build exited 0. Contracts cover 9 workspace and 10 authentication operations. All 142 unit tests passed. Coverage thresholds apply only to the existing eight configured files. Vite retained the large entry chunk warning. Corrected a NodeNext DOM type error in the mobile viewport assertion and formatted LoginPage before the final run.
+
+From frontend, .\node_modules\.bin\playwright.cmd test --config=playwright.google.config.ts --project=chromium passed 34 mocked tests including role visibility, promotion and stale rename recovery. npm run test:e2e:live passed three Chromium tests on Vite 5174 and Spring test 18082. The mobile workspace test created an isolated password account and checked creation, last-admin rejection, rename, archive, case-insensitive duplicate rejection and restore. Provider calls disabled. No shared migration or hosted workspace check performed.
+
 ## P01-07 authentication contract
 
 From frontend, `npm run check:contract` verified 10 operations and eight schema examples. `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (137 passed) and `npm run build` exited 0. Vite reported the existing chunk-size warning. The initial NodeNext JSON import and schema type errors were corrected before rerunning.
 
-`npm run test:e2e:live` exited 0 with two Chromium passes. Vite 5174 proxied Spring test 18082 and isolated PostgreSQL 5434. A synthetic account exercised registration, a 401 problem, login, refresh, profile read and update, password change, repeat login and logout. Health passed. Google was disabled. Rate-limit feedback is unit tested. Hosted CI and the full backend suite were not run for this slice.
+`npm run test:e2e:live` exited 0 with two Chromium passes. Vite 5174 proxied Spring test 18082 and isolated PostgreSQL 5434. A synthetic account exercised registration, a 401 problem, login, refresh, profile read and update, password change, repeat login and logout. Health passed. Google was disabled. Rate-limit feedback is unit tested. The full backend suite was not rerun for this slice. The owner supplied screenshots showing a successful hosted API contract / authentication check on PR #13 and the merge into develop. After git pull --ff-only origin develop, git diff --exit-code d2e7832 HEAD returned 0 at 38b230e. The Git trees matched. The contract check, type check and all 137 unit tests passed again on the merged tree. The owner subsequently supplied a screenshot confirming the develop push check passed for 38b230e.
 
 ## P02-GAUTH-R19 post-merge verification
 

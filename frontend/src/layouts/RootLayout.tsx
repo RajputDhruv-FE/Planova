@@ -75,7 +75,14 @@ export default function RootLayout() {
           </NavLink>
 
           <nav aria-label="Main navigation" className="flex flex-wrap gap-2">
-            {navigation.map(({ to, label, end }) => (
+            {(status === 'active'
+              ? [
+                  navigation[0],
+                  { to: '/workspaces', label: 'Workspaces', end: false },
+                  navigation[1],
+                ]
+              : navigation
+            ).map(({ to, label, end }) => (
               <NavLink
                 key={to}
                 to={to}

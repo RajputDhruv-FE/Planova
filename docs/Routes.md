@@ -13,7 +13,7 @@ Proposed React Router paths; API authorization is authoritative. Workspace admin
 | /register | Public | Register |
 | /invite | Public | Accept invitation after authentication |
 | /workspaces | User | Workspace list/create |
-| /w/:w/members | Workspace admin | Members/invite |
+| /w/:w/members | Workspace member | Roster readable by members. Admins manage roles and removals. Invitations deferred to P02-06. |
 | /w/:w/settings | Workspace admin | Workspace settings |
 | /w/:w/projects | Workspace member | Project list/create subject to permission |
 | /p/:p | Project reader | Overview and analytics |

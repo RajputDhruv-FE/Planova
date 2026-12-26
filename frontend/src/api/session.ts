@@ -38,6 +38,7 @@ function expire(status: 'anonymous' | 'expired' = 'expired') {
   remember(false)
   store.dispatch(sessionChanged(status))
   queryClient.removeQueries({ queryKey: queryKeys.profile })
+  queryClient.removeQueries({ queryKey: queryKeys.workspaces })
 }
 
 // Serialize cookie changes and authenticated writes, including timer-driven rotations.
@@ -95,6 +96,28 @@ export function restoreSession() {
 
 export async function getProfile(signal: AbortSignal) {
   return profile.parse(await authenticatedGet('/auth/me', signal))
+}
+
+// Serialize writes with rotation and logout. Never retry a business mutation.
+export function workspaceWrite(
+  method: 'post' | 'patch' | 'delete',
+  suffix: string,
+  data?: unknown,
+) {
+  return serialize(async () => {
+    try {
+      const response = await apiClient.request<unknown>({
+        method,
+        url: '/workspaces' + suffix,
+        data,
+        headers: { Authorization: 'Bearer ' + token },
+      })
+      return { status: response.status, data: response.data }
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401) expire()
+      throw error
+    }
+  })
 }
 
 export function updateName(name: string, version: number) {

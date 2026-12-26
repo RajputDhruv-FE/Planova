@@ -1,8 +1,12 @@
 # Planova progress
 
+## P02-05 workspace management
+
+Implemented the [approved plan](WorkspacePlan.md) on feature/p02-05-workspaces from 38b230e. Added V5, the workspace module and tests, OpenAPI and contract checks, authenticated workspace pages and session-aware query handling. See [verification](TechnicalVerification.md) for fixes and results. Owner confirmed local manual checks passed. Pending review, hosted CI and separate shared migration approval. Invitations remain P02-06.
+
 ## P01-07 authentication contract
 
-Added the OpenAPI entry point, a contract checker, GitHub workflow, client example tests and an isolated browser round trip. The first Playwright import required a JSON attribute. Corrected that and the schema type, then verified the client and test backend. See [verification](TechnicalVerification.md). Review and hosted CI remain open.
+Added the OpenAPI entry point, a contract checker, GitHub workflow, client example tests and an isolated browser round trip. The first Playwright import required a JSON attribute. Corrected that and the schema type, then verified the client and test backend. See [verification](TechnicalVerification.md). Hosted PR CI passed and PR #13 merged at 38b230e. The owner approved the [P02-05 plan](WorkspacePlan.md). Implementation and verification remain pending.
 
 ## P02-GAUTH-R · 2026-12-26
 

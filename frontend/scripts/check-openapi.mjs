@@ -87,21 +87,76 @@ for (const [path, item] of Object.entries(api.paths)) {
 }
 
 // Match the literal mappings used by the current Spring MVC controllers.
-const mapped = new Set()
-for (const file of readdirSync(new URL('controller/', auth)).filter((f) =>
-  f.endsWith('Controller.java'),
-)) {
-  const source = read(new URL('controller/' + file, auth))
-  const prefix = source.match(/@RequestMapping\("([^"]+)"\)/)?.[1] ?? ''
-  const matches = [
-    ...source.matchAll(/@(Get|Post|Patch|Put|Delete)Mapping\((?:path\s*=\s*)?"([^"]+)"/g),
-  ]
-  assert.equal(matches.length, source.match(/@(Get|Post|Patch|Put|Delete)Mapping\b/g)?.length, file)
-  for (const [, method, path] of matches) mapped.add(method.toLowerCase() + ' ' + prefix + path)
+function controllerRoutes(module) {
+  const mapped = new Set()
+  for (const file of readdirSync(new URL('controller/', module)).filter((f) =>
+    f.endsWith('Controller.java'),
+  )) {
+    const source = read(new URL('controller/' + file, module))
+    const prefix = source.match(/@RequestMapping\("([^"]+)"\)/)?.[1] ?? ''
+    const matches = [
+      ...source.matchAll(/@(Get|Post|Patch|Put|Delete)Mapping\((?:path\s*=\s*)?"([^"]*)"/g),
+    ]
+    assert.equal(
+      matches.length,
+      source.match(/@(Get|Post|Patch|Put|Delete)Mapping\b/g)?.length,
+      file,
+    )
+    for (const [, method, path] of matches) mapped.add(method.toLowerCase() + ' ' + prefix + path)
+  }
+  return mapped
 }
+const mapped = controllerRoutes(auth)
 mapped.add('get /oauth2/authorization/google')
 mapped.add('get /login/oauth2/code/google')
 assert.deepEqual(routes, mapped)
+
+const work = JSON.parse(read(new URL('Workspace.openapi.json', docs)))
+const workspaceRoutes = new Set()
+const definitions = work.components.schemas
+assert.deepEqual(work.security, [{ bearer: [] }])
+assert.equal(work.components.securitySchemes.bearer.scheme, 'bearer')
+function schemaFor(ref) {
+  assert.match(ref, /^#\/components\/schemas\/\w+$/)
+  const schema = definitions[ref.split('/').at(-1)]
+  assert(schema, ref)
+  return schema
+}
+for (const [name, definition] of Object.entries(definitions)) {
+  const schema = structuredClone(definition)
+  const list = schema.properties.items
+  if (list) list.items = schemaFor(list.items.$ref)
+  assert.deepEqual(schema.required.sort(), Object.keys(schema.properties).sort(), name)
+  z.fromJSONSchema(schema).parse(schema.example)
+}
+for (const [path, item] of Object.entries(work.paths)) {
+  for (const [method, op] of Object.entries(item)) {
+    workspaceRoutes.add(method + ' ' + path)
+    assert(!op.security)
+    assert(op.responses['401'])
+    if (method === 'delete') assert(op.parameters.some((p) => p.name === 'version' && p.required))
+    if (['patch', 'post'].includes(method)) {
+      const request = schemaFor(op.requestBody.content['application/json'].schema.$ref)
+      if (path !== '/api/v1/workspaces') assert(request.required.includes('version'))
+    }
+    for (const [status, res] of Object.entries(op.responses)) {
+      if (Number(status) >= 400)
+        assert.equal(
+          res.content['application/problem+json'].schema.$ref,
+          './Planova.openapi.json#/components/schemas/Problem',
+        )
+      else if (status !== '204') schemaFor(res.content['application/json'].schema.$ref)
+    }
+  }
+}
+assert.deepEqual(workspaceRoutes, controllerRoutes(new URL('../workspace/', auth)))
+console.log(
+  'Checked ' +
+    workspaceRoutes.size +
+    ' workspace operations and ' +
+    Object.keys(definitions).length +
+    ' schema examples.',
+)
 
 for (const [dto, name] of Object.entries({
   ChangePasswordRequest: 'ChangePassword',
