@@ -1,5 +1,15 @@
 # Technical verification
 
+## P02-GAUTH-R19 post-merge verification
+
+At repository root, `git fetch origin` succeeded. `git rev-list --left-right --count develop...origin/develop` returned 0 0. `git diff --exit-code --stat 9a7004f 61cf704` exited 0 with no changes. PR #9 preserves the tested tree. The application suites below were run before merge.
+
+On clean develop at 61cf704, `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Migrate-CloudDatabase.ps1` exited 0. The session verified read-only access and validated Flyway history at V3. Only `V4__add_external_auth_identities.sql` was pending (checksum -1635010932). This first inspection made no changes.
+
+After separate approval, `.\scripts\Migrate-CloudDatabase.ps1 -Apply` ran on clean synchronized develop at 61cf704. Only the reviewed V4 matched the pending list and checksum. Flyway validated four migrations and exited 0. A fresh read-only inspection exited 0 at V4 with zero pending migrations.
+
+The first `.\scripts\Start-Backend.ps1 -Profile dev` attempt failed because port 8080 was occupied. With process-scoped SERVER_ADDRESS=127.0.0.1 and SERVER_PORT=18080, Spring reported successful startup. GET /api/v1/auth/providers returned HTTP 200. The temporary server was stopped. No live Google sign-in or application test suite was run during this migration. The developer later confirmed that cancelling Google sign-in and attempting Google sign-in with an existing password account email both passed.
+
 ## P02-GAUTH-R · 2026-12-26
 
 **Subsequent developer-run live check.** The developer reported successful Google sign-in on localhost and supplied a screenshot of the authenticated profile showing Google as the sign-in method and no password form. The local login page returned HTTP 200 and provider discovery returned google=true. The developer subsequently confirmed all three manual checks passed. Reload preserved the session, logout and sign-in with the same Google account succeeded, and the edited Planova display name survived another logout and sign-in. No database inspection or independent live rerun was performed. The offline evidence below predates these checks.
