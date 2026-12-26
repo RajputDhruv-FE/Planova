@@ -1,0 +1,155 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Planova OAuth sign-in",
+    "version": "3.0.0",
+    "description": "Browser navigation only. Never record callback queries, state, cookies, credentials or token responses."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/providers": {
+      "get": {
+        "summary": "Discover authentication providers",
+        "responses": {
+          "200": {
+            "description": "Safe provider availability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "google"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "google": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "google": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth2/authorization/google": {
+      "get": {
+        "summary": "Initiate Google sign-in",
+        "parameters": [
+          {
+            "name": "popup",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Google authorization redirect and temporary binding cookie",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "303": {
+            "description": "Fixed frontend completion route. Only a successful callback sets the Planova refresh cookie.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds when throttled",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid start parameters or context"
+          },
+          "403": {
+            "description": "Disallowed transport"
+          },
+          "404": {
+            "description": "Provider disabled"
+          }
+        }
+      }
+    },
+    "/login/oauth2/code/google": {
+      "get": {
+        "summary": "Handle a single-use OAuth response with state and either code or error",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Fixed frontend completion route. Only a successful callback sets the Planova refresh cookie.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "Retry-After": {
+                "description": "Seconds when throttled",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Disallowed transport"
+          },
+          "404": {
+            "description": "Provider disabled"
+          }
+        }
+      }
+    }
+  }
+}

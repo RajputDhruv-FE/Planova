@@ -16,6 +16,7 @@ import java.time.Duration;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
+@org.springframework.test.context.ActiveProfiles("test")
 @EnabledIfEnvironmentVariable(
         named = "RUN_GROQ_TESTS",
         matches = "true"

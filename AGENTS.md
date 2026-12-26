@@ -1,25 +1,16 @@
-# Planova — Agent instructions
+# Planova agent instructions
 
-Read docs/PRD.md, docs/Roadmap.md, docs/TODO.md and docs/Progress.md before implementation. Read relevant architecture, API, database and module contracts before editing. docs/Decisions.md distinguishes approved scope from proposed defaults. The reference specification is the detailed baseline; if documents conflict, stop and record the conflict instead of guessing. UI mockups are visual references only.
+For all backend business work, including Continue, apply [Backend Coding Standards](docs/BackendCodingStandards.md).
 
-Use Java 21 Spring Boot modular monolith, React TypeScript, PostgreSQL/pgvector and Groq chat. No Node backend, Python backend, autonomous writes or new scope. Keep embedding provider separate. One-level subtasks, independent owner/assignee, no double counting. AI proposes; Java calculates; manager approves. Enforce server-side authorization for every project resource, including RAG. No secrets in frontend or logs. Use migrations, DTOs, transactions, graph version checks and tested contracts.
+Both developers use this entry point. Start each task with the [onboarding checklist](docs/AgentHandover_v2_5.md), [autonomous workflow](docs/AgentWorkflow.md) and [current handoff](docs/Handoff.md). Apply nested instructions where relevant. Finish with the [task report](docs/TaskReportTemplate.md). The current handoff supersedes dated next steps, old import notes and earlier setup recipes.
 
-Implement one TODO slice at a time. Inspect existing files first; preserve unrelated changes. Never overwrite user work or run destructive commands without approval. Run relevant tests and report actual results. Update TODO only after verification; update Progress with changed files, commands, failures and next action. Update Decisions and affected contracts when an approved change is made. Ask before scope/data semantics changes. Do not invent dependency versions or model names. Do not mark a mocked UI as implemented.
+## Contracts and boundaries
 
+- Read the [PRD](docs/PRD.md), [reference specification](docs/reference/Planova_Development_Specification.md) and [decisions](docs/Decisions.md). Separate approved requirements from proposed defaults. Use actual code for current behavior. Record discrepancies and pause the affected decision instead of guessing. [UI mockups](docs/reference/Planova_UI_Mockups.html) are visual references only.
+- Preserve Java 21, the Spring Boot modular monolith, React TypeScript, PostgreSQL with pgvector and the approved versions and models. No Node or Python backend, Ollama or Spring AI Gemini starter. Keep Groq chat separate from the [direct Gemini embedding adapter](docs/EmbeddingIntegration.md). Keep storage portable. No unapproved retries, fallback or paid provisioning.
+- Enforce server-side permission checks for every project resource including documents, graph and RAG. Follow [Invitations](docs/Invitations.md) for membership, schema, APIs and delivery. No direct addition. [SMTP](docs/EmailIntegration.md) is for development. Production HTTPS email is deferred.
+- Preserve one-level subtasks, independent owner and assignee, summary semantics without double counting, DTOs, transactions, version checks and tested migrations. AI proposes, Java calculates and authorized managers approve consequential changes. No autonomous AI business writes.
+- Follow [database safeguards](docs/SharedDatabase.md). Automated database tests use isolated test only. Never rewrite applied migrations. Keep secrets out of frontend, commands, logs, reports and Git. Never inspect private environment contents. Use scoped scripts.
+- Preserve temporary foundation routes for review and restrict or remove them before public deployment. Mocked screens and feasibility tests do not establish product acceptance.
 
-## v2 approved decisions
-Read docs/Decisions.md and docs/Deployment.md. Use approved framework versions and Groq/Gemini model IDs; do not silently substitute if unavailable. No Ollama. Keep embedding and storage adapters portable. Verify exact dependencies and quotas before claiming readiness. OCI is optional; do not provision paid resources. Preserve all prior product contracts. All checklist items remain unimplemented until tested.
-
-
-## v2.1 invitation amendment
-Read docs/Invitations.md (from repository root) before implementing membership. It is normative for invitation schema, APIs, security and delivery; no direct member addition. SMTP development only; production HTTPS API deferred.
-
-
-## v2.2 technical verification amendment
-Read docs/TechnicalVerification.md from repository root for verified local setup, Groq integration findings and pending production work. It supersedes older setup assumptions; do not mark product implementation complete based on feasibility tests.
-
-## v2.3 update — 2026-12-16
-Direct Gemini SDK migration approved and locally verified. See docs/EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
-
-## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See docs/EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Follow the [approval rules](docs/AgentWorkflow.md) even when a task is short. Do not publish, deploy or expand scope on your own.

@@ -1,10 +1,70 @@
 # Planova — API
 
+## P01-07 authentication contract
+
+The [OpenAPI 3.1 entry point](Planova.openapi.json) covers the seven implemented password and session operations and references [Google navigation and discovery](GoogleAuth.openapi.json) via relative path items. Keep both JSON files together. Schema examples use synthetic values. Workspace and project endpoints below are planned.
+
+From frontend run `npm run check:contract` to compare literal Spring mappings and DTO getters, validate references and examples and check required session protections. This targeted check does not validate every OpenAPI rule. Run `npm run test:e2e:live` separately against the isolated test profile. The GitHub workflow runs offline contract checks, type checking and unit tests without database or provider credentials.
+
+## P02-GAUTH-R · 2026-12-26
+
+The [OAuth navigation contract](GoogleAuthentication.md) uses [OpenAPI](GoogleAuth.openapi.json). Use [Postman](GoogleAuth.postman_collection.json) for safe discovery only. The browser follows redirects. No API accepts a Google token from React.
+
+| Method and path | Behavior |
+|---|---|
+| GET /api/v1/auth/providers | Public, no-store, 200 with only the boolean google. Disabled configuration returns false. |
+| GET /oauth2/authorization/google | Enabled only. Optional popup parameter is 32 lowercase hexadecimal characters. Sets a Lax browser binding and redirects to Google with 302. Other parameters are rejected. |
+| GET /login/oauth2/code/google | Google callback with state and either code or error. Validates and consumes the transaction. On success sets the standard refresh cookie. Redirects with 303 to the fixed frontend completion route. |
+| POST /api/v1/auth/refresh | Existing Origin and cookie checks. The completion page or the original invitation tab restores once. |
+
+Completion outcomes are success, cancelled, expired, authentication_failed, account_conflict, profile_incomplete, rate_limited and provider_unavailable. Rate-limited navigation carries Retry-After. No caller-supplied destination, provider error text or credentials enter the completion URL.
+
+GET and PATCH /auth/me add hasPassword (boolean) and authProviders (array of PASSWORD or GOOGLE). POST /auth/register retains its four-field response. POST /auth/change-password rejects a Google-only account with 422 PASSWORD_AUTH_UNAVAILABLE. No provider subject is exposed.
+
 ## REST API contract
 
 Base /api/v1. JSON camelCase, ISO dates, IDs serialized as strings to avoid JS integer precision loss, pagination page=0,size=20 max100, stable sort. Success 200/201/204; errors application/problem+json with status, title, detail, code, fieldErrors, traceId. 400 malformed, 401 unauthenticated, 403 forbidden, 404 inaccessible/not found, 409 conflict/cycle/stale, 413 upload limit, 422 invalid semantic input, 429 rate limit, 503 provider unavailable. All update requests include version for optimistic locking; graph mutations include graphVersion. Never trust project ID in body over route. Define OpenAPI schemas and generate examples before frontend integration.
 
 Auth: POST /auth/register {name,email,password}; POST /auth/login {email,password}; POST /auth/refresh; POST /auth/logout; GET /auth/me; PATCH /auth/me {name,version}; POST /auth/change-password {currentPassword,newPassword}.
+
+### P02-03 profile, password and logout
+
+Use a single Authorization header with `Bearer <accessToken>` for the three protected operations. The signed JWT subject selects the user. A cookie alone cannot authorize them. Missing or invalid access tokens return 401 INVALID_ACCESS_TOKEN. Invalid JSON returns 400 and validation errors return 422.
+
+| Method and path under /api/v1 | Input | Success |
+|---|---|---|
+| GET /auth/me | None | 200 id (string), name, email, version, hasPassword, authProviders |
+| PATCH /auth/me | `{"name":"Ada Updated","version":0}` | 200 updated profile. Use the latest nonnegative integer version and registration name rules. Reload on 409 STALE_PROFILE. |
+| POST /auth/change-password | currentPassword and newPassword as JSON strings, each 8–72 UTF-8 bytes | 204, all refresh sessions for this account revoked and cookie expired. Incorrect current password returns 422 CURRENT_PASSWORD_INVALID. |
+| POST /auth/logout | Empty body, Origin as for refresh and current cookie. No bearer required. | 204 even when already signed out. Expires the cookie and revokes only the presented refresh session. Invalid Origin returns 403. |
+
+Password change uses the two-field command in the auth contract. The server locks the account, checks the current password and increments the profile version. Both logout and password change leave issued JWTs valid until expiry. Discard access tokens on success and serialize logout with refresh.
+
+Run the [Postman collection](Planova-Auth.postman_collection.json) with a fresh synthetic email each time. The runner uses a temporary accessToken variable. For individual sends supply the latest token locally in the Authorization header. The sample rename expects version 0 and the duplicate edit intentionally expects 409.
+
+### P02-04 login throttling
+
+POST `/api/v1/auth/login` admits up to 10 attempts per normalized email and 60 per direct peer IP over a rolling five minutes. Both successful and failed attempts count after binding and Origin checks. Empty or oversized email values count against the peer only. Blocked requests do not extend the window or issue a session. Login limits do not affect refresh or logout.
+
+HTTP 429 returns application/problem+json with code `LOGIN_RATE_LIMITED`, empty fieldErrors, traceId, `Cache-Control: no-store` and `Retry-After` in whole seconds rounded up. Display a wait message and allow manual resubmission. Do not retry automatically. The response does not identify the limiting key or reveal registration status.
+
+### P02-02 login and refresh
+
+Send POST `/api/v1/auth/login` with JSON string fields email and password. Send POST `/api/v1/auth/refresh` with an empty body and the current planova_refresh cookie. Both require one Origin header. For Postman use `Origin: http://127.0.0.1:18082` and enable cookies. Run the collection in order. It includes a rejected origin followed by two valid rotations.
+
+Both return 200 with accessToken (signed JWT), tokenType (Bearer) and expiresIn (900 seconds), Cache-Control no-store and a replacement HttpOnly SameSite=Strict cookie scoped to /api/v1/auth. Keep access tokens in memory. Refresh has an absolute seven-day deadline. Serialize refresh calls. Only one concurrent use can succeed. After a lost rotation response, log in again.
+
+Invalid credentials or missing, expired, consumed or invalid refresh cookie return 401 INVALID_CREDENTIALS. Malformed login JSON returns 400 MALFORMED_REQUEST. Disallowed transport or missing, multiple or untrusted origins return 403 ORIGIN_DENIED.
+
+Login, refresh and logout allow HTTP only with exactly one active profile (dev, local or test), a loopback peer and a localhost or 127.0.0.1 host. Allowed HTTP origins are 127.0.0.1:18082 and localhost ports 5173, 5174 and 8080. HTTP omits Secure. HTTPS allows https://localhost:5173 and sets Secure. No production origin is configured.
+
+### P02-01 registration
+
+For manual testing, select JDK 21 and run `.\scripts\Run-BackendTests.ps1 -Serve` from the repository root. Import [the Postman collection](Planova-Auth.postman_collection.json) and send requests in order against 127.0.0.1:18082. Keep the synthetic credentials local. The isolated test database persists, so change the collection email before another run. Stop the server with Ctrl+C before automated testing.
+
+Public POST `/api/v1/auth/register` consumes application/json. Supply three strings. The server strips outer whitespace from name (2–100 Unicode code points) and email (valid address up to 254 UTF-16 units, lowercased with Locale.ROOT). Passwords retain whitespace and must occupy 8–72 UTF-8 bytes. NUL and malformed Unicode are rejected.
+
+201 returns only `{"id":"42","name":"Ada","email":"ada@example.invalid","version":0}`. No session, tokens, invitations or delivery. Malformed requests return 400 MALFORMED_REQUEST. Invalid fields return 422 VALIDATION_FAILED. A normalized duplicate returns 409 EMAIL_EXISTS. Problems include fieldErrors (field to message map) and a generated traceId. Registration exposes whether an address is taken. Plan abuse controls before public exposure.
 
 Workspace: GET/POST /workspaces; GET/PATCH /workspaces/{w}; POST /workspaces/{w}/archive or /restore; GET /workspaces/{w}/members; PATCH/DELETE /workspaces/{w}/members/{u}; POST /workspaces/{w}/invites {email,role}; POST /invites/accept {token} (shared workspace/project acceptance). Workspace create {name}; member patch {role}.
 

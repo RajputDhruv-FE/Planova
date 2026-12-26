@@ -1,11 +1,26 @@
 # Planova — Database
 
+## P02-GAUTH-R · 2026-12-26
+
+P02-GAUTH-R preserves V1–V4 byte-for-byte relative to checkpoint 00b0b4c. No schema migration is needed for OAuth. Resolve existing GOOGLE identities by the same subject and preserve the original user ID, email, edited name and refresh-session model. The isolated compatibility test signs in through the new callback against a previously populated identity. Shared migration state was not queried.
+
+## P02-GAUTH · 2026-12-25
+
+V4 introduces user_identities(id, user_id, provider, provider_subject, created_at). The user reference restricts deletion. Both (provider, provider_subject) and (user_id, provider) are unique. Provider is constrained to GOOGLE until a future migration. Subject comparison is case sensitive. Password hashes become nullable, with BCrypt format validation for non-null values. A deferred users trigger checks final identity presence for passwordless accounts. Identity deletion updates the parent so removal serializes with password changes and rechecks the invariant. Identity mutation and truncation are blocked. Application registration inserts both rows and a refresh session in one transaction. V1–V3 are unchanged. Check existing hash compatibility before authorizing shared V4. Rollback requires planning because an older binary assumes passwords are mandatory.
+
+V1–V3 are applied on shared dev and immutable. See [verification](TechnicalVerification.md). Only local and test migrate on startup. Shared cloud migrations use a standalone Flyway entry point. See [Phase 8A setup](SharedDatabase.md).
+
+
 ## Database schema contract
+
+P02-03 reuses V2 and V3 without a migration. Rename compares the signed user's id and supplied version in one UPDATE. Password change locks the user FOR UPDATE before replacing the hash and revoking all refresh sessions in one transaction. Login and rotation take FOR SHARE on that user before issuing sessions. Both profile mutations increment version and update updated_at.
 
 Use BIGINT identity PKs, timestamptz UTC, DATE for calendar dates, varchar enums with CHECK constraints, text for descriptions, JSONB only for variable proposal/snapshot payloads. Use Flyway migrations; Hibernate ddl-auto=validate. All mutable core rows include created_at, updated_at and version where relevant. FK delete RESTRICT for history; explicit service-level archive/delete rules. Index foreign keys and common project/status filters. Never expose password/token hashes.
 
 - users(id, name, email UNIQUE, password_hash, created_at, updated_at, version).
+  P02-01 uses V2__create_users.sql. BIGINT identity, name up to 100 characters, lowercase email up to 254 characters, 60-character BCrypt hash, timestamptz defaults and version 0. INSERT ON CONFLICT (email) DO NOTHING RETURNING prevents replacement during duplicate registration.
 - refresh_sessions(id, user_id FK, token_hash UNIQUE, expires_at, revoked_at, created_at).
+  P02-02 V3 references V2 users with delete restriction. Only SHA-256 digests of random 32-byte opaque tokens are persisted. Conditional UPDATE RETURNING consumes one unexpired session. Replacement insertion preserves expires_at within the same transaction. Retention review remains open.
 - workspaces(id, name, created_by FK users, archived_at, created_at, updated_at, version).
 - workspace_members(workspace_id FK, user_id FK, role ADMIN/MEMBER, joined_at, PK(workspace_id,user_id)).
 - workspace_invites: see Invitations.md for revised schema; project_invites follows the same lifecycle.

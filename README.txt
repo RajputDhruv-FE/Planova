@@ -1,1 +1,3 @@
-Back up existing backend files. Merge backend directory into E:\DHRUV\Planova; overwrite only listed files. Keep existing Groq tests, .env, database and migrations. Run clean test-compile then selected tests with RUN_GEMINI_TESTS, RUN_PGVECTOR_TESTS, RUN_GROQ_TESTS=true and real keys. Mock Groq test separately with its established mock key procedure. Expected Gemini direct 25, Spring wiring 3, pgvector 14. No production deadline implemented; 60s per SDK attempt, max 3 attempts for selected 5xx, no timeout retry, 250/500ms backoff. Static review only; local compilation and tests required.
+Start with README.md and AGENTS.md at the repository root.
+The historical provider import is already integrated. Do not overwrite source files
+or enable live provider flags from earlier setup notes. See docs/Development.md.

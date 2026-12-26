@@ -1,0 +1,22 @@
+{
+  "info": {
+    "name": "Planova Google OAuth discovery",
+    "description": "Use a browser for the authorization redirect and callback. Never store real credentials in this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Discover providers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/providers"
+      }
+    }
+  ]
+}
