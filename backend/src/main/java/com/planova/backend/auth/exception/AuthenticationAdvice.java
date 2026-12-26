@@ -22,7 +22,11 @@ public class AuthenticationAdvice {
     public ResponseEntity<ProblemDetail> handle(AuthenticationException exception) {
         String code = exception.getFailure().name();
         return switch (exception.getFailure()) {
+            case INVALID_GOOGLE_CREDENTIAL -> problem(401, code, "Invalid Google credential.", Map.of());
+            case ACCOUNT_LINK_REQUIRED -> problem(409, code, "Use your existing sign-in method.", Map.of());
+            case GOOGLE_PROFILE_INCOMPLETE -> problem(422, code, "Google profile is not eligible.", Map.of());
             case EMAIL_EXISTS -> problem(409, code, "Email already registered.", Map.of("email", "Already registered."));
+            case PASSWORD_AUTH_UNAVAILABLE -> problem(422, code, "Password sign-in is unavailable.", Map.of());
             case INVALID_CREDENTIALS -> problem(401, code, "Invalid credentials.", Map.of());
             case INVALID_ACCESS_TOKEN -> problem(401, code, "Valid bearer token required.", Map.of());
             case CURRENT_PASSWORD_INVALID -> problem(422, code, "Check the current password.", Map.of());
@@ -34,7 +38,7 @@ public class AuthenticationAdvice {
 
     @ExceptionHandler(LoginThrottledException.class)
     public ResponseEntity<ProblemDetail> throttled(LoginThrottledException exception) {
-        return problem(429, "LOGIN_RATE_LIMITED", "Too many login attempts. Try again later.", Map.of(),
+        return problem(429, exception.getMessage(), "Too many attempts. Try again later.", Map.of(),
                 ResponseEntity.status(429).header(HttpHeaders.RETRY_AFTER, Long.toString(exception.getRetryAfterSeconds()))
                         .header(HttpHeaders.CACHE_CONTROL, "no-store"));
     }

@@ -1,5 +1,10 @@
 # Planova — Screens
 
+## P02-GAUTH-R · 2026-12-26
+
+Both auth forms discover Google availability through GET /api/v1/auth/providers. Discovery failure preserves email access. The Google button starts backend navigation, with a popup only for pending invitations. /auth/callback reports progress and safe errors. Google-only profiles retain their sign-in method display without password controls.
+
+
 ## Analytics and user interface
 
 Dashboard uses SQL/Java, not AI. Executable work = standalone active tasks plus active subtasks; exclude summary parents from totals and workload. Show total, TODO, IN_PROGRESS, COMPLETED, overdue (due date before today and not completed), completion percentage (0 for empty), unassigned count, workload by assignee (open executable count and estimated duration), separate ownership count, open risks by severity, critical executable count, forecast finish and target variance. Parent cards show child completion fraction. Do not label workload as productivity or estimated effort as actual hours. Charts: status donut, workload bar, risk list; accessible text equivalents. Filters by project and assignee where meaningful; label filtered scope. Use consistent timezone for today (proposed workspace timezone default UTC, configurable only if needed). Refresh after mutations via query invalidation.

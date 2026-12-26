@@ -6,7 +6,8 @@ import App from '@/App'
 import { AppProviders } from '@/app/providers/AppProviders'
 import { restoreSession } from '@/api/session'
 
-restoreSession()
+// A popup can inherit the opener's sessionStorage. Only the original tab may rotate.
+if (window.location.pathname !== '/auth/callback') restoreSession()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

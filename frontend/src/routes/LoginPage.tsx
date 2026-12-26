@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
+import { Link, Navigate } from 'react-router'
+import { pendingInvitation } from '@/features/invitation'
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -28,7 +30,9 @@ export default function LoginPage() {
       setError('root', { message: error instanceof Error ? error.message : 'Sign-in failed.' })
     }
   })
-  return (
+  return status === 'active' && pendingInvitation() ? (
+    <Navigate to="/invite" replace />
+  ) : (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="rounded-xl">
         <CardContent>
@@ -45,6 +49,7 @@ export default function LoginPage() {
           ) : (
             <>
               <h1 className="text-page-heading">Sign in to Planova</h1>
+              <GoogleAuthButton />
               <form
                 noValidate
                 onSubmit={submit}

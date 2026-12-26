@@ -34,6 +34,8 @@ export const profile = z.object({
   name: z.string(),
   email: z.string(),
   version: z.number().int().nonnegative(),
+  hasPassword: z.boolean().optional(),
+  authProviders: z.array(z.enum(['GOOGLE', 'PASSWORD'])).optional(),
 })
 
 export async function createAccount(input: z.output<typeof registration>) {

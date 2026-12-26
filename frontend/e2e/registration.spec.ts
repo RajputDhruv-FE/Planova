@@ -1,4 +1,9 @@
-﻿import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/auth/providers', (route) =>
+    route.fulfill({ json: { google: false } }),
+  )
+})
 
 const endpoint = '**/api/v1/auth/register'
 const submit = (page: Page) => page.getByRole('button', { name: 'Create account' })

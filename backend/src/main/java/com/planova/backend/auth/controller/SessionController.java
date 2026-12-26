@@ -55,7 +55,7 @@ public class SessionController {
                 .header(HttpHeaders.SET_COOKIE, RefreshCookie.expire(request)).build();
     }
 
-    private ResponseEntity<AuthenticationResponse> respond(SessionService.Session session, HttpServletRequest request) {
+    static ResponseEntity<AuthenticationResponse> respond(SessionService.Session session, HttpServletRequest request) {
         Duration remaining = Duration.between(Instant.now(), session.expires());
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.SET_COOKIE, RefreshCookie.write(request, session.refresh(), remaining))

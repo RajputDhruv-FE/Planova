@@ -1,5 +1,20 @@
 # Planova — API
 
+## P02-GAUTH-R · 2026-12-26
+
+The [OAuth navigation contract](GoogleAuthentication.md) uses [OpenAPI](GoogleAuth.openapi.json). Use [Postman](GoogleAuth.postman_collection.json) for safe discovery only. The browser follows redirects. No API accepts a Google token from React.
+
+| Method and path | Behavior |
+|---|---|
+| GET /api/v1/auth/providers | Public, no-store, 200 with only the boolean google. Disabled configuration returns false. |
+| GET /oauth2/authorization/google | Enabled only. Optional popup parameter is 32 lowercase hexadecimal characters. Sets a Lax browser binding and redirects to Google with 302. Other parameters are rejected. |
+| GET /login/oauth2/code/google | Google callback with state and either code or error. Validates and consumes the transaction. On success sets the standard refresh cookie. Redirects with 303 to the fixed frontend completion route. |
+| POST /api/v1/auth/refresh | Existing Origin and cookie checks. The completion page or the original invitation tab restores once. |
+
+Completion outcomes are success, cancelled, expired, authentication_failed, account_conflict, profile_incomplete, rate_limited and provider_unavailable. Rate-limited navigation carries Retry-After. No caller-supplied destination, provider error text or credentials enter the completion URL.
+
+GET and PATCH /auth/me add hasPassword (boolean) and authProviders (array of PASSWORD or GOOGLE). POST /auth/register retains its four-field response. POST /auth/change-password rejects a Google-only account with 422 PASSWORD_AUTH_UNAVAILABLE. No provider subject is exposed.
+
 ## REST API contract
 
 Base /api/v1. JSON camelCase, ISO dates, IDs serialized as strings to avoid JS integer precision loss, pagination page=0,size=20 max100, stable sort. Success 200/201/204; errors application/problem+json with status, title, detail, code, fieldErrors, traceId. 400 malformed, 401 unauthenticated, 403 forbidden, 404 inaccessible/not found, 409 conflict/cycle/stale, 413 upload limit, 422 invalid semantic input, 429 rate limit, 503 provider unavailable. All update requests include version for optimistic locking; graph mutations include graphVersion. Never trust project ID in body over route. Define OpenAPI schemas and generate examples before frontend integration.
@@ -12,7 +27,7 @@ Use a single Authorization header with `Bearer <accessToken>` for the three prot
 
 | Method and path under /api/v1 | Input | Success |
 |---|---|---|
-| GET /auth/me | None | 200 id (string), name, email, version |
+| GET /auth/me | None | 200 id (string), name, email, version, hasPassword, authProviders |
 | PATCH /auth/me | `{"name":"Ada Updated","version":0}` | 200 updated profile. Use the latest nonnegative integer version and registration name rules. Reload on 409 STALE_PROFILE. |
 | POST /auth/change-password | currentPassword and newPassword as JSON strings, each 8–72 UTF-8 bytes | 204, all refresh sessions for this account revoked and cookie expired. Incorrect current password returns 422 CURRENT_PASSWORD_INVALID. |
 | POST /auth/logout | Empty body, Origin as for refresh and current cookie. No bearer required. | 204 even when already signed out. Expires the cookie and revokes only the presented refresh session. Invalid Origin returns 403. |

@@ -154,17 +154,39 @@ function loginFailure(status?: number) {
   return new Error('Could not sign in. Check your connection and try again.')
 }
 
+export function completeGoogleSession() {
+  if (signingIn || token)
+    return Promise.reject(new Error('A session is already active or starting.'))
+  store.dispatch(sessionChanged('restoring'))
+  return rotate(true)
+}
+
 export async function signIn(input: z.output<typeof credentials>) {
   if (signingIn || rotation || token) throw new Error('A session is already active or starting.')
   signingIn = true
   try {
     await issue('/auth/login', input)
   } catch (error) {
-    const status = isAxiosError(error) ? error.response?.status : undefined
-    throw loginFailure(status)
+    throw signInError(error)
   } finally {
     signingIn = false
   }
+}
+
+// A raw Axios error can retain a password in the request body.
+function signInError(error: unknown) {
+  const status = isAxiosError(error) ? error.response?.status : undefined
+  if (status === 429) {
+    const seconds = Number(
+      isAxiosError(error) ? error.response?.headers?.['retry-after'] : undefined,
+    )
+    return new Error(
+      Number.isInteger(seconds) && seconds > 0
+        ? `Too many attempts. Try again in ${seconds} seconds.`
+        : 'Too many attempts. Please wait before trying again.',
+    )
+  }
+  return loginFailure(status)
 }
 
 // Replay only authenticated reads, never a login, rotation or business write.

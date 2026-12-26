@@ -1,12 +1,14 @@
-# Authentication · PR #7 integrated
+# Authentication · PR #8 integrated
 
-Develop at b5c0280a3f64d3b7fd5429d886aeb792d0d0f9b1 includes P02-01 through P02-03 and the 11 technically accepted BCS and AUTH-REF tasks. Both developers synchronized. Shared Supabase is current through V3 and the dev startup check passed. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
+Develop at e8121ab1627e06a295c3d61078349ad660e0ddec includes P02-01 through P02-04 and the 11 technically accepted BCS and AUTH-REF tasks. Both developers synchronized. Shared Supabase is current through V3 and the dev startup check passed. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
 
 The project owner accepted the reconciliation and confirmed successful teammate onboarding. No general review hold remains. Phase 8A stays at 11/12 pending the remaining onboarding evidence and explicit 8A.12 acceptance. The 7.6–7.9 criteria remain unmapped. See [evidence gaps](TechnicalVerification.md). These records do not block independent product work.
 
 ## Next assignments
 
-P02-04 on local feature/p02-04-login-protection from b5c0280 implements the approved login limits and passes 32 focused tests including Origin and cookie checks. Review before integration. Stop before Google authentication.
+P02-GAUTH-R18 passed developer-run login, reload, logout, repeat Google sign-in and edited-name preservation checks. See [verification](TechnicalVerification.md). Live cancellation and account conflict remain unconfirmed. This report grants no additional provider or database access.
+
+Work continues on feature/p02-google-identity-foundation from e8121ab with local checkpoint 00b0b4c. The server-side [Google flow](GoogleAuthentication.md) replaces browser credential submission. See [API](API.md) and [verification](TechnicalVerification.md). The controller now exposes GET /api/v1/auth/providers. Login and registration navigate through the scoped OAuth chain. A pending invitation stays in the opener. V4 is required even when Google is off. The test runner uses a mock registration only, never private Google settings. The owner authorized a feature branch commit and push after verification and will handle the PR. Merge, live provider tests by agents and shared access remain outside scope. P01-07, remaining live error cases and membership acceptance remain open.
 
 PR #7 merged the P02-02 correction and frontend P02-01 through P02-03. Shared dev now accepts the same loopback HTTP origins as local and test. Restart the backend to pick up the change. See [API](API.md) and [verification](TechnicalVerification.md). No shared login was performed during verification.
 
@@ -17,7 +19,7 @@ Use the [common prompt](MasterPrompt.md) with one layer and task per checkout. S
 - **Frontend P02-02** — PR #7 adds `/login`, linked from registration and navigation. Credentialed POST login and refresh use the browser Origin. Redux stores status only. An in-memory bearer and tab-local storage hint support expiry rotation and reload. Refresh calls share one promise within a tab. Failed rotation requires sign-in. Developer reported login working.
 - **Frontend P02-03** — Account menu links to protected `/profile` and offers Sign out. TanStack Query loads GET /auth/me. PATCH sends name and version and reloads on conflict. Password confirmation stays local. Session writes queue behind refresh without automatic replay. Successful password change or logout clears the token, timer, tab hint and cached profile. Failed logout offers retry. See [verification](TechnicalVerification.md). Live integration and acceptance pending. Preserve foundation routes.
 
-The merged P02-01–03 [API](API.md) and [collection](Planova-Auth.postman_collection.json) support parallel client development. P01-07 OpenAPI schemas and generated examples are required before live frontend integration. Defer checks that rely on new throttling or changed cookie behavior until P02-04 is integrated. Use [approved transport rules](Decisions.md) for shared dev. Workspace behavior depends on P02-05. Mocked checks cannot establish product acceptance.
+The merged P02-01–03 [API](API.md) and [collection](Planova-Auth.postman_collection.json) support parallel client development. P01-07 OpenAPI schemas and generated examples are required before live frontend integration. Use [approved transport rules](Decisions.md) for shared dev. Workspace behavior depends on P02-05. Mocked checks cannot establish product acceptance.
 
 For dependent changes, the producer verifies and documents the contract and integrates through authorized review. The receiver fast-forwards develop and checks the merged contract before consuming it. Follow [workflow approvals](AgentWorkflow.md) for publication, shared access, providers and other consequential operations.
 
@@ -31,4 +33,4 @@ P02-02 adds public POST /api/v1/auth/login with email and password and POST /api
 
 P02-03 adds bearer-authenticated GET /api/v1/auth/me, PATCH /api/v1/auth/me (name and version) and POST /api/v1/auth/change-password (currentPassword and newPassword). POST /api/v1/auth/logout uses Origin and the refresh cookie. See [API](API.md) for validation and 400/401/403/409/422 responses. Handle stale versions by reloading. Discard access tokens on 204 and sign in again after password change. No new migration, frontend changes or deployment. See [test evidence](TechnicalVerification.md).
 
-P02-04 awaits review and merge. No publication, external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.
+P02-04 merged in PR #8. Publication is limited to the feature branch. No external provider tests or shared database action authorized. Keep temporary review routes until deployment preparation.

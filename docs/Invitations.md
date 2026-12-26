@@ -1,5 +1,10 @@
 # Planova — Email invitations (v2.1)
 
+## P02-GAUTH-R · 2026-12-26
+
+[Google sign-in](GoogleAuthentication.md) uses a popup for a pending invitation. The original tab captures the fragment before router creation, strips it from history, and keeps it solely in memory. The popup sends an origin-, window- and attempt-checked result. Only the opener restores the session. Blocked or disconnected windows leave the invitation in the original tab. Continue to /invite and require explicit acceptance when available. Authentication never grants membership.
+
+
 ## Approved change
 Workspace and project invitations are sent by email. No direct addition of project members except project creator bootstrap. Local development uses Gmail SMTP with Spring Boot Mail; production uses an HTTPS email API (provider deferred until deployment). No domain purchase assumed. Keep shared templates and provider interface; implement SMTP first, no automatic fallback. General notifications remain out of scope.
 

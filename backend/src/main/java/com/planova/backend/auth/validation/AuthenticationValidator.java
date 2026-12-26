@@ -38,6 +38,14 @@ public class AuthenticationValidator {
         rejectInvalid(errors);
     }
 
+    public void externalProfile(String name, String email) {
+        int length = name.codePointCount(0, name.length());
+        if (length < 2 || length > 100 || name.indexOf(0) >= 0 || email.isEmpty() || email.length() > 254
+                || !validator.validate(new Address(email)).isEmpty()) {
+            throw new AuthenticationException(AuthFailure.GOOGLE_PROFILE_INCOMPLETE);
+        }
+    }
+
     public void login(String email, String password) {
         if (email.isEmpty() || email.length() > 254 || !validLength(password)) {
             throw new AuthenticationException(AuthFailure.INVALID_CREDENTIALS);

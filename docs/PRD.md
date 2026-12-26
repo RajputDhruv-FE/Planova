@@ -1,5 +1,10 @@
 # Planova — Product Requirements
 
+## P02-GAUTH-R · 2026-12-26
+
+Continue with Google on registration and login uses the [server-side OAuth2 code flow](GoogleAuthentication.md) and OpenID Connect with openid, profile and email only. A first eligible sign-in creates the user and identity atomically. Returning users retain their Planova email and name. Preserve email and password sign-in, prevent automatic linking and require explicit invitation acceptance. Google-only accounts may edit their name but have no password controls. No Google API access or credential retention is authorized.
+
+
 Version 1.0 | MVP | Two developers | 12 weeks
 
 ## Product definition and instructions to the development agent

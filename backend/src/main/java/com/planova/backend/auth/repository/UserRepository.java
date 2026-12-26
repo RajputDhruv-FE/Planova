@@ -15,16 +15,23 @@ public interface UserRepository extends JpaRepository<User, Long>, RegistrationI
             """, nativeQuery = true)
     int rename(long id, String name, long version);
 
-    @Query(value = "SELECT password_hash FROM users WHERE id = ?1 FOR UPDATE", nativeQuery = true)
-    Optional<String> lockPassword(long id);
+    @Query(value = "SELECT * FROM users WHERE id = ?1 FOR UPDATE", nativeQuery = true)
+    Optional<User> lockForPasswordChange(long id);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = """
             UPDATE users SET password_hash = ?2, updated_at = clock_timestamp(), version = version + 1
-            WHERE id = ?1
+            WHERE id = ?1 AND password_hash IS NOT NULL
             """, nativeQuery = true)
     int replacePassword(long id, String hash);
 
     @Query(value = "SELECT * FROM users WHERE email = ?1 FOR SHARE", nativeQuery = true)
     Optional<User> lockForLogin(String email);
+
+    @Query(value = "SELECT * FROM users WHERE id = ?1 FOR SHARE", nativeQuery = true)
+    Optional<User> lockForSession(long id);
+
+    default Optional<Long> insertExternalIfAbsent(String name, String email) {
+        return insertIfAbsent(name, email, null);
+    }
 }

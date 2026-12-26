@@ -16,6 +16,7 @@ public class UserMapper {
         profile = mapper.createTypeMap(User.class, UserProfileResponse.class);
         profile.addMappings(fields -> {
             fields.skip(UserProfileResponse::setId);
+            fields.skip(UserProfileResponse::setAuthProviders);
             fields.map(User::getName, UserProfileResponse::setName);
             fields.map(User::getEmail, UserProfileResponse::setEmail);
             fields.map(User::getVersion, UserProfileResponse::setVersion);

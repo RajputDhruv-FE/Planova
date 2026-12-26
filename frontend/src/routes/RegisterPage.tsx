@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
+import { useAppSelector } from '@/app/hooks'
+import { Link, Navigate } from 'react-router'
+import { pendingInvitation } from '@/features/invitation'
 import { isAxiosError } from 'axios'
 import { CheckCircle2, Eye, EyeOff } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -18,6 +21,7 @@ const fields = [
 ] as const
 
 export default function RegisterPage() {
+  const session = useAppSelector((state) => state.session)
   const [visible, setVisible] = useState(false)
   const [created, setCreated] = useState(false)
   const {
@@ -73,11 +77,20 @@ export default function RegisterPage() {
       account.reset()
     }
   })
-  return (
+  return session === 'active' && pendingInvitation() ? (
+    <Navigate to="/invite" replace />
+  ) : (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Card className="rounded-xl">
         <CardContent>
-          {created ? (
+          {session === 'active' ? (
+            <div className="space-y-4">
+              <h1 className="text-page-heading">You’re signed in</h1>
+              <Button asChild>
+                <Link to="/profile">View profile</Link>
+              </Button>
+            </div>
+          ) : created ? (
             <div role="status" className="space-y-4">
               <CheckCircle2 aria-hidden="true" className="size-9 text-success" />
               <h1 className="text-page-heading">Account created</h1>
@@ -89,6 +102,7 @@ export default function RegisterPage() {
           ) : (
             <>
               <h1 className="text-page-heading">Create your account</h1>
+              {session !== 'restoring' && <GoogleAuthButton />}
               <p className="mt-2 text-sm text-muted-foreground">
                 Use your email address to join Planova.
               </p>

@@ -1,5 +1,10 @@
 # Planova — Decisions
 
+## P02-GAUTH-R · 2026-12-26
+
+The approved v3 refactor supersedes browser credential submission. Google web credentials stay backend-only. Use the Boot-managed OAuth2 Client, confidential authorization code and S256 PKCE, state and OIDC nonce. Keep browser-bound, five-minute single-use requests in memory, capped at 10,000. Keep the V4 identity model and Strict refresh cookie. Allow Lax only for temporary callback correlation. Use full-page navigation normally and a popup for pending invitations. No provider credential storage, linking or extra service permissions. See [OAuth security](GoogleAuthentication.md).
+
+
 ## P02-04 login protection · 2026-12-25
 
 Owner approved 10 attempts per normalized email and 60 per IP in five minutes, counting successes and failures. Each in-memory index holds up to 10,000 active keys. At capacity, reject new keys with 429 and Retry-After until space expires. Implementation uses a rolling window with monotonic time, shared within one JVM and cleared at restart. Use the servlet peer address without parsing forwarded headers. Revisit trusted proxy configuration and shared limits before multi-instance deployment.

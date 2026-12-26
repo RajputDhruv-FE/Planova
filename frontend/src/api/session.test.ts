@@ -1,4 +1,4 @@
-﻿import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const input = { email: 'ada@example.test', password: ' 123456 ' }
 const issued = (accessToken: string) => ({
@@ -6,6 +6,33 @@ const issued = (accessToken: string) => ({
   data: { accessToken, tokenType: 'Bearer', expiresIn: 900 },
 })
 const unauthorized = { isAxiosError: true, response: { status: 401 } }
+
+it('coalesces callback completion without a session hint', async () => {
+  const { post, store, completeGoogleSession } = await setup()
+  post.mockResolvedValueOnce(issued('local'))
+  await Promise.all([completeGoogleSession(), completeGoogleSession()])
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(post).toHaveBeenCalledWith('/auth/refresh', undefined, { withCredentials: true })
+  expect(store.getState().session).toBe('active')
+  expect(sessionStorage.setItem).toHaveBeenCalledExactlyOnceWith('planova.session', '1')
+})
+
+it('clears a failed completion without retrying', async () => {
+  const { post, completeGoogleSession, store } = await setup()
+  post.mockRejectedValueOnce(unauthorized)
+  await expect(completeGoogleSession()).rejects.toThrow('Sign in again')
+  expect(post).toHaveBeenCalledTimes(1)
+  expect(store.getState().session).toBe('expired')
+})
+
+it('retains password login cooldown feedback', async () => {
+  const { post, signIn } = await setup()
+  post.mockRejectedValueOnce({
+    isAxiosError: true,
+    response: { status: 429, headers: { 'retry-after': '30' } },
+  })
+  await expect(signIn(input)).rejects.toThrow('30 seconds')
+})
 
 beforeEach(() => {
   vi.resetModules()

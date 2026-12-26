@@ -9,22 +9,22 @@ import com.planova.backend.auth.service.RegistrationService;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
 import java.net.CookieManager;
-import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -41,9 +40,11 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.web.FilterChainProxy;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -159,7 +160,8 @@ class SessionTest {
         mvc.perform(patch(ROOT + "me").header("Authorization", bearer).contentType("application/json")
                 .content("{\"name\":\"First\",\"name\":\"Last\",\"id\":\"42\",\"role\":\"admin\",\"version\":0}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Last"))
-                .andExpect(jsonPath("$.id").value(Long.toString(user))).andExpect(jsonPath("$.length()").value(4));
+                .andExpect(jsonPath("$.id").value(Long.toString(user))).andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.hasPassword").value(true)).andExpect(jsonPath("$.authProviders[0]").value("PASSWORD"));
     }
 
     @Test
@@ -364,7 +366,7 @@ class SessionTest {
                 .getId());
         try {
             mvc.perform(get(ROOT + "me").header("Authorization", auth))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(4))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(6))
                     .andExpect(jsonPath("$.id").value(Long.toString(user)))
                     .andExpect(jsonPath("$.email").value(email)).andExpect(jsonPath("$.version").value(0));
             mvc.perform(patch(ROOT + "me").header("Authorization", auth).contentType("application/json")
@@ -465,6 +467,18 @@ class SessionTest {
         assertTrue(seconds > 0 && seconds <= 300);
         assertEquals(1, jdbc.sql("SELECT count(*) FROM refresh_sessions WHERE user_id = ?")
                 .param(user).query(Integer.class).single());
+    }
+
+    @Test
+    void googleDisabledDoesNotCreateLoginOrRedirectTheApi(@Autowired FilterChainProxy chain,
+                                                          @Autowired WebApplicationContext context) throws Exception {
+        MockMvc secured = MockMvcBuilders.webAppContextSetup(context).addFilters(chain).build();
+        secured.perform(get(ROOT + "providers")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.google").value(false)).andExpect(jsonPath("$.length()").value(1));
+        secured.perform(get("/oauth2/authorization/google")).andExpect(status().isNotFound());
+        secured.perform(get("/login/oauth2/code/google")).andExpect(status().isNotFound());
+        secured.perform(get(ROOT + "me")).andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("Location")).andExpect(header().string("WWW-Authenticate", "Bearer"));
     }
 
     @Test

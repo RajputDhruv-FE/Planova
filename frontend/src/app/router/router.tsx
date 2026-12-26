@@ -6,7 +6,16 @@ import HomePage from '@/routes/HomePage'
 import NotFoundPage from '@/routes/NotFoundPage'
 import RouteErrorPage from '@/routes/RouteErrorPage'
 
+import { captureInvitation } from '@/features/invitation'
+
+captureInvitation()
+
 export const router = createBrowserRouter([
+  {
+    path: '/auth/callback',
+    Component: lazy(() => import('@/routes/GoogleAuthCallbackPage')),
+    errorElement: <RouteErrorPage />,
+  },
   {
     path: '/',
     element: <RootLayout />,
@@ -15,6 +24,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: 'invite',
+        Component: lazy(() => import('@/routes/InvitationPage')),
       },
       {
         path: 'profile',

@@ -1,5 +1,10 @@
 # Planova developer handbook
 
+## P02-GAUTH-R · 2026-12-26
+
+[Google setup and live checks](GoogleAuthentication.md) use the normal PowerShell startup script. Set GOOGLE_AUTH_ENABLED=true only when authorized, with GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the private root .env. Missing flag defaults to disabled. No IntelliJ or frontend Google configuration is needed. The local profile serves the fixed localhost:8080 callback. Shared dev requires separate authorization and V4 verification.
+
+
 For Java conventions and review criteria follow [Backend Coding Standards](BackendCodingStandards.md).
 
 Use this chapter with [private configuration and database operations](SharedDatabase.md), [test procedures](Testing.md), [onboarding](AgentHandover_v2_5.md), [team workflow](AgentWorkflow.md) and the [report template](TaskReportTemplate.md). The [verification log](TechnicalVerification.md) is the evidence appendix.
