@@ -40,7 +40,10 @@ export default function LoginPage() {
             <div className="space-y-4">
               <CheckCircle2 aria-hidden="true" className="size-9 text-success" />
               <h1 className="text-page-heading">You’re signed in</h1>
-              <Button asChild className="min-h-11">
+              <Button asChild className="min-h-11 w-full">
+                <Link to="/workspaces">Open workspaces</Link>
+              </Button>
+              <Button asChild variant="outline" className="min-h-11 w-full">
                 <Link to="/profile">View profile</Link>
               </Button>
             </div>

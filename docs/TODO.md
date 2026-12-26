@@ -16,7 +16,8 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 
 | ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
 |---|---|---|---|---|---|---|---|---|
-| P01-07 | MVC routes and DTOs checked | Examples tested | Test only | Auth OpenAPI 3.1 | Chromium round trip | 137 unit and 2 browser passed | Hosted CI and review pending | Local feature/p01-07-openapi |
+| P02-05 | Implemented | Implemented | V5 local and test | 9 operations | Isolated Chromium | 7 backend, 5 API unit, 3 mocked and 1 live workspace tests | Manual checklist passed, review pending | Local feature/p02-05-workspaces |
+| P01-07 | MVC routes and DTOs checked | Examples tested | Test only | Auth OpenAPI 3.1 | Chromium round trip | 137 unit and 2 browser passed | Hosted PR check passed | Merged #13 at 38b230e |
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
 | 8A.12 | N/A | N/A | N/A | N/A | Teammate onboarding confirmed by owner | Documentation checks | Phase acceptance pending | Merged 75b0995 |
 | P02-01 | Verified | Registration implemented | V2 test + shared dev | Verified | MockMvc + PostgreSQL, isolated browser verified | 8 backend tests and client contract tests | Pending | Backend merged #5, frontend merged #7 |
@@ -43,7 +44,7 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 - [ ] P01-04 Configure PostgreSQL/pgvector and Flyway
 - [ ] P01-05 Verify Groq GPT-OSS 120B strict JSON and Gemini 768-dimensional retrieval; check account quotas
 - [ ] P01-06 Configure environment placeholders and secret exclusions
-- [-] P01-07 Authentication OpenAPI and CI checks verified locally. Hosted run pending.
+- [x] P01-07 Authentication OpenAPI and CI checks verified locally and on PR #13.
 
 ## 2. Identity and workspace (P0)
 
@@ -63,8 +64,8 @@ P02-01–03 checkmarks cover the merged backend only. Product acceptance is pend
 - [x] P02-G01–G04 Contracts, V4, identity mapping and nullable password compatibility (local)
 - [x] P02-GAUTH-R01–R11 Local checkpoint, startup configuration, scoped OAuth chain, transactional sign-in, state, PKCE, nonce and session protections verified offline.
 - [x] P02-GAUTH-R12–R17 Provider discovery, callback, invitation continuation, regression and contract updates verified offline.
-- [-] P02-GAUTH-R18–R19 PR #9 merged. Shared V4 and dev startup verified. Developer confirmed all three manual Google session and profile checks after live login. Live cancellation and conflict checks passed. P01-07 and final acceptance remain open. Membership acceptance remains separate.
-- [ ] P02-05 Workspace CRUD/archive and membership roles
+- [-] P02-GAUTH-R18–R19 PR #9 merged. Shared V4 and dev startup verified. Developer confirmed all three manual Google session and profile checks after live login. Live cancellation and conflict checks passed. Final acceptance remains open. Membership acceptance remains separate.
+- [-] P02-05 Workspace lifecycle and membership roles implemented and tested locally. Local manual checklist passed. PR review pending.
 - [ ] P02-06 Workspace email invitations (see Invitations.md)
 - [ ] P02-07 Project CRUD/archive and invitation-based project membership
 - [ ] P02-08 Test cross-project isolation and last-admin/manager protection

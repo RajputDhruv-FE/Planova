@@ -1,8 +1,25 @@
 # Planova — API
 
+## P02-05 workspaces
+
+The [workspace OpenAPI contract](Workspace.openapi.json) references the existing Planova problem schema. All nine operations require a bearer token and use string IDs. Never send the creator ID or caller permissions. The server derives them from the verified session and membership. Lists return items, page, size and total. The default page is 0, size 20, maximum 100.
+
+| Endpoint under /api/v1 | Result |
+|---|---|
+| GET /workspaces | Active memberships by descending workspace ID. Use archived=true for archived spaces administered by the caller. |
+| POST /workspaces | Send name. Returns 201 with the new workspace and ADMIN role. |
+| GET /workspaces/{w} | Returns name, id, createdBy, version, archived and caller role. |
+| PATCH /workspaces/{w} | Send name and version. Returns the updated workspace. |
+| POST /workspaces/{w}/archive or /restore | Send version. Returns the updated workspace. |
+| GET /workspaces/{w}/members | Returns member userId, name and role by ascending user ID. |
+| PATCH /workspaces/{w}/members/{u} | Send ADMIN or MEMBER as role and the workspace version. Returns 204. |
+| DELETE /workspaces/{w}/members/{u}?version=... | Remove existing membership with the workspace version. Returns 204. |
+
+Only admins can mutate existing workspaces. Archived workspaces allow admin reads and restore only. Refresh workspace details after 204. A 409 can indicate WORKSPACE_NAME_EXISTS, STALE_WORKSPACE, LAST_WORKSPACE_ADMIN or WORKSPACE_STATE_CONFLICT. Reload before another edit. Nonmembers receive 404 and disallowed member writes receive 403. New joins require the future invitation flow.
+
 ## P01-07 authentication contract
 
-The [OpenAPI 3.1 entry point](Planova.openapi.json) covers the seven implemented password and session operations and references [Google navigation and discovery](GoogleAuth.openapi.json) via relative path items. Keep both JSON files together. Schema examples use synthetic values. Workspace and project endpoints below are planned.
+The [OpenAPI 3.1 entry point](Planova.openapi.json) covers the seven implemented password and session operations and references [Google navigation and discovery](GoogleAuth.openapi.json) via relative path items. Keep both JSON files together. Schema examples use synthetic values. Workspace invitations and projects remain planned.
 
 From frontend run `npm run check:contract` to compare literal Spring mappings and DTO getters, validate references and examples and check required session protections. This targeted check does not validate every OpenAPI rule. Run `npm run test:e2e:live` separately against the isolated test profile. The GitHub workflow runs offline contract checks, type checking and unit tests without database or provider credentials.
 

@@ -1,5 +1,11 @@
 # Planova — Database
 
+## P02-05 workspace storage
+
+V5__create_workspaces.sql adds workspaces and workspace_members. The unique PostgreSQL expression index on created_by and lower(name) reserves archived names. The composite membership key prevents double joins. Membership writes lock the parent before checking current roles, count and version. A timestamp change advances the Hibernate workspace version even when only a membership changes. Shared reads hold a parent lock for the roster. PostgreSQL requires a writable transaction for SELECT FOR SHARE.
+
+V5 was applied on isolated test PostgreSQL and, with approval, local PostgreSQL on 5433. Shared dev last verified V4. Coordinate [migration approval](SharedDatabase.md) after review and merge before dev startup.
+
 ## P02-GAUTH-R · 2026-12-26
 
 P02-GAUTH-R preserves V1–V4 byte-for-byte relative to checkpoint 00b0b4c. No schema migration is needed for OAuth. Resolve existing GOOGLE identities by the same subject and preserve the original user ID, email, edited name and refresh-session model. The isolated compatibility test signs in through the new callback against a previously populated identity. Shared migration state was not queried.
@@ -21,7 +27,7 @@ Use BIGINT identity PKs, timestamptz UTC, DATE for calendar dates, varchar enums
   P02-01 uses V2__create_users.sql. BIGINT identity, name up to 100 characters, lowercase email up to 254 characters, 60-character BCrypt hash, timestamptz defaults and version 0. INSERT ON CONFLICT (email) DO NOTHING RETURNING prevents replacement during duplicate registration.
 - refresh_sessions(id, user_id FK, token_hash UNIQUE, expires_at, revoked_at, created_at).
   P02-02 V3 references V2 users with delete restriction. Only SHA-256 digests of random 32-byte opaque tokens are persisted. Conditional UPDATE RETURNING consumes one unexpired session. Replacement insertion preserves expires_at within the same transaction. Retention review remains open.
-- workspaces(id, name, created_by FK users, archived_at, created_at, updated_at, version).
+- workspaces(id, name, created_by FK users, archived_at, created_at, updated_at, version). P02-05 requires case-insensitive name uniqueness per created_by across both active and archived rows.
 - workspace_members(workspace_id FK, user_id FK, role ADMIN/MEMBER, joined_at, PK(workspace_id,user_id)).
 - workspace_invites: see Invitations.md for revised schema; project_invites follows the same lifecycle.
 - projects(id, workspace_id FK, name, description, start_date, target_deadline, created_by FK, archived_at, graph_version, created_at, updated_at, version).

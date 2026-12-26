@@ -1,5 +1,11 @@
 # Planova — Decisions
 
+## P02-05 workspace management
+
+The owner approved the [implementation plan](WorkspacePlan.md), including creator administration, roster visibility, archive restrictions, validation and workspace version checks for membership writes.
+
+Workspace names are unique per original creator, ignoring case. Archived workspaces retain their names. These rules apply to creation and rename, including edits by another administrator. Different creators may use the same name. See the [workspace plan](WorkspacePlan.md).
+
 ## P02-GAUTH-R · 2026-12-26
 
 The approved v3 refactor supersedes browser credential submission. Google web credentials stay backend-only. Use the Boot-managed OAuth2 Client, confidential authorization code and S256 PKCE, state and OIDC nonce. Keep browser-bound, five-minute single-use requests in memory, capped at 10,000. Keep the V4 identity model and Strict refresh cookie. Allow Lax only for temporary callback correlation. Use full-page navigation normally and a popup for pending invitations. No provider credential storage, linking or extra service permissions. See [OAuth security](GoogleAuthentication.md).
