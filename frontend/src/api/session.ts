@@ -104,11 +104,19 @@ export function workspaceWrite(
   suffix: string,
   data?: unknown,
 ) {
+  return authenticatedWrite(method, '/workspaces' + suffix, data)
+}
+
+export function acceptLink(token: string) {
+  return authenticatedWrite('post', '/invites/accept', { token })
+}
+
+function authenticatedWrite(method: 'post' | 'patch' | 'delete', url: string, data?: unknown) {
   return serialize(async () => {
     try {
       const response = await apiClient.request<unknown>({
         method,
-        url: '/workspaces' + suffix,
+        url,
         data,
         headers: { Authorization: 'Bearer ' + token },
       })

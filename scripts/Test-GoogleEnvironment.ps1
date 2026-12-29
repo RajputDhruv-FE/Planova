@@ -2,6 +2,7 @@ $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/Load-Environment.ps1"
 $fixture = [IO.Path]::GetTempFileName()
 $isolated = {
+    if ($env:APP_FRONTEND_URL) { throw 'Unexpected invitation origin in isolated process' }
     if ($env:GOOGLE_CLIENT_ID -or $env:GOOGLE_CLIENT_SECRET -or $env:GOOGLE_AUTH_ENABLED -ne 'false') {
         throw 'Expected disabled provider isolation'
     }
@@ -9,9 +10,10 @@ $isolated = {
 try {
     $synthetic = @('GOOGLE_AUTH_ENABLED=true','GOOGLE_CLIENT_ID=offline','GOOGLE_CLIENT_SECRET=fixture')
     $other = 'GROQ_API_KEY','GEMINI_API_KEY','SMTP_HOST','TEST_DB_URL'
-    $lines = $synthetic + @($other | ForEach-Object { "$_=fixture" })
+    $lines = $synthetic + @('APP_FRONTEND_URL=http://localhost:5173') + @($other | ForEach-Object { "$_=fixture" })
     [IO.File]::WriteAllLines($fixture, $lines)
-    Invoke-Planova -GoogleAuth $other @{} {
+    Invoke-Planova -GoogleAuth -InvitationOrigin $other @{} {
+        if ($env:APP_FRONTEND_URL -ne 'http://localhost:5173') { throw 'Invitation origin not loaded' }
         if ($env:GOOGLE_AUTH_ENABLED -ne 'true' -or $env:GOOGLE_CLIENT_ID -ne 'offline' -or
                 $env:GOOGLE_CLIENT_SECRET -ne 'fixture') { throw 'Google settings unavailable' }
         foreach ($key in $other) {

@@ -10,6 +10,10 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface WorkspaceRepository extends JpaRepository<Workspace, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select w from Workspace w where w.id = :id")
+    Optional<Workspace> lockForInvitation(long id);
+
     @Query("""
             select new com.planova.backend.workspace.repository.WorkspaceView(w, m.role)
             from Workspace w join Membership m on m.id.workspaceId = w.id

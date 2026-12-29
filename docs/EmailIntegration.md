@@ -2,6 +2,12 @@
 
 Completed 2026-12-16 based on developer-reported local results. This is a technical foundation milestone, not invitation feature completion.
 
+## P02-06 workspace email
+
+Start-Backend.ps1 optionally loads APP_FRONTEND_URL through the scoped loader. The default is http://localhost:5173. Use an origin only, with HTTPS required outside localhost and 127.0.0.1. Never derive the link from a request header. Backend creates the /invite fragment link in memory and sends escaped HTML and plain text through EmailProvider in the local and dev profiles. The test profile disables external delivery. API tests substitute a fake sender.
+
+Creating or resending an invitation from a configured development instance can send real mail. Use fake delivery for automated testing. Manual delivery requires separate permission. A failed or interrupted attempt leaves a pending record for authorized manual resend. No automatic retry or fallback. The recipient page still requires frontend implementation.
+
 ## Configuration
 Java 21, Spring Boot 4.1.3, managed spring-boot-starter-mail 4.1.3; Angus Mail 2.0.5 and Angus Activation 2.0.3 runtime reported. Gmail SMTP port 587, authenticated App Password, mandatory STARTTLS, server identity checking, UTF-8, 10-second connect/read/write timeouts. No startup connection test. The verified YAML mail section is nested under `spring`:
 

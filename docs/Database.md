@@ -1,10 +1,18 @@
 # Planova — Database
 
+## P02-06 invitation persistence
+
+V6__create_workspace_invites.sql adds workspace_invites with user and workspace foreign keys, independent invitation and delivery states, a unique lowercase hexadecimal SHA-256 digest, and one PENDING row per workspace and normalized email. Terminal records remain available. The issuing transaction must expire elapsed rows before inserting a replacement. The application must normalize addresses and enforce the 168-hour window, caller permissions and email match. See [invitations](Invitations.md).
+
+V7 adds workspace_invite_events. Creation, resend, revoke and acceptance append an event with invitation ID, actor, action and timestamp in the same transaction. No link or digest is copied to audit records. Native PostgreSQL queries use the database clock and rolling event history. The workspace lock serializes recipient limits and a sender row lock serializes inviter limits across workspaces. Failed sends count. Preview throttling is in memory per backend process.
+
+When an admin loses authority, one PostgreSQL UPDATE RETURNING statement under the workspace write lock revokes pending links and records their audit events. Acceptance resolves the workspace from the digest, locks workspace then invitation and rechecks authorization and eligibility. A successful acceptance increments the parent version. Delivery runs after commit and records its outcome under a separate invitation lock only if the same digest and version remain pending. V6 and V7 were run only in isolated tests.
+
 ## P02-05 workspace storage
 
 V5__create_workspaces.sql adds workspaces and workspace_members. The unique PostgreSQL expression index on created_by and lower(name) reserves archived names. The composite membership key prevents double joins. Membership writes lock the parent before checking current roles, count and version. A timestamp change advances the Hibernate workspace version even when only a membership changes. Shared reads hold a parent lock for the roster. PostgreSQL requires a writable transaction for SELECT FOR SHARE.
 
-V5 was applied on isolated test PostgreSQL and, with approval, local PostgreSQL on 5433. Shared dev last verified V4. Coordinate [migration approval](SharedDatabase.md) after review and merge before dev startup.
+V5 was applied on isolated test PostgreSQL and, with approval, local PostgreSQL on 5433. Shared V5 was approved and verified after PR #14. See [migration controls](SharedDatabase.md).
 
 ## P02-GAUTH-R · 2026-12-26
 

@@ -18,7 +18,7 @@ export const workspace = z.object({
 export const member = z.object({ userId: workspaceId, name: z.string(), role })
 export type Workspace = z.infer<typeof workspace>
 export type Member = z.infer<typeof member>
-function pageOf<T extends z.ZodType>(schema: T) {
+export function pageOf<T extends z.ZodType>(schema: T) {
   return z.object({ items: z.array(schema), page: number, size: number.positive(), total: number })
 }
 

@@ -112,13 +112,72 @@ mapped.add('get /login/oauth2/code/google')
 assert.deepEqual(routes, mapped)
 
 const work = JSON.parse(read(new URL('Workspace.openapi.json', docs)))
+// Verify the workspace invitation contract.
+const invitations = JSON.parse(read(new URL('WorkspaceInvitations.openapi.json', docs)))
+const inviteSchemas = invitations.components.schemas
+const inviteRoot = '/api/v1/workspaces/{w}/invites'
+const operations = [
+  ['post', inviteRoot, 'CreateInvitation', '201', 'PendingInvitation'],
+  ['get', inviteRoot, null, '200', 'PendingPage'],
+  ['post', inviteRoot + '/{id}/resend', 'InvitationVersion', '200', 'PendingInvitation'],
+  ['delete', inviteRoot + '/{id}', null, '204', null],
+  ['post', '/api/v1/invites/preview', 'LinkInput', '200', 'Preview'],
+  ['post', '/api/v1/invites/accept', 'LinkInput', '200', 'Accepted'],
+]
+assert.equal(Object.values(invitations.paths).flatMap(Object.keys).length, operations.length)
+for (const [method, path, input, status, output] of operations) {
+  const op = invitations.paths[path][method]
+  assert.deepEqual(op.security, path.endsWith('/preview') ? [] : [{ bearer: [] }])
+  assert(!op.parameters.some((p) => /token/i.test(p.name)))
+  if (input) {
+    assert(op.requestBody.required)
+    assert.equal(
+      op.requestBody.content['application/json'].schema.$ref,
+      '#/components/schemas/' + input,
+    )
+  } else assert(!op.requestBody)
+  assert(op.responses[status])
+  for (const [code, response] of Object.entries(op.responses)) {
+    if (code === '204') assert(!response.content)
+    else if (code === status)
+      assert.equal(
+        response.content['application/json'].schema.$ref,
+        '#/components/schemas/' + output,
+      )
+    else
+      assert.equal(
+        response.content['application/problem+json'].schema.$ref,
+        './Planova.openapi.json#/components/schemas/Problem',
+      )
+  }
+}
+assert.deepEqual(Object.keys(inviteSchemas.Preview.properties).sort(), [
+  'expiresAt',
+  'role',
+  'workspaceName',
+])
+for (const [name, definition] of Object.entries(inviteSchemas)) {
+  const schema = structuredClone(definition)
+  if (name === 'LinkInput') {
+    assert(schema.properties.token.writeOnly && !schema.example)
+    continue
+  }
+  assert(!Object.keys(schema.properties).some((key) => /token|hash|secret/i.test(key)))
+  if (schema.properties.items) {
+    const list = schema.properties.items
+    list.items = schemaFor(list.items.$ref, inviteSchemas)
+    assert.deepEqual(list.items, inviteSchemas.PendingInvitation)
+  }
+  z.fromJSONSchema(schema).parse(schema.example)
+}
+console.log('Checked six invitation operations (no runtime verification).')
 const workspaceRoutes = new Set()
 const definitions = work.components.schemas
 assert.deepEqual(work.security, [{ bearer: [] }])
 assert.equal(work.components.securitySchemes.bearer.scheme, 'bearer')
-function schemaFor(ref) {
+function schemaFor(ref, source = definitions) {
   assert.match(ref, /^#\/components\/schemas\/\w+$/)
-  const schema = definitions[ref.split('/').at(-1)]
+  const schema = source[ref.split('/').at(-1)]
   assert(schema, ref)
   return schema
 }

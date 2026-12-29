@@ -1,14 +1,14 @@
-# Authentication · PR #13 integrated
+# Workspace invitations · PR #14 integrated
 
-Develop at 38b230e includes P02-01 through P02-04 and the 11 technically accepted BCS and AUTH-REF tasks. PR #9 adds Google authentication. Shared Supabase was last verified at V4 on the authentication baseline. The earlier dev startup check on port 18080 predates V5. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
+Develop at a4cfa10 includes P02-01 through P02-04 and the 11 technically accepted BCS and AUTH-REF tasks. PR #9 adds Google authentication. Shared Supabase was last verified at V5. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
 
 The project owner accepted the reconciliation and confirmed successful teammate onboarding. No general review hold remains. Phase 8A stays at 11/12 pending the remaining onboarding evidence and explicit 8A.12 acceptance. The 7.6–7.9 criteria remain unmapped. See [evidence gaps](TechnicalVerification.md). These records do not block independent product work.
 
-## P02-05 workspace review
+## P02-06 workspace invitations
 
-Local feature/p02-05-workspaces is based on 38b230e. Review the [workspace API](Workspace.openapi.json), [V5](Database.md) and [verification](TechnicalVerification.md). Routes are /workspaces, /w/:w/members and /w/:w/settings. Invitations and projects remain separate. The API contract workflow screenshot shows PR #13 and develop push 38b230e passing for P01-07 only.
+PR #14 merged at a4cfa10. Local feature/p02-06-workspace-invitations implements the [six backend endpoints](WorkspaceInvitations.openapi.json) and V6/V7. The isolated test database is current through V7. No shared or persistent local migrations were applied for this feature. See [verification](TechnicalVerification.md) and [mail configuration](EmailIntegration.md).
 
-Shared dev last verified V4. V5 is installed on local and isolated test PostgreSQL. The owner confirmed the local manual checklist passed on the local profile (frontend 5173, backend 8080). Follow [shared migration safeguards](SharedDatabase.md) after merge. Run shared migrations only from clean synchronized develop with separate approval.
+P02-06 frontend authorized and implemented on this branch. Active workspace admins use Members to invite, resend or revoke. The public /invite screen previews the workspace and role and preserves the fragment secret in memory through registration and password or Google sign-in. Explicit acceptance opens the roster. Reload requires reopening the email. TanStack Query handles reads and versioned mutations with no write retries. The owner reports successful manual API and frontend checks. Next, review the feature diff for publication to develop. Live email by the agent, shared migration, commit, push and PR still require approval.
 
 ## Next assignments
 

@@ -1,6 +1,6 @@
 # P02-05 workspace management
 
-**Implementation plan approved.** Implemented locally from develop 38b230e. See [contract](Workspace.openapi.json) and [verification](TechnicalVerification.md). V5 was applied on local and isolated test PostgreSQL. The owner confirmed the local manual checklist passed.
+**Implementation plan approved.** Merged in PR #14 at a4cfa10. See [contract](Workspace.openapi.json) and [verification](TechnicalVerification.md). V5 was applied on shared, local and isolated test PostgreSQL. The owner confirmed the local manual checklist passed.
 
 ## Scope and sequence
 

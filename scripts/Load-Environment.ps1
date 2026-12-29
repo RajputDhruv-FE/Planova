@@ -1,6 +1,7 @@
 function Invoke-Planova {
     param([string[]]$Keys, [hashtable]$Extra, [scriptblock]$Action,
-          [string]$File = (Join-Path (Split-Path $PSScriptRoot) '.env'), [switch]$GoogleAuth)
+          [string]$File = (Join-Path (Split-Path $PSScriptRoot) '.env'), [switch]$GoogleAuth,
+          [switch]$InvitationOrigin)
     $ErrorActionPreference = 'Stop'
     $saved = @{}
     $values = @{}
@@ -11,7 +12,8 @@ function Invoke-Planova {
         $key = $Matches[1]
         $value = $Matches[2].Trim()
         if ($key -match '^DB_') { $key = "LOCAL_$key" }
-        if ($Keys -cnotcontains $key -and !($GoogleAuth -and $googleKeys -ccontains $key)) { continue }
+        if ($Keys -cnotcontains $key -and !($GoogleAuth -and $googleKeys -ccontains $key) -and
+            !($InvitationOrigin -and $key -ceq 'APP_FRONTEND_URL')) { continue }
         if ($values.ContainsKey($key)) { throw "Duplicate $key" }
         if ($value -match '^[''"]') {
             if ($value.Length -lt 2 -or $value[-1] -ne $value[0]) { throw "Invalid quotes for $key" }
@@ -39,7 +41,7 @@ function Invoke-Planova {
     # Keep unrelated inherited provider and database settings out of child processes.
     $privateKeys = $cloudKeys + $localKeys + $testKeys + $googleKeys + @(
         'DB_URL','DB_USERNAME','DB_PASSWORD','GROQ_API_KEY','GEMINI_API_KEY',
-        'SMTP_USERNAME','SMTP_PASSWORD','SMTP_TEST_RECIPIENT')
+        'SMTP_USERNAME','SMTP_PASSWORD','SMTP_TEST_RECIPIENT','APP_FRONTEND_URL')
     foreach ($key in $privateKeys) {
         if (!$values.ContainsKey($key)) { $values[$key] = $null }
     }

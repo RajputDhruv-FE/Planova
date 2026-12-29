@@ -68,6 +68,8 @@ class WorkspaceTest {
 
     @AfterEach
     void cleanup() {
+        jdbc.sql("delete from workspace_invite_events where actor_id in (?,?)").params(owner, other).update();
+        jdbc.sql("delete from workspace_invites where invited_by in (?,?)").params(owner, other).update();
         jdbc.sql("delete from workspace_members where workspace_id in (select id from workspaces where created_by in (?,?))")
                 .params(owner, other).update();
         jdbc.sql("delete from workspaces where created_by in (?,?)").params(owner, other).update();
@@ -162,6 +164,53 @@ class WorkspaceTest {
         send(owner, delete(target + "?version=2"), "").andExpect(status().isConflict());
         send(owner, get(path + "/members?size=1&page=1"), "").andExpect(jsonPath("$.items[0].userId")
                 .value(Long.toString(other)));
+    }
+
+    @Test
+    void adminLossPermanentlyRevokesOnlyTheirPendingLinksInThisWorkspace() throws Exception {
+        long id = workspace();
+        String path = ROOT + "/" + id + "/members/";
+        long second = Long.parseLong(mapper.readTree(create(owner, "Another").andReturn()
+                .getResponse().getContentAsString()).get("id").stringValue());
+        seedMember(id, "ADMIN");
+        seedMember(second, "ADMIN");
+        long link = pending(id, other);
+        long differentAdmin = pending(id, owner);
+        long differentWorkspace = pending(second, other);
+        send(owner, patch(path + other), "{\"role\":\"MEMBER\",\"version\":0}").andExpect(status().isNoContent());
+        send(owner, patch(path + other), "{\"role\":\"ADMIN\",\"version\":1}").andExpect(status().isNoContent());
+        assertRevokedOnce(link);
+        long fresh = pending(id, other);
+        send(owner, delete(path + other + "?version=1"), "").andExpect(status().isConflict());
+        assertPending(fresh);
+        send(owner, delete(path + other + "?version=2"), "").andExpect(status().isNoContent());
+        assertRevokedOnce(fresh);
+        assertRevokedOnce(link);
+        send(owner, delete(path + owner + "?version=3"), "").andExpect(status().isConflict());
+        assertPending(differentAdmin);
+        assertPending(differentWorkspace);
+    }
+
+    private long pending(long workspace, long inviter) {
+        return jdbc.sql("""
+                INSERT INTO workspace_invites(workspace_id,email,role,token_hash,invited_by,expires_at)
+                VALUES (?, ?, 'MEMBER', ?, ?, now()+interval '168 hours') RETURNING id
+                """).params(workspace, UUID.randomUUID() + "@example.invalid",
+                        UUID.randomUUID().toString().replace("-", "").repeat(2), inviter).query(Long.class).single();
+    }
+
+    private void assertRevokedOnce(long invite) {
+        assertEquals(1, jdbc.sql("""
+                SELECT count(*) FROM workspace_invites WHERE id=? AND status='REVOKED'
+                AND revoked_at IS NOT NULL AND version=1
+                """).param(invite).query(Integer.class).single());
+    }
+
+    private void assertPending(long invite) {
+        assertEquals(1, jdbc.sql("""
+                SELECT count(*) FROM workspace_invites WHERE id=? AND status='PENDING'
+                AND revoked_at IS NULL AND version=0
+                """).param(invite).query(Integer.class).single());
     }
 
     @Test

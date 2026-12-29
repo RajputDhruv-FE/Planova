@@ -1,8 +1,20 @@
 # Planova progress
 
+## P02-06 workspace invitation frontend
+
+Implemented the admin dialog, paged pending invitations and recipient flow after owner approval. Reused the session write queue, added typed response validation and updated the contract checker and browser tests. Owner reported successful manual API checks. The owner also confirmed the frontend works in manual testing.
+
+## P02-06 workspace invitation backend
+
+Implemented six [API operations](WorkspaceInvitations.openapi.json), secure 168-hour links, V7 audit and send limits, bounded preview throttling, after-commit delivery and explicit acceptance. Reused the existing email provider and workspace locks. Updated backend startup to scope APP_FRONTEND_URL and redacted email string representations. [Backend verification](TechnicalVerification.md) passed using fake delivery. No real mail, shared database access, publication or frontend development. Frontend permission was later granted.
+
+## P02-06 workspace invitation persistence
+
+From a4cfa10 on feature/p02-06-workspace-invitations, added V6, PostgreSQL migration tests, transactional issuer revocation, the six-operation draft and static checks. Docker Desktop was stopped on the first test attempt. Starting it allowed isolated tests to run. [Evidence](TechnicalVerification.md) and [approved limits](Decisions.md) are recorded. Issuance and delivery followed in the backend step above. No real email, shared V6 or frontend invitation actions.
+
 ## P02-05 workspace management
 
-Implemented the [approved plan](WorkspacePlan.md) on feature/p02-05-workspaces from 38b230e. Added V5, the workspace module and tests, OpenAPI and contract checks, authenticated workspace pages and session-aware query handling. See [verification](TechnicalVerification.md) for fixes and results. Owner confirmed local manual checks passed. Pending review, hosted CI and separate shared migration approval. Invitations remain P02-06.
+Implemented the [approved plan](WorkspacePlan.md) on feature/p02-05-workspaces from 38b230e. Added V5, the workspace module and tests, OpenAPI and contract checks, authenticated workspace pages and session-aware query handling. See [verification](TechnicalVerification.md) for fixes and results. Owner confirmed local manual checks passed. Hosted CI passed, PR #14 merged and shared V5 verified. Invitations remain P02-06.
 
 ## P01-07 authentication contract
 
@@ -152,4 +164,4 @@ Read docs/TechnicalVerification.md from repository root for verified local setup
 Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified; next is Phase 7 GitHub/Codex (see v2.4 handover).
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Workspace invitation business logic is implemented. The production HTTPS email API remains pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.

@@ -7,6 +7,11 @@ const button = (page: Page) => page.getByRole('button', { name: 'Continue with G
 async function setup(page: Page, result = 'success') {
   const refreshes: Page[] = []
   const context = page.context()
+  await context.route('**/api/v1/invites/preview', (route) =>
+    route.fulfill({
+      json: { workspaceName: 'Studio', role: 'MEMBER', expiresAt: '2030-01-01T00:00:00Z' },
+    }),
+  )
   await context.route('**/api/v1/auth/providers', (route) =>
     route.fulfill({ json: { google: true } }),
   )
@@ -60,7 +65,8 @@ for (const path of ['/login', '/register']) {
 
 test('invitation stays in the opener and only the opener rotates', async ({ page }) => {
   const refreshes = await setup(page)
-  await page.goto('/invite#token=synthetic-invitation')
+  await page.goto('/invite#token=synthetic-invitation' + 'x'.repeat(23))
+  await page.getByRole('link', { name: 'Sign in', exact: true }).last().click()
   await expect(page).toHaveURL(/\/login$/)
   await button(page).click()
   await expect(page).toHaveURL(/\/invite$/)
@@ -80,7 +86,8 @@ test('blocked popup keeps email authentication available on mobile', async ({ pa
   await setup(page)
   await page.setViewportSize({ width: 375, height: 740 })
   await page.addInitScript(() => Object.defineProperty(globalThis, 'open', { value: () => null }))
-  await page.goto('/invite#token=synthetic-invitation')
+  await page.goto('/invite#token=synthetic-invitation' + 'x'.repeat(23))
+  await page.getByRole('link', { name: 'Sign in', exact: true }).last().click()
   await button(page).click()
   await expect(page.getByRole('alert')).toContainText('Allow popups')
   await expect(page.getByLabel('Email address')).toBeEditable()
@@ -109,7 +116,8 @@ test('closed popup keeps the invitation available for another attempt', async ({
   await page
     .context()
     .route(start, (route) => route.fulfill({ contentType: 'text/html', body: 'Cancelled' }))
-  await page.goto('/invite#token=synthetic-invitation')
+  await page.goto('/invite#token=synthetic-invitation' + 'x'.repeat(23))
+  await page.getByRole('link', { name: 'Sign in', exact: true }).last().click()
   const opened = page.waitForEvent('popup')
   await button(page).click()
   await (await opened).close()
