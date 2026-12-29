@@ -1,0 +1,439 @@
+{
+  "info": {
+    "name": "Planova · Local invitations (manual, real email)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Send requests individually, never as a collection run. Use a private local environment. Sign in via POST /api/v1/auth/login on localhost:8080 with Origin http://localhost:5173 and JSON email and password. Use only controlled mailboxes. Set access tokens and invitation secrets locally, never share or export them. Remove secrets after testing. Send and resend require allowEmail = SEND ONE for each request. Skip optional requests unless testing another branch."
+  },
+  "variable": [
+    {
+      "key": "adminAccess",
+      "value": ""
+    },
+    {
+      "key": "guestAccess",
+      "value": ""
+    },
+    {
+      "key": "workspaceId",
+      "value": ""
+    },
+    {
+      "key": "recipientEmail",
+      "value": ""
+    },
+    {
+      "key": "invitationId",
+      "value": ""
+    },
+    {
+      "key": "invitationVersion",
+      "value": ""
+    },
+    {
+      "key": "linkToken",
+      "value": ""
+    },
+    {
+      "key": "allowEmail",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · List my workspaces",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/v1/workspaces",
+        "description": "Choose an active workspace where your role is ADMIN. Set workspaceId locally.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"adminAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Send one MEMBER invitation",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/v1/workspaces/{{workspaceId}}/invites",
+        "description": "Real delivery. Set allowEmail to SEND ONE in your local environment for this request. Set invitationId and invitationVersion from the response. FAILED still creates a pending row.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{recipientEmail}}\",\n  \"role\": \"MEMBER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"workspaceId\",\"recipientEmail\",\"adminAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "const approved = pm.variables.get('allowEmail') === 'SEND ONE';",
+              "pm.environment.unset('allowEmail');",
+              "if (!ready || !valid || !approved) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('Provider accepted delivery', () => pm.expect(pm.response.json().deliveryStatus).to.eql('SENT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · List pending invitations",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/v1/workspaces/{{workspaceId}}/invites",
+        "description": "Check email, invitation ID, version and delivery status.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"workspaceId\",\"adminAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Preview without joining",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/v1/invites/preview",
+        "description": "Use only the token after #token= from the latest email. Preview does not grant membership.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{linkToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"linkToken\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Accept as the matching guest",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/v1/invites/accept",
+        "description": "Creates a real local membership. Use the guest access token for the invited address.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{linkToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"linkToken\",\"guestAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Confirm consumed link is rejected",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/v1/invites/preview",
+        "description": "Previously accepted tokens cannot be reused.",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{linkToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"linkToken\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Check membership",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/v1/workspaces/{{workspaceId}}/members",
+        "description": "Verify the new member appears once.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"workspaceId\",\"adminAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Optional · Resend before acceptance",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/v1/workspaces/{{workspaceId}}/invites/{{invitationId}}/resend",
+        "description": "Real delivery. Set allowEmail to SEND ONE again. Update invitationVersion and linkToken from the latest response and email.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{invitationVersion}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"workspaceId\",\"invitationId\",\"invitationVersion\",\"adminAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "const approved = pm.variables.get('allowEmail') === 'SEND ONE';",
+              "pm.environment.unset('allowEmail');",
+              "if (!ready || !valid || !approved) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Provider accepted delivery', () => pm.expect(pm.response.json().deliveryStatus).to.eql('SENT'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Optional · Revoke instead of accepting",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/api/v1/workspaces/{{workspaceId}}/invites/{{invitationId}}?version={{invitationVersion}}",
+        "description": "Use only on a pending invitation. The revoked link should then return 404.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const required = [\"workspaceId\",\"invitationId\",\"invitationVersion\",\"adminAccess\"];",
+              "const ready = required.every(key => String(pm.variables.get(key) ?? '').trim().length > 0);",
+              "const valid = required.filter(k => ['workspaceId','invitationId','invitationVersion'].includes(k)).every(k => /^\\d+$/.test(String(pm.variables.get(k))));",
+              "if (!ready || !valid) { pm.execution.skipRequest(); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Expected HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,29 @@
 # Technical verification
 
+## P02-06 invitation frontend
+
+On feature/p02-06-workspace-invitations from a4cfa10, owner reported manual API checks passed. In frontend, npm.cmd run check:contract, npm.cmd run lint, npm.cmd run format:check, npm.cmd run build and npm.cmd test passed after correcting list narrowing and mapping Axios errors without retaining sensitive request data. Vitest 142 passed. Build warns about a 695 kB main chunk. No coverage measurement.
+
+Playwright ran against local Vite servers. The initial playwright test --config=playwright.google.config.ts --reporter=list run failed during profile trace cleanup with missing files while the live suite shared the results directory. Rerun with separate output (playwright test --config=playwright.invite-temp.ts --reporter=list --output=test-results/recheck, temporary Google config reusing 5176) passed 37/37, exit 0. After adding registration to the recipient flow, invitations.spec.ts alone passed 3/3, exit 0. Mocked browser coverage includes Google popup preservation, password sign-in, explicit acceptance, unavailable link and admin controls.
+
+playwright test --config=playwright.invite-temp.ts workspaces.live.ts --reporter=list --timeout=60000 with the temporary live config reusing isolated 18082 passed 1/1, exit 0. At mobile width the admin sent, resent and revoked with the test provider reporting failed delivery. Temporary configs removed. No live mail or shared writes. The owner subsequently reported successful manual frontend testing without a per-scenario breakdown.
+
+## P02-06 invitation backend
+
+On feature/p02-06-workspace-invitations from a4cfa10, ran powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1 at repository root with isolated PostgreSQL 5434. Focused MAVEN_ARGS=-Dtest=WorkspaceTest,WorkspaceInviteMigrationTest passed 12. The initial InvitationTest passed five. The final unfiltered suite exited 0 with 268 tests, 235 passed, 33 opt-in skips, zero errors and zero failures. All ten invitation API tests, one limiter test, four migration tests and eight workspace tests passed. V6 and V7 were tested only on the isolated database.
+
+MockMvc and fake delivery exercised admin boundaries, normalized input, stale requests, failure and resend, delayed delivery, expiry, revocation, archive, account mismatch, registration after invitation, promotion protection, concurrent acceptance, rollback, audit and rate limits. The preview budget is local to a process. No real provider was contacted. Root powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Test-GoogleEnvironment.ps1 passed with synthetic origin and provider values. Compared the six Spring method/path pairs with the parsed [OpenAPI file](WorkspaceInvitations.openapi.json). No browser or live SMTP tests performed. Frontend files were unchanged during this backend step.
+
+## P02-06 workspace invitation persistence
+
+2026-12-29 on feature/p02-06-workspace-invitations from a4cfa10. From repository root run powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1. Docker was initially unavailable. After docker desktop start --detach, process-local MAVEN_ARGS=-Dtest=WorkspaceInviteMigrationTest passed four tests on isolated PostgreSQL 5434. Full regression with no filter passed 223 of 256 with 33 opt-in skips before service revocation changes. Final MAVEN_ARGS=-Dtest=WorkspaceInviteMigrationTest,WorkspaceTest passed all 12 with no failures, errors or skips. All successful commands exited 0. The tests replay V2 through V6 in rolled-back schemas and check populated V5 upgrades, constraints, rejection paths and permanent revocation through MockMvc including reappointment, stale writes and cross-workspace isolation.
+
+From frontend, npm run check:contract passed the six proposed invitation operations and the existing nine workspace and ten authentication operations. The invitation check verifies contract structure only. No invitation endpoints, delivery or browser flows were exercised.
+
+## P02-05 post-merge verification
+
+PR #14 passed the hosted contract check per owner screenshot. The merged tree at a4cfa10 matched eaa52ea. The separately approved shared V5 migration validated all five migrations. After a transient DNS error, the read-only follow-up confirmed V5 with zero pending. Dev health was UP, Google discovery was enabled and the unauthenticated workspace request returned 401. No new shared inspection was performed for P02-06.
+
 ## P02-05 workspace management
 
 After the isolated preview, the owner approved local startup with V5. Start-Backend.ps1 -Profile local applied V4 to V5 on port 5433. Health returned UP through Vite on 5173 and Chromium confirmed Google buttons on login and registration. The owner reported that the manual checklist passed, covering authentication, workspace naming and lifecycle, sole-admin protection, account isolation, concurrent edits and responsive UI. Invitations and actions involving additional existing members were excluded from manual verification. Shared Supabase was unchanged.
@@ -295,4 +319,4 @@ All product TODOs remain unchecked unless separately verified against actual imp
 - Phase 6 subsequently completed; next: Phase 7 GitHub/Codex; Phase 8 deployment deferred.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Workspace invitation business logic is implemented. The production HTTPS email API remains pending. Phase 7 GitHub/Codex is next; Phase 8 deployment deferred. Product TODOs remain unchanged.

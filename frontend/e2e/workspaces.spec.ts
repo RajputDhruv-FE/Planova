@@ -10,6 +10,9 @@ const item = {
 }
 const person = { userId: '2', name: 'Ada', role: 'MEMBER' }
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/workspaces/11/invites?*', (route) =>
+    route.fulfill({ json: { items: [], total: 0, page: 0, size: 20 } }),
+  )
   await page.addInitScript("sessionStorage.setItem('planova.session','1')")
   await page.route('**/api/v1/auth/refresh', (route) =>
     route.fulfill({ json: { accessToken: 'synthetic', tokenType: 'Bearer', expiresIn: 900 } }),

@@ -1,3 +1,5 @@
+import { Pager } from '@/components/Pager'
+import Invitations from '@/components/Invitations'
 import { useState } from 'react'
 import { Link, Navigate, useMatch, useNavigate, useParams } from 'react-router'
 import { Archive, ArrowLeft, ArrowRight, Building2, Plus, Settings2, Users } from 'lucide-react'
@@ -167,32 +169,6 @@ function Confirm({ command }: { command: Exclude<Command, { kind: 'create' | 're
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-}
-
-function Pager({
-  data,
-  onPage,
-}: {
-  data: { page: number; size: number; total: number }
-  onPage: (page: number) => void
-}) {
-  const { page, size, total } = data
-  if (!page && total <= size) return null
-  return (
-    <div className="flex items-center justify-between gap-2 text-sm">
-      <Button variant="outline" disabled={!page} onClick={() => onPage(page - 1)}>
-        Previous
-      </Button>
-      <span>Page {page + 1}</span>
-      <Button
-        variant="outline"
-        disabled={(page + 1) * size >= total}
-        onClick={() => onPage(page + 1)}
-      >
-        Next
-      </Button>
-    </div>
   )
 }
 
@@ -425,7 +401,10 @@ function Detail({ id }: { id: string }) {
               <Navigate to={'/w/' + id + '/members'} replace />
             )
           ) : (
-            <Roster item={item} />
+            <>
+              <Roster item={item} />
+              {admin && !item.archived && <Invitations id={id} />}
+            </>
           )}
         </>
       )}

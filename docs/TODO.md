@@ -16,7 +16,8 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 
 | ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
 |---|---|---|---|---|---|---|---|---|
-| P02-05 | Implemented | Implemented | V5 local and test | 9 operations | Isolated Chromium | 7 backend, 5 API unit, 3 mocked and 1 live workspace tests | Manual checklist passed, review pending | Local feature/p02-05-workspaces |
+| P02-06 | Implemented | Implemented | V6/V7 isolated verification | Six operations | MockMvc and fake mail | 235 backend passed, 33 skipped. 142 unit and 37 browser passed | Owner reports API and UI passed | Local feature/p02-06-workspace-invitations |
+| P02-05 | Implemented | Implemented | V5 shared, local and test | 9 operations | Isolated Chromium | 7 backend, 5 API unit, 3 mocked and 1 live workspace tests | Manual and hosted checks passed | Merged #14 at a4cfa10 |
 | P01-07 | MVC routes and DTOs checked | Examples tested | Test only | Auth OpenAPI 3.1 | Chromium round trip | 137 unit and 2 browser passed | Hosted PR check passed | Merged #13 at 38b230e |
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
 | 8A.12 | N/A | N/A | N/A | N/A | Teammate onboarding confirmed by owner | Documentation checks | Phase acceptance pending | Merged 75b0995 |
@@ -65,8 +66,8 @@ P02-01–03 checkmarks cover the merged backend only. Product acceptance is pend
 - [x] P02-GAUTH-R01–R11 Local checkpoint, startup configuration, scoped OAuth chain, transactional sign-in, state, PKCE, nonce and session protections verified offline.
 - [x] P02-GAUTH-R12–R17 Provider discovery, callback, invitation continuation, regression and contract updates verified offline.
 - [-] P02-GAUTH-R18–R19 PR #9 merged. Shared V4 and dev startup verified. Developer confirmed all three manual Google session and profile checks after live login. Live cancellation and conflict checks passed. Final acceptance remains open. Membership acceptance remains separate.
-- [-] P02-05 Workspace lifecycle and membership roles implemented and tested locally. Local manual checklist passed. PR review pending.
-- [ ] P02-06 Workspace email invitations (see Invitations.md)
+- [x] P02-05 Workspace lifecycle and membership roles merged in PR #14. Shared V5 verified.
+- [-] P02-06 Workspace invitation backend verified with fake delivery. Owner reports manual API and frontend checks passed. Review and integration pending. See [invitations](Invitations.md).
 - [ ] P02-07 Project CRUD/archive and invitation-based project membership
 - [ ] P02-08 Test cross-project isolation and last-admin/manager protection
 
@@ -163,4 +164,4 @@ Read docs/TechnicalVerification.md from repository root for verified local setup
 Direct Gemini SDK migration approved and locally verified. See EmbeddingIntegration.md and TechnicalVerification.md for authoritative embedding configuration and evidence. Preserve existing backend source; do not reinstall the Spring AI Gemini starter. Product checklist remains unchanged; Phase 6 Gmail SMTP is now locally verified.
 
 ## v2.4 update — 2026-12-16
-Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Invitation business logic and production HTTPS email API remain pending.
+Local SMTP provider and regression verified by developer report. See EmailIntegration.md for actual configuration, test evidence and limitations. Preserve the existing corrected backend; no automatic retries or fallback. Workspace invitation business logic is implemented. The production HTTPS email API remains pending.

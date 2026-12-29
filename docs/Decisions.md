@@ -1,5 +1,9 @@
 # Planova — Decisions
 
+## P02-06 workspace invitation decisions
+
+Approved 2026-12-29. Count creates and resends together. Allow 10 sends per inviter per hour, 3 per recipient per workspace per hour and 60 public previews per IP per five minutes. Reject excess requests with 429 and Retry-After. Removing or demoting an issuing admin permanently revokes their pending workspace links, even if they later regain the role.
+
 ## P02-05 workspace management
 
 The owner approved the [implementation plan](WorkspacePlan.md), including creator administration, roster visibility, archive restrictions, validation and workspace version checks for membership writes.

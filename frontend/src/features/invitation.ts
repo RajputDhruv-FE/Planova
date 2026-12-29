@@ -5,7 +5,7 @@ export function captureInvitation() {
   if (window.location.pathname !== '/invite' || !window.location.hash) return
   const values = new URLSearchParams(window.location.hash.slice(1)).getAll('token')
   window.history.replaceState(null, '', '/invite')
-  pending = values.length === 1 && values[0].length <= 1024 ? values[0] : undefined
+  pending = values.length === 1 && /^[A-Za-z0-9_-]{43}$/.test(values[0]) ? values[0] : undefined
 }
 
 export function pendingInvitation() {

@@ -82,7 +82,7 @@ public class WorkspaceServiceImpl implements WorkspaceService {
         if (!ADMIN.equals(role) && !"MEMBER".equals(role)) {
             throw invalid("Role must be ADMIN or MEMBER.");
         }
-        Membership target = target(id, userId, role);
+        Membership target = prepareMembershipChange(id, userId, role, actor.getId());
         target.changeRole(role);
         workspace.touch();
     }
@@ -90,15 +90,17 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     @Override
     public void remove(VerifiedUser actor, long id, long userId, long version) {
         Workspace workspace = writable(actor, id, version, false);
-        memberships.delete(target(id, userId, null));
+        memberships.delete(prepareMembershipChange(id, userId, null, actor.getId()));
         workspace.touch();
     }
 
-    private Membership target(long id, long userId, String nextRole) {
+    private Membership prepareMembershipChange(long id, long userId, String nextRole, long actor) {
         Membership target = membership(id, userId);
-        if (ADMIN.equals(target.getRole()) && !ADMIN.equals(nextRole)
-                && memberships.countByIdWorkspaceIdAndRole(id, ADMIN) <= 1) {
-            throw new WorkspaceException(409, "LAST_WORKSPACE_ADMIN", "Appoint another administrator first.");
+        if (ADMIN.equals(target.getRole()) && !ADMIN.equals(nextRole)) {
+            if (memberships.countByIdWorkspaceIdAndRole(id, ADMIN) <= 1) {
+                throw new WorkspaceException(409, "LAST_WORKSPACE_ADMIN", "Appoint another administrator first.");
+            }
+            memberships.revokePendingInvitations(id, userId, actor);
         }
         return target;
     }

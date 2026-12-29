@@ -1,0 +1,571 @@
+{
+  "info": {
+    "name": "Planova · Workspace invitations (isolated)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run all requests in order in the local Postman Collection Runner. Test profile on 18082 only. Each run creates synthetic accounts and a workspace. Temporary variables last one run. FAILED delivery is expected. No live email or valid link required."
+  },
+  "item": [
+    {
+      "name": "1. Register Asha Demo (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha Demo\",\n  \"email\": \"admin.{{run}}@example.invalid\",\n  \"password\": \"DemoOnly-8342!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('run', pm.variables.replaceIn('{{$guid}}').slice(0, 12));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Sign in Asha Demo (200)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://127.0.0.1:18082"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin.{{run}}@example.invalid\",\n  \"password\": \"DemoOnly-8342!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.variables.set('admin', String(data.accessToken));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Register Ravi Demo (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ravi Demo\",\n  \"email\": \"guest.{{run}}@example.invalid\",\n  \"password\": \"DemoOnly-8342!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Sign in Ravi Demo (200)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://127.0.0.1:18082"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"guest.{{run}}@example.invalid\",\n  \"password\": \"DemoOnly-8342!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.variables.set('guest', String(data.accessToken));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Create workspace (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Invitation Lab {{run}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test('role', () => pm.expect(data.role).to.eql(\"ADMIN\"));",
+              "pm.variables.set('workspace', String(data.id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Reject unauthenticated request (401)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Reject unsupported role (422)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"guest.{{run}}@example.invalid\",\n  \"role\": \"OWNER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Invite guest with offline delivery (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"guest.{{run}}@example.invalid\",\n  \"role\": \"MEMBER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.test('deliveryStatus', () => pm.expect(data.deliveryStatus).to.eql(\"FAILED\"));",
+              "pm.test('role', () => pm.expect(data.role).to.eql(\"MEMBER\"));",
+              "pm.variables.set('invite', String(data.id));",
+              "pm.variables.set('version', String(data.version));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Reject duplicate (409)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"guest.{{run}}@example.invalid\",\n  \"role\": \"MEMBER\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. List one pending invitation (200)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test('total', () => pm.expect(data.total).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Pending guest has no workspace access (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guest}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Invalid preview (404)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/invites/preview",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"invalid-sample-link\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Invalid acceptance (404)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/invites/accept",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guest}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"invalid-sample-link\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Resend and rotate (200)",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites/{{invite}}/resend",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{version}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test('deliveryStatus', () => pm.expect(data.deliveryStatus).to.eql(\"FAILED\"));",
+              "pm.variables.set('version', String(data.version));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Reject stale version (409)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites/{{invite}}?version=0",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Revoke (204)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites/{{invite}}?version={{version}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. No pending invitations (200)",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:18082/api/v1/workspaces/{{workspace}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "pm.test('total', () => pm.expect(data.total).to.eql(0));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

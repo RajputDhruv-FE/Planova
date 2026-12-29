@@ -1,5 +1,22 @@
 # Planova — API
 
+## P02-06 workspace invitations
+
+[Six backend operations](WorkspaceInvitations.openapi.json) cover creation, pending list, resend, revoke, public preview and authenticated acceptance. Use bearer authentication except for preview. Never send a token in a URL to the API. See [workflow and authorization](Invitations.md).
+
+| Method under /api/v1 | Request and result |
+|---|---|
+| POST /workspaces/{w}/invites | Admin supplies email and ADMIN or MEMBER. 201 returns a pending invitation with delivery status and version. |
+| GET /workspaces/{w}/invites | Admin receives unexpired pending invitations in descending ID order. Page starts at 0, size defaults to 20 with maximum 100. |
+| POST /workspaces/{w}/invites/{id}/resend | Send the invitation version in JSON. 200 returns a rotated invitation and a fresh expiry. |
+| DELETE /workspaces/{w}/invites/{id}?version=... | Use the latest invitation version. 204 on revoke. |
+| POST /invites/preview | JSON token. 200 returns workspaceName, role and expiresAt. Does not consume the invitation. |
+| POST /invites/accept | JSON token plus the matching user's bearer token. 200 returns workspaceId. Refresh workspace queries after acceptance. |
+
+Creation and resend commit before contacting the provider. FAILED leaves a pending invitation for manual resend. SENT indicates provider acceptance. PENDING can mean delivery was interrupted or superseded. Refresh the list before a subsequent change. No automatic retries. Use the invitation version for resend and revoke, not the parent version.
+
+Expect 400 for malformed requests, 401 for missing authentication, 403 for non-admin workspace members, generic 404 INVITATION_UNAVAILABLE for inaccessible or inactive links including wrong accounts, 409 INVITATION_CONFLICT or STALE_INVITATION, 422 VALIDATION_FAILED and 429 INVITATION_RATE_LIMITED with Retry-After seconds. No recipient details in public responses.
+
 ## P02-05 workspaces
 
 The [workspace OpenAPI contract](Workspace.openapi.json) references the existing Planova problem schema. All nine operations require a bearer token and use string IDs. Never send the creator ID or caller permissions. The server derives them from the verified session and membership. Lists return items, page, size and total. The default page is 0, size 20, maximum 100.
