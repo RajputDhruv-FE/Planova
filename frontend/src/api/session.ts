@@ -111,7 +111,11 @@ export function acceptLink(token: string) {
   return authenticatedWrite('post', '/invites/accept', { token })
 }
 
-function authenticatedWrite(method: 'post' | 'patch' | 'delete', url: string, data?: unknown) {
+export function authenticatedWrite(
+  method: 'post' | 'patch' | 'delete',
+  url: string,
+  data?: unknown,
+) {
   return serialize(async () => {
     try {
       const response = await apiClient.request<unknown>({

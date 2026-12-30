@@ -1,3 +1,4 @@
+import ProjectDirectory from '@/components/ProjectDirectory'
 import { Pager } from '@/components/Pager'
 import Invitations from '@/components/Invitations'
 import { useState } from 'react'
@@ -338,6 +339,7 @@ function Roster({ item }: { item: Workspace }) {
 }
 
 function Detail({ id }: { id: string }) {
+  const projects = useMatch('/w/:w/projects')
   const settings = useMatch('/w/:w/settings')
   const {
     data: item,
@@ -366,8 +368,11 @@ function Detail({ id }: { id: string }) {
               Archived · This workspace is read-only.
             </p>
           )}
-          <div className="flex gap-2">
-            <Button asChild variant={!settings ? 'secondary' : 'ghost'}>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant={projects ? 'secondary' : 'ghost'}>
+              <Link to={'/w/' + id + '/projects'}>Projects</Link>
+            </Button>
+            <Button asChild variant={!settings && !projects ? 'secondary' : 'ghost'}>
               <Link to={'/w/' + id + '/members'}>Members</Link>
             </Button>
             {admin && (
@@ -376,7 +381,9 @@ function Detail({ id }: { id: string }) {
               </Button>
             )}
           </div>
-          {settings ? (
+          {projects ? (
+            <ProjectDirectory workspace={item} />
+          ) : settings ? (
             admin ? (
               <div key={item.version} className="grid items-start gap-5 md:grid-cols-2">
                 {!item.archived && (

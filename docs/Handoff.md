@@ -1,14 +1,16 @@
-# Workspace invitations · PR #14 integrated
+# Project management planning | PR #15 integrated
 
 Develop at a4cfa10 includes P02-01 through P02-04 and the 11 technically accepted BCS and AUTH-REF tasks. PR #9 adds Google authentication. Shared Supabase was last verified at V5. See [verification](TechnicalVerification.md), [progress](Progress.md) and [implementation choices](Decisions.md). The previous Git and V2/V3 holds are resolved.
 
 The project owner accepted the reconciliation and confirmed successful teammate onboarding. No general review hold remains. Phase 8A stays at 11/12 pending the remaining onboarding evidence and explicit 8A.12 acceptance. The 7.6–7.9 criteria remain unmapped. See [evidence gaps](TechnicalVerification.md). These records do not block independent product work.
 
+## P02-07 project management
+
+Owner approved the [project plan](ProjectPlan.md). Backend on feature/p02-07-projects from 3f97885 includes V8/V9, lifecycle, roster, invitations, workspace cleanup and [project APIs](API.md). Keep P02-06 records with the next implementation commit. Shared development remains V7. The owner reported successful manual backend checks. The React project directory, overview, settings and invitation flow are implemented. See [browser checks](UI.md) and [verification](TechnicalVerification.md). The owner also confirmed the frontend works. Next review the combined diff for a PR targeting develop. Publication, shared migration and live provider checks by the agent remain outside this change.
+
 ## P02-06 workspace invitations
 
-PR #14 merged at a4cfa10. Local feature/p02-06-workspace-invitations implements the [six backend endpoints](WorkspaceInvitations.openapi.json) and V6/V7. The isolated test database is current through V7. No shared or persistent local migrations were applied for this feature. See [verification](TechnicalVerification.md) and [mail configuration](EmailIntegration.md).
-
-P02-06 frontend authorized and implemented on this branch. Active workspace admins use Members to invite, resend or revoke. The public /invite screen previews the workspace and role and preserves the fragment secret in memory through registration and password or Google sign-in. Explicit acceptance opens the roster. Reload requires reopening the email. TanStack Query handles reads and versioned mutations with no write retries. The owner reports successful manual API and frontend checks. Next, review the feature diff for publication to develop. Live email by the agent, shared migration, commit, push and PR still require approval.
+PR #15 merged at 3f97885 with the same tree as 475498f. The [six endpoints](WorkspaceInvitations.openapi.json), admin controls and explicit acceptance flow are integrated. The owner reported successful manual API and frontend checks. Shared development reached V7 with zero pending migrations. See [verification](TechnicalVerification.md). The isolated provider simulates failure. Production email remains deferred.
 
 ## Next assignments
 

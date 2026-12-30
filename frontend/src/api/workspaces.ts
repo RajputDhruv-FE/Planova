@@ -38,6 +38,8 @@ export function workspaceProblem(error: unknown) {
       return new Error(
         'This name is taken, possibly by an archived workspace. Choose another name.',
       )
+    if (code === 'LAST_PROJECT_MANAGER')
+      return new Error('Appoint another manager in each affected project first.')
     if (code === 'LAST_WORKSPACE_ADMIN') return new Error('Appoint another administrator first.')
     return new WorkspaceConflict(
       'This workspace changed. Review the latest details before trying again.',

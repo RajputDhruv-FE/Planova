@@ -1,6 +1,7 @@
 package com.planova.backend.workspace.service.impl;
 
 import com.planova.backend.auth.security.VerifiedUser;
+import com.planova.backend.project.service.ProjectMembershipGuard;
 import com.planova.backend.workspace.dto.response.MemberResponse;
 import com.planova.backend.workspace.dto.response.PageResponse;
 import com.planova.backend.workspace.dto.response.WorkspaceResponse;
@@ -26,9 +27,12 @@ public class WorkspaceServiceImpl implements WorkspaceService {
     private static final String ADMIN = "ADMIN";
     private final WorkspaceRepository workspaces;
     private final MembershipRepository memberships;
+    private final ProjectMembershipGuard projects;
 
     @Autowired
-    public WorkspaceServiceImpl(WorkspaceRepository workspaces, MembershipRepository memberships) {
+    public WorkspaceServiceImpl(WorkspaceRepository workspaces, MembershipRepository memberships,
+            ProjectMembershipGuard projects) {
+        this.projects = projects;
         this.workspaces = workspaces;
         this.memberships = memberships;
     }
@@ -101,6 +105,9 @@ public class WorkspaceServiceImpl implements WorkspaceService {
                 throw new WorkspaceException(409, "LAST_WORKSPACE_ADMIN", "Appoint another administrator first.");
             }
             memberships.revokePendingInvitations(id, userId, actor);
+        }
+        if (nextRole == null || (ADMIN.equals(target.getRole()) && !ADMIN.equals(nextRole))) {
+            projects.workspaceChange(id, userId, actor, nextRole == null);
         }
         return target;
     }

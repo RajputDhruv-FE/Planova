@@ -3,6 +3,7 @@ package com.planova.backend.invitation.controller;
 import com.planova.backend.auth.security.BearerAuthentication;
 import com.planova.backend.auth.security.VerifiedUser;
 import com.planova.backend.invitation.service.InvitationService;
+import com.planova.backend.invitation.service.InvitationScope;
 import com.planova.backend.invitation.dto.request.CreateInvitation;
 import com.planova.backend.invitation.dto.request.InvitationVersion;
 import com.planova.backend.invitation.dto.request.LinkInput;
@@ -49,13 +50,13 @@ public class InvitationController {
     @ResponseStatus(HttpStatus.CREATED)
     public PendingInvitation create(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long w,
             @RequestBody CreateInvitation body) {
-        return service.create(actor, w, text(body.getEmail()), text(body.getRole()));
+        return service.create(actor, new InvitationScope(w, false), text(body.getEmail()), text(body.getRole()));
     }
 
     @GetMapping("/workspaces/{w}/invites")
     public PageResponse<PendingInvitation> list(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long w,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
-        return service.list(actor, w, page, size);
+        return service.list(actor, new InvitationScope(w, false), page, size);
     }
 
     @PostMapping("/workspaces/{w}/invites/{id}/resend")
@@ -64,14 +65,43 @@ public class InvitationController {
         JsonNode version = body.getVersion();
         long value = version != null && version.isIntegralNumber() && version.canConvertToLong()
                 ? version.longValue() : -1;
-        return service.resend(actor, w, id, value);
+        return service.resend(actor, new InvitationScope(w, false), id, value);
     }
 
     @DeleteMapping("/workspaces/{w}/invites/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void revoke(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long w, @PathVariable long id,
             @RequestParam long version) {
-        service.revoke(actor, w, id, version);
+        service.revoke(actor, new InvitationScope(w, false), id, version);
+    }
+
+    @PostMapping("/projects/{p}/invites")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PendingInvitation createProject(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long p,
+            @RequestBody CreateInvitation body) {
+        return service.create(actor, new InvitationScope(p, true), text(body.getEmail()), text(body.getRole()));
+    }
+
+    @GetMapping("/projects/{p}/invites")
+    public PageResponse<PendingInvitation> listProject(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long p,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return service.list(actor, new InvitationScope(p, true), page, size);
+    }
+
+    @PostMapping("/projects/{p}/invites/{id}/resend")
+    public PendingInvitation resendProject(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long p,
+            @PathVariable long id, @RequestBody InvitationVersion body) {
+        JsonNode version = body.getVersion();
+        long value = version != null && version.isIntegralNumber() && version.canConvertToLong()
+                ? version.longValue() : -1;
+        return service.resend(actor, new InvitationScope(p, true), id, value);
+    }
+
+    @DeleteMapping("/projects/{p}/invites/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void revokeProject(@RequestAttribute(SUBJECT) VerifiedUser actor, @PathVariable long p, @PathVariable long id,
+            @RequestParam long version) {
+        service.revoke(actor, new InvitationScope(p, true), id, version);
     }
 
     @PostMapping("/invites/accept")

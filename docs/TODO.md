@@ -16,7 +16,8 @@ Use one row per active ID. Record tests and acceptance independently. Keep the s
 
 | ID | Backend | Frontend | Database | API | Integration | Tests | Acceptance | Git |
 |---|---|---|---|---|---|---|---|---|
-| P02-06 | Implemented | Implemented | V6/V7 isolated verification | Six operations | MockMvc and fake mail | 235 backend passed, 33 skipped. 142 unit and 37 browser passed | Owner reports API and UI passed | Local feature/p02-06-workspace-invitations |
+| P02-07 | Implemented | Implemented | V8/V9 isolated | 13 new and 2 shared | MockMvc and isolated Chromium | 248 backend passed, 33 skipped. 147 frontend unit, 43 mocked and 2 isolated browser passed | Owner reports API and UI passed | feature/p02-07-projects |
+| P02-06 | Implemented | Implemented | V6/V7 shared and isolated | Six operations | MockMvc and fake mail | 235 backend passed, 33 skipped. 142 unit and 37 browser passed | Owner reports API and UI passed | Merged #15 at 3f97885 |
 | P02-05 | Implemented | Implemented | V5 shared, local and test | 9 operations | Isolated Chromium | 7 backend, 5 API unit, 3 mocked and 1 live workspace tests | Manual and hosted checks passed | Merged #14 at a4cfa10 |
 | P01-07 | MVC routes and DTOs checked | Examples tested | Test only | Auth OpenAPI 3.1 | Chromium round trip | 137 unit and 2 browser passed | Hosted PR check passed | Merged #13 at 38b230e |
 | 8A.11 | Verified | Verified | Verified | N/A | Verified | 282 passed, 33 skipped | Approved | Baseline 5c8eacb |
@@ -67,8 +68,8 @@ P02-01–03 checkmarks cover the merged backend only. Product acceptance is pend
 - [x] P02-GAUTH-R12–R17 Provider discovery, callback, invitation continuation, regression and contract updates verified offline.
 - [-] P02-GAUTH-R18–R19 PR #9 merged. Shared V4 and dev startup verified. Developer confirmed all three manual Google session and profile checks after live login. Live cancellation and conflict checks passed. Final acceptance remains open. Membership acceptance remains separate.
 - [x] P02-05 Workspace lifecycle and membership roles merged in PR #14. Shared V5 verified.
-- [-] P02-06 Workspace invitation backend verified with fake delivery. Owner reports manual API and frontend checks passed. Review and integration pending. See [invitations](Invitations.md).
-- [ ] P02-07 Project CRUD/archive and invitation-based project membership
+- [x] P02-06 Workspace invitation backend verified with fake delivery. Owner reports manual API and frontend checks passed. Merged #15. Shared V7 verified. See [invitations](Invitations.md).
+- [-] P02-07 Project CRUD/archive and invitation-based project membership. [Plan](ProjectPlan.md) approved. Backend implemented. Owner reports manual backend checks passed. Owner confirmed frontend checks. Review and integration pending.
 - [ ] P02-08 Test cross-project isolation and last-admin/manager protection
 
 ## 3. Work items (P0)

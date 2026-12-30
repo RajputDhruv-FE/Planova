@@ -1,5 +1,9 @@
 # Planova — Email invitations (v2.1)
 
+## P02-07 project backend
+
+[Project API](Projects.openapi.json) shares validation, mail transport, token protection, preview limits and explicit acceptance with workspace links. Only project managers and workspace admins can manage project invitations. Use 10 sends per inviter per rolling hour across both scopes and three sends per recipient per project per hour including resends. Reject ambiguous digests. See [overlap and authority rules](ProjectPlan.md). The React invitation page shows the project role and parent workspace before explicit acceptance. It preserves the link in memory through authentication, explains pending administrator offers and routes successful project joins to the project overview.
+
 ## P02-06 workspace implementation sequence
 
 Steps 1-4 implemented. The owner reported successful manual API and frontend checks.

@@ -145,4 +145,32 @@ class WorkspaceInviteMigrationTest {
         sql.executeUpdate("UPDATE workspace_invites SET status='ACCEPTED', accepted_by=2, accepted_at=now()");
         rejects("23514", () -> sql.executeUpdate("UPDATE workspace_invites SET revoked_at=now()"));
     }
+
+    @Test
+    void projectUpgradePreservesPopulatedV7AndEnforcesProjectScope() throws Exception {
+        migrate("V7__workspace_invite_events.sql");
+        invite(1, "a");
+        sql.execute("INSERT INTO workspace_invite_events(invitation_id,actor_id,action) VALUES (1,1,'CREATE')");
+        migrate("V8__create_projects.sql");
+        migrate("V9__project_invitations.sql");
+        assertEquals(1, count("SELECT count(*) FROM workspace_invite_events"));
+        assertEquals(1, count("SELECT count(*) FROM workspace_invites WHERE status='PENDING'"));
+        sql.execute("""
+                INSERT INTO projects(workspace_id,name,start_date,target_deadline,created_by)
+                VALUES (1,'Studio',current_date,current_date,1),(2,'Studio',current_date,current_date,1)
+                """);
+        sql.execute("UPDATE projects SET archived_at=now() WHERE id=1");
+        rejects("23505", () -> sql.executeUpdate("UPDATE projects SET workspace_id=1,name='STUDIO' WHERE id=2"));
+        rejects("23514", () -> sql.executeUpdate("UPDATE projects SET target_deadline=start_date-1"));
+        sql.execute("INSERT INTO project_members(project_id,user_id,role) VALUES (1,1,'MANAGER')");
+        rejects("23505", () -> sql.executeUpdate(
+                "INSERT INTO project_members(project_id,user_id,role) VALUES (1,1,'MEMBER')"));
+        rejects("23514", () -> sql.executeUpdate("UPDATE project_members SET role='ADMIN'"));
+        sql.execute("""
+                INSERT INTO project_invites(project_id,email,role,token_hash,invited_by,expires_at)
+                VALUES (1,'guest@example.invalid','MANAGER',repeat('b',64),1,now()+interval '7 days'),
+                       (2,'guest@example.invalid','MEMBER',repeat('c',64),1,now()+interval '7 days')
+                """);
+        rejects("23505", () -> sql.executeUpdate("UPDATE project_invites SET project_id=1 WHERE id=2"));
+    }
 }

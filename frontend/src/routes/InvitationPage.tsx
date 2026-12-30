@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { useAppSelector } from '@/app/hooks'
 import { queryKeys } from '@/app/queryKeys'
 import { pendingInvitation, clearInvitation } from '@/features/invitation'
-import { previewInvite, joinWorkspace } from '@/api/invitations'
+import { previewInvite, acceptInvitation } from '@/api/invitations'
 import { Button } from '@/components/ui/button'
 
 export default function InvitationPage() {
@@ -21,13 +21,15 @@ export default function InvitationPage() {
     refetchOnWindowFocus: false,
   })
   const join = useMutation({
-    mutationFn: joinWorkspace,
+    mutationFn: acceptInvitation,
     retry: false,
-    onSuccess: ({ workspaceId }) => {
+    onSuccess: ({ workspaceId, projectId }) => {
       clearInvitation()
       void client.invalidateQueries({ queryKey: queryKeys.workspaces })
-      toast.success('Workspace joined.')
-      void navigate('/w/' + workspaceId + '/members', { replace: true })
+      toast.success(projectId ? 'Project joined.' : 'Workspace joined.')
+      void navigate(projectId ? '/p/' + projectId : '/w/' + workspaceId + '/members', {
+        replace: true,
+      })
     },
   })
   if (!present) return <p className="p-6">Reopen your original invitation link.</p>
@@ -46,8 +48,23 @@ export default function InvitationPage() {
           </>
         ) : (
           <>
-            <h2 className="text-section-heading break-words">{preview.data.workspaceName}</h2>
-            <p>Join as {preview.data.role === 'ADMIN' ? 'an admin' : 'a member'}</p>
+            <h2 className="text-section-heading break-words">
+              {preview.data.projectName ?? preview.data.workspaceName}
+            </h2>
+            {preview.data.projectName && (
+              <p className="break-words">
+                This project belongs to {preview.data.workspaceName}. Accepting also adds you to
+                that workspace if you haven’t joined it yet.
+              </p>
+            )}
+            <p>
+              Join as{' '}
+              {preview.data.role === 'ADMIN'
+                ? 'an admin'
+                : preview.data.role === 'MANAGER'
+                  ? 'a project manager'
+                  : 'a member'}
+            </p>
             <p className="text-sm text-muted-foreground">
               Expires {new Date(preview.data.expiresAt).toLocaleString()}
             </p>

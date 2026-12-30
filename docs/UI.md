@@ -1,5 +1,17 @@
 # Planova — Screens
 
+## P02-07 Project browser checks
+
+Use a local backend with V8 and V9. Shared development is still on V7. Open a workspace and choose Projects. Use controlled accounts and an authorized mail setup for delivery checks.
+
+1. As a workspace admin, create a project. Try a deadline before the start date, then equal dates. Confirm you appear as manager. Verify a duplicate name is rejected in the same workspace.
+2. Edit in Settings. Search by a partial name in the directory. Archive, find it under Archived, check read-only access and restore. Confirm the last manager cannot be demoted.
+3. Invite a second account as Member. Resend, verify the earlier link fails and open the latest link in a separate browser session. Verify project, role and workspace, then sign in as the recipient. Confirm nothing is joined until Accept invitation is clicked. Check the overview and membership, then test replay.
+4. Check that the member has no settings access or visibility into unrelated projects. Promote to Manager and refresh the second session. Test a pending invite and revoke it. Demote or remove the second account and verify permission loss on reload.
+5. If the same account holds a pending workspace administrator offer, resolve it first and reopen the project email. Check that the existing admin role is preserved.
+
+The project directory uses server pagination and search. Calendar dates retain their original day. Forms use React Hook Form and Zod. Project query keys share the session-cleared workspace prefix. Mutations use the authenticated write queue without replay. Conflict responses refresh the corresponding records. Future work-item and analytics routes are outside this feature.
+
 ## P02-GAUTH-R · 2026-12-26
 
 Both auth forms discover Google availability through GET /api/v1/auth/providers. Discovery failure preserves email access. The Google button starts backend navigation, with a popup only for pending invitations. /auth/callback reports progress and safe errors. Google-only profiles retain their sign-in method display without password controls.

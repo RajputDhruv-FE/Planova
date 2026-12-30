@@ -1,5 +1,9 @@
 # Planova — Decisions
 
+## P02-07 approved project defaults
+
+The owner approved the [project plan](ProjectPlan.md). Workspace admins create projects. Names are unique within a workspace including archived rows. Dates are required, description optional. Preserve separate roles and explicit acceptance. The hourly sender budget spans both invitation types. Recipient budgets are per scope. Preserve pending workspace administrator offers by requiring separate resolution.
+
 ## P02-06 workspace invitation decisions
 
 Approved 2026-12-29. Count creates and resends together. Allow 10 sends per inviter per hour, 3 per recipient per workspace per hour and 60 public previews per IP per five minutes. Reject excess requests with 429 and Retry-After. Removing or demoting an issuing admin permanently revokes their pending workspace links, even if they later regain the role.
