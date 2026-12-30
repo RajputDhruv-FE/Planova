@@ -154,3 +154,23 @@ test('unavailable discovery does not block passwords', async ({ page }) => {
   await expect(page.getByLabel('Email address')).toBeEditable()
   await expect(button(page)).toHaveCount(0)
 })
+
+test('project invitation returns to explicit acceptance after Google sign-in', async ({ page }) => {
+  await setup(page)
+  await page.route('**/api/v1/invites/preview', (route) =>
+    route.fulfill({
+      json: {
+        workspaceName: 'Studio',
+        projectName: 'New project',
+        role: 'MANAGER',
+        expiresAt: '2030-01-01T00:00:00Z',
+      },
+    }),
+  )
+  await page.goto('/invite#token=' + 'p'.repeat(43))
+  await page.locator('section').getByRole('link', { name: 'Sign in' }).click()
+  await button(page).click()
+  await expect(page).toHaveURL(/\/invite$/)
+  await expect(page.getByRole('heading', { name: 'New project' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Accept invitation' })).toBeEnabled()
+})

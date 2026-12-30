@@ -1,5 +1,26 @@
 # Technical verification
 
+## P02-07 frontend verification
+
+On feature/p02-07-projects from 3f97885, ran in frontend using npm.cmd run check:contract, npm.cmd run lint, npm.cmd run format:check, npm.cmd test and npm.cmd run build. Final checks passed, including 15 project routes and 147 unit tests across 10 files. The initial build caught browser globals in the Node-typed mobile test. Evaluating the width expression inside the page fixed the type error. Reformatted the API test. Vite warned about the 695.87 kB main chunk. No dependency or schema changes in this frontend step.
+
+- playwright test --config=playwright.google.config.ts --workers=2 --reporter=list --output=test-results/mocked passed 43/43, exit 0. Includes mocked Google popup return, explicit project acceptance, workspace admin offer conflict, manager promotion, stale edits, read-only settings, member restrictions and workspace regressions. Stopped the test Vite process on 5176 after the last assertion to finish Windows teardown.
+- playwright test --config=playwright.live.config.ts projects.live.ts workspaces.live.ts --reporter=list --timeout=60000 --output=test-results/live passed 2/2, exit 0. Isolated test backend 18082 and PostgreSQL 5434. Width 375 px. Covered create, invalid dates, edit, manager protection, simulated delivery failure, resend, revoke, archive, search, restore and horizontal overflow. No live email, Google service, shared database or production deployment. The owner subsequently reported successful manual frontend checks without a scenario breakdown. See [UI checks](UI.md).
+
+## P02-07 project backend verification
+
+2026-12-30. The owner reported successful manual backend checks. Individual scenarios and live mail delivery were not separately confirmed.
+
+From the repository root on feature/p02-07-projects based on 3f97885, powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-BackendTests.ps1 exited 0 at all three stages. The lifecycle baseline ran 268 tests, the initial invitation integration ran 275 and the final regression ran 281. Final result 248 passed, zero failures or errors, 33 skipped (opt-in SMTP, provider, Gemini, Groq and pgvector checks disabled). Maven repository metadata warnings did not block verification. Expected constraint failures were exercised by negative tests.
+
+Isolated PostgreSQL on 5434 received V8 and V9. A separate transactional test upgraded a populated V7 fixture. ProjectTest passed 12 cases including duplicate names, implicit admin permissions, archive behavior, isolation, stale versions, shared sender throttling, invitation overlap, rollback, concurrent acceptance and manager removal. MockMvc used a captured mail sender. The broader independent P02-08 security review remains open. No separate fresh empty database rebuild, real delivery, shared migration, browser run or coverage measurement for this slice.
+
+An offline Node check from frontend compared 15 OpenAPI operations to controller annotations and Postman methods and paths, resolved schema references, parsed example request bodies and exercised script guards with synthetic variables. All passed. This was a static and script check, not a Postman run. See [manual checks](API.md).
+
+## P02-06 integration and shared migration
+
+Clean develop at 3f97885 matched feature 475498f after PR #15. From frontend, npm.cmd run check:contract passed. From the repository root, scripts/Migrate-CloudDatabase.ps1 verified a read-only session at V5 with only V6 (1191429727) and V7 (481192585) pending. The approved -Apply run rechecked both scripts and applied two migrations. A fresh read-only run reported V7, seven validated and zero pending. All three runs exited 0. Maven metadata warnings were nonblocking. Packaging skipped tests. The owner reported successful startup. No separate hosted CI result or shared end-to-end mail test is asserted.
+
 ## P02-06 invitation frontend
 
 On feature/p02-06-workspace-invitations from a4cfa10, owner reported manual API checks passed. In frontend, npm.cmd run check:contract, npm.cmd run lint, npm.cmd run format:check, npm.cmd run build and npm.cmd test passed after correcting list narrowing and mapping Axios errors without retaining sensitive request data. Vitest 142 passed. Build warns about a 695 kB main chunk. No coverage measurement.

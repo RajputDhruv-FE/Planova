@@ -1,0 +1,601 @@
+{
+  "info": {
+    "name": "Planova projects (isolated test)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use individual requests and a private environment. The isolated test provider simulates delivery failure. For real mail use a separately authorized local profile. Never export credentials or invitation tokens."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18082/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create project",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/workspaces/{{workspaceId}}/projects",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Studio launch\",\n  \"description\": \"Plan a launch\",\n  \"startDate\": \"2030-01-01\",\n  \"targetDeadline\": \"2030-02-01\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"workspaceId\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('projectId', data.id)",
+              "    pm.environment.set('projectVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List visible projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/workspaces/{{workspaceId}}/projects",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"workspaceId\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('projectId', data.id)",
+              "    pm.environment.set('projectVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read project",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/projects/{{projectId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('projectId', data.id)",
+              "    pm.environment.set('projectVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit project",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/projects/{{projectId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Studio release\",\n  \"version\": {{projectVersion}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\",\"projectVersion\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('projectId', data.id)",
+              "    pm.environment.set('projectVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "archive project",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/projects/{{projectId}}/archive",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{projectVersion}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\",\"projectVersion\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('projectId', data.id)",
+              "    pm.environment.set('projectVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "restore project",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/projects/{{projectId}}/restore",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{projectVersion}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\",\"projectVersion\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('projectId', data.id)",
+              "    pm.environment.set('projectVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List accepted members",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/projects/{{projectId}}/members",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change project role",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/projects/{{projectId}}/members/{{userId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"MANAGER\",\n  \"version\": {{projectVersion}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"userId\",\"adminAccess\",\"projectVersion\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Remove project member",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/projects/{{projectId}}/members/{{userId}}?version={{projectVersion}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"userId\",\"projectVersion\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invite by email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/projects/{{projectId}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{recipientEmail}}\",\n  \"role\": \"MEMBER\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\",\"recipientEmail\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }",
+              "if (base === 'http://localhost:8080/api/v1') {",
+              "  if (pm.environment.get('allowEmail') !== 'SEND ONE') { pm.execution.skipRequest() }",
+              "  pm.environment.unset('allowEmail')",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('invitationId', data.id)",
+              "    pm.environment.set('invitationVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List pending invitations",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/projects/{{projectId}}/invites",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resend invitation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/projects/{{projectId}}/invites/{{invitationId}}/resend",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{invitationVersion}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"invitationId\",\"adminAccess\",\"invitationVersion\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }",
+              "if (base === 'http://localhost:8080/api/v1') {",
+              "  if (pm.environment.get('allowEmail') !== 'SEND ONE') { pm.execution.skipRequest() }",
+              "  pm.environment.unset('allowEmail')",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if ([200,201].includes(pm.response.code)) {",
+              "  const data = pm.response.json()",
+              "  if (data.id && Number.isInteger(data.version)) {",
+              "    pm.environment.set('invitationId', data.id)",
+              "    pm.environment.set('invitationVersion', String(data.version))",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke invitation",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/projects/{{projectId}}/invites/{{invitationId}}?version={{invitationVersion}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminAccess}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"projectId\",\"invitationId\",\"invitationVersion\",\"adminAccess\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Preview project invitation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/invites/preview",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{linkToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"linkToken\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accept project invitation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/invites/accept",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{guestAccess}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{linkToken}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const base = pm.variables.get('baseUrl')",
+              "if (!['http://127.0.0.1:18082/api/v1','http://localhost:8080/api/v1'].includes(base)) { pm.execution.skipRequest() }",
+              "if ([\"baseUrl\",\"guestAccess\",\"linkToken\"].some(k => !String(pm.variables.get(k) ?? '').trim())) { pm.execution.skipRequest() }"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

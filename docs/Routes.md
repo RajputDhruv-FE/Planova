@@ -15,8 +15,8 @@ Proposed React Router paths; API authorization is authoritative. Workspace admin
 | /workspaces | User | Workspace list/create |
 | /w/:w/members | Workspace member | Roster readable by members. Admins manage roles and removals. Active workspace admins can send, resend and revoke invitations. |
 | /w/:w/settings | Workspace admin | Workspace settings |
-| /w/:w/projects | Workspace member | Project list/create subject to permission |
-| /p/:p | Project reader | Overview and analytics |
+| /w/:w/projects | Workspace member | Search accessible projects and filter by archive state. Active workspace admins can create. |
+| /p/:p | Project reader | Overview and accepted members. Analytics deferred. |
 | /p/:p/board | Project reader | Kanban and task/subtask editor |
 | /p/:p/plan | Manager | AI plan form and review |
 | /p/:p/dependencies | Project reader | Graph and schedule |
@@ -24,7 +24,7 @@ Proposed React Router paths; API authorization is authoritative. Workspace admin
 | /p/:p/risks | Project reader | Risk list and review |
 | /p/:p/documents | Project reader | Documents and upload |
 | /p/:p/assistant | Project reader | Assistant and sources |
-| /p/:p/settings | Manager | Project settings and members |
+| /p/:p/settings | Manager | Edit details, archive or restore, manage roles and pending invitations. Workspace admins have manager access. |
 | /profile | User | Profile/password |
 
 Unknown paths show 404; expired auth attempts refresh once then redirects to login. Archived projects are read-only.

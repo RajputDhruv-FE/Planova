@@ -1,5 +1,21 @@
 # Planova progress
 
+## P02-07 project frontend
+
+Implemented workspace project navigation, searchable active and archived lists, create and edit forms, project overview, manager settings, roster changes and project invitation management. Shared invitation acceptance handles project and workspace destinations. No new dependencies. The owner confirmed manual frontend checks passed. Review and integration remain open.
+
+## P02-07 project backend
+
+Implemented lifecycle, membership, invitation and revocation operations with isolated database verification. See [API](API.md) and [verification](TechnicalVerification.md). The owner confirmed manual backend checks passed. Frontend implementation, browser acceptance and integration remain open.
+
+## P02-07 planning history
+
+[Plan](ProjectPlan.md) approved. Carry these records in the next feature commit.
+
+## P02-06 closeout
+
+Merged PR #15, verified identical trees and applied V6 and V7 on shared development. The subsequent read-only check validated all seven migrations with zero pending. The owner reported the application working after startup. Earlier entries describe checks at each stage.
+
 ## P02-06 workspace invitation frontend
 
 Implemented the admin dialog, paged pending invitations and recipient flow after owner approval. Reused the session write queue, added typed response validation and updated the contract checker and browser tests. Owner reported successful manual API checks. The owner also confirmed the frontend works in manual testing.

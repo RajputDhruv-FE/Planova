@@ -234,3 +234,39 @@ for (const [dto, name] of Object.entries({
 console.log(
   'Checked ' + routes.size + ' operations and ' + Object.keys(schemas).length + ' schema examples.',
 )
+
+const projects = JSON.parse(read(new URL('Projects.openapi.json', docs)))
+const projectRoutes = controllerRoutes(new URL('../project/', auth))
+for (const route of controllerRoutes(new URL('../invitation/', auth))) {
+  if (!route.includes('/workspaces/')) projectRoutes.add(route)
+}
+const documented = new Set()
+assert.deepEqual(projects.security, [{ bearer: [] }])
+for (const [path, methods] of Object.entries(projects.paths)) {
+  for (const [method, operation] of Object.entries(methods)) {
+    documented.add(method + ' ' + path)
+    if (path === '/api/v1/invites/preview') assert.deepEqual(operation.security, [])
+    else assert.equal(operation.security, undefined)
+    if (method === 'delete')
+      assert(operation.parameters.some((p) => p.name === 'version' && p.required))
+    if (operation.requestBody) {
+      const body = schemaFor(
+        operation.requestBody.content['application/json'].schema.$ref,
+        projects.components.schemas,
+      )
+      if (method === 'patch' || /\/(archive|restore|resend)$/.test(path))
+        assert(body.required.includes('version'))
+    }
+    for (const response of Object.values(operation.responses)) {
+      for (const media of Object.values(response.content ?? {}))
+        schemaFor(media.schema.$ref, projects.components.schemas)
+    }
+  }
+}
+assert.deepEqual(documented, projectRoutes)
+assert.deepEqual(projects.components.schemas.CreateInvite.properties.role.enum, [
+  'MANAGER',
+  'MEMBER',
+])
+assert(projects.components.schemas.Link.properties.token.writeOnly)
+console.log('Checked ' + documented.size + ' project operations including shared invitation links.')

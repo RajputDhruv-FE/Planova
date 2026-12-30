@@ -1,12 +1,16 @@
 # Planova — Database
 
+## P02-07 Projects
+
+V8 adds projects and project_members with case-insensitive workspace-scoped name reservation across archives and separate project and graph versions. Membership changes share a workspace lock with workspace removal, then acquire project locks in ascending order. The service checks current workspace membership and prevents loss of the last explicit manager. V9 adds project_invites and project_invite_events. The sender row lock covers both audit streams. A PostgreSQL UPDATE RETURNING statement revokes links and inserts audit records atomically on authority loss. Shared development remains at V7 until separately approved after integration.
+
 ## P02-06 invitation persistence
 
 V6__create_workspace_invites.sql adds workspace_invites with user and workspace foreign keys, independent invitation and delivery states, a unique lowercase hexadecimal SHA-256 digest, and one PENDING row per workspace and normalized email. Terminal records remain available. The issuing transaction must expire elapsed rows before inserting a replacement. The application must normalize addresses and enforce the 168-hour window, caller permissions and email match. See [invitations](Invitations.md).
 
 V7 adds workspace_invite_events. Creation, resend, revoke and acceptance append an event with invitation ID, actor, action and timestamp in the same transaction. No link or digest is copied to audit records. Native PostgreSQL queries use the database clock and rolling event history. The workspace lock serializes recipient limits and a sender row lock serializes inviter limits across workspaces. Failed sends count. Preview throttling is in memory per backend process.
 
-When an admin loses authority, one PostgreSQL UPDATE RETURNING statement under the workspace write lock revokes pending links and records their audit events. Acceptance resolves the workspace from the digest, locks workspace then invitation and rechecks authorization and eligibility. A successful acceptance increments the parent version. Delivery runs after commit and records its outcome under a separate invitation lock only if the same digest and version remain pending. V6 and V7 were run only in isolated tests.
+When an admin loses authority, one PostgreSQL UPDATE RETURNING statement under the workspace write lock revokes pending links and records their audit events. Acceptance resolves the workspace from the digest, locks workspace then invitation and rechecks authorization and eligibility. A successful acceptance increments the parent version. Delivery runs after commit and records its outcome under a separate invitation lock only if the same digest and version remain pending. V6 and V7 passed isolated verification and were applied to shared development after PR #15.
 
 ## P02-05 workspace storage
 

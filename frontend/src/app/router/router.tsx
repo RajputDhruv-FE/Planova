@@ -34,6 +34,18 @@ export const router = createBrowserRouter([
         Component: lazy(() => import('@/routes/WorkspacesPage')),
       },
       {
+        path: 'w/:w/projects',
+        Component: lazy(() => import('@/routes/WorkspacesPage')),
+      },
+      {
+        path: 'p/:p',
+        Component: lazy(() => import('@/routes/ProjectPage')),
+      },
+      {
+        path: 'p/:p/settings',
+        Component: lazy(() => import('@/routes/ProjectPage')),
+      },
+      {
         path: 'w/:w/members',
         Component: lazy(() => import('@/routes/WorkspacesPage')),
       },

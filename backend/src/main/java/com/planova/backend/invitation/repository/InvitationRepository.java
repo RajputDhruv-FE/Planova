@@ -4,37 +4,18 @@ import com.planova.backend.invitation.entity.WorkspaceInvite;
 import java.time.Instant;
 import java.util.Optional;
 import jakarta.persistence.LockModeType;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
-public interface InvitationRepository extends JpaRepository<WorkspaceInvite, Long> {
-    @Query("select i.workspaceId from WorkspaceInvite i where i.tokenHash = :digest")
-    Optional<Long> scope(String digest);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<WorkspaceInvite> findByWorkspaceIdAndId(long workspaceId, long id);
+public interface InvitationRepository extends InviteStore<WorkspaceInvite> {
+    @Override
+    default WorkspaceInvite insert(long scope, String recipient, String role, long sender, String digest, Instant now) {
+        return saveAndFlush(new WorkspaceInvite(scope, recipient, role, sender, digest, now));
+    }
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<WorkspaceInvite> findByWorkspaceIdAndTokenHash(long workspaceId, String tokenHash);
-
-    @Query("""
-            select i from WorkspaceInvite i where i.workspaceId = :workspaceId
-            and i.status = 'PENDING' and i.expiresAt > :now order by i.id desc
-            """)
-    Page<WorkspaceInvite> pending(long workspaceId, Instant now, Pageable pageable);
-
-    boolean existsByWorkspaceIdAndEmailAndStatus(long workspaceId, String email, String status);
-
-    @Modifying
-    @Query("""
-            update WorkspaceInvite i set i.status = 'EXPIRED', i.updatedAt = :now, i.version = i.version + 1
-            where i.workspaceId = :workspaceId and i.email = :email and i.status = 'PENDING' and i.expiresAt <= :now
-            """)
-    void expire(long workspaceId, String email, Instant now);
+    Optional<WorkspaceInvite> findByScopeIdAndEmailAndStatus(long scope, String email, String status);
 
     @Query("""
             select count(m) from Membership m join AuthUser u on u.id = m.id.userId
@@ -59,9 +40,14 @@ public interface InvitationRepository extends JpaRepository<WorkspaceInvite, Lon
     @Query(value = """
             SELECT coalesce(ceil(extract(epoch FROM (max(boundary) + interval '1 hour' - clock_timestamp()))),0)::bigint
             FROM (
-                (SELECT occurred_at AS boundary FROM workspace_invite_events
-                 WHERE actor_id = :actor AND action IN ('CREATE','RESEND')
-                 AND occurred_at > clock_timestamp() - interval '1 hour'
+                (SELECT occurred_at AS boundary FROM (
+                    SELECT occurred_at FROM workspace_invite_events
+                    WHERE actor_id=:actor AND action IN ('CREATE','RESEND')
+                    UNION ALL
+                    SELECT occurred_at FROM project_invite_events
+                    WHERE actor_id=:actor AND action IN ('CREATE','RESEND')
+                 ) AS sends
+                 WHERE occurred_at > clock_timestamp() - interval '1 hour'
                  ORDER BY occurred_at DESC OFFSET 9 LIMIT 1)
                 UNION ALL
                 (SELECT e.occurred_at FROM workspace_invite_events e

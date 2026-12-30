@@ -1,12 +1,12 @@
 import { isAxiosError } from 'axios'
 import { z } from 'zod'
 import { apiClient } from './client'
-import { authenticatedGet, workspaceWrite, acceptLink } from './session'
+import { authenticatedGet, authenticatedWrite, acceptLink } from './session'
 import { workspaceId, pageOf } from './workspaces'
 import { pendingInvitation } from '@/features/invitation'
 
 const details = z.object({
-  role: z.enum(['ADMIN', 'MEMBER']),
+  role: z.enum(['ADMIN', 'MEMBER', 'MANAGER']),
   expiresAt: z.string().datetime({ offset: true }),
 })
 const pending = details.extend({
@@ -35,14 +35,18 @@ function invitationProblem(error: unknown, link: boolean) {
     case 401:
       return new Error('Sign in again to continue.')
     case 403:
-      return new Error('Only workspace administrators can manage invitations.')
+      return new Error('You need permission to manage invitations.')
     case 404:
       return new Error(
         link
           ? 'This invitation may have expired, been revoked, replaced or used. Check that you signed in with the invited email.'
-          : 'This invitation or workspace is no longer available.',
+          : 'This invitation is no longer available.',
       )
     case 409:
+      if (response.data?.code === 'WORKSPACE_ADMIN_INVITATION_PENDING')
+        return new Error(
+          'Resolve the workspace admin invitation first, then reopen this project link.',
+        )
       return new Error(
         response.data?.code === 'STALE_INVITATION'
           ? 'This invitation changed. Review the latest version before trying again.'
@@ -64,31 +68,32 @@ function invitationProblem(error: unknown, link: boolean) {
   }
 }
 
-const root = (id: string) => '/' + workspaceId.parse(id) + '/invites'
-export function listInvites(id: string, page: number, signal: AbortSignal) {
+export type Scope = 'workspaces' | 'projects'
+const root = (scope: Scope, id: string) => '/' + scope + '/' + workspaceId.parse(id) + '/invites'
+export function listInvites(scope: Scope, id: string, page: number, signal: AbortSignal) {
   return checked(async () =>
-    pageOf(pending).parse(
-      await authenticatedGet('/workspaces' + root(id) + '?page=' + page, signal),
-    ),
+    pageOf(pending).parse(await authenticatedGet(root(scope, id) + '?page=' + page, signal)),
   )
 }
 
-export function changeInvite(id: string, action: Action) {
+export function changeInvite(scope: Scope, id: string, action: Action) {
   return checked(async () => {
-    const path = root(id)
+    const path = root(scope, id)
     if (action.kind === 'send') {
-      const res = await workspaceWrite('post', path, { email: action.email, role: action.role })
+      if (action.role !== 'MEMBER' && action.role !== (scope === 'projects' ? 'MANAGER' : 'ADMIN'))
+        throw new Error()
+      const res = await authenticatedWrite('post', path, { email: action.email, role: action.role })
       if (res.status !== 201) throw new Error()
       return pending.parse(res.data)
     }
     const url = path + '/' + action.invite.id
     const version = action.invite.version
     if (action.kind === 'revoke') {
-      const res = await workspaceWrite('delete', url + '?version=' + version)
+      const res = await authenticatedWrite('delete', url + '?version=' + version)
       if (res.status !== 204) throw new Error()
       return
     }
-    const res = await workspaceWrite('post', url + '/resend', { version })
+    const res = await authenticatedWrite('post', url + '/resend', { version })
     if (res.status !== 200) throw new Error()
     return pending.parse(res.data)
   })
@@ -98,14 +103,16 @@ export function changeInvite(id: string, action: Action) {
 export function previewInvite(signal: AbortSignal) {
   return checked(async () => {
     const res = await apiClient.post('/invites/preview', { token: pendingInvitation() }, { signal })
-    return details.extend({ workspaceName: z.string() }).parse(res.data)
+    return details
+      .extend({ workspaceName: z.string(), projectName: z.string().min(1).optional() })
+      .parse(res.data)
   }, true)
 }
-export function joinWorkspace() {
+export function acceptInvitation() {
   return checked(async () => {
     const token = pendingInvitation()
     if (!token) throw new Error()
     const res = await acceptLink(token)
-    return z.object({ workspaceId }).parse(res.data)
+    return z.object({ workspaceId, projectId: workspaceId.optional() }).parse(res.data)
   }, true)
 }

@@ -26,6 +26,10 @@ public final class InvitationMail {
     }
 
     public EmailMessage render(String recipient, String workspace, String role, String token) {
+        return render(recipient, workspace, role, token, false);
+    }
+
+    public EmailMessage render(String recipient, String workspace, String role, String token, boolean project) {
         String link = prefix + token;
         String label = workspace.replaceAll("[\\p{Cntrl}\\p{Zl}\\p{Zp}]", " ");
         String text = "You are invited to join " + label + " as " + role
@@ -33,6 +37,6 @@ public final class InvitationMail {
         String html = "<p>You are invited to join <strong>" + HtmlUtils.htmlEscape(label)
                 + "</strong> as " + HtmlUtils.htmlEscape(role) + ". This invitation expires in seven days.</p>"
                 + "<a href=\"" + HtmlUtils.htmlEscape(link) + "\">Review invitation</a>";
-        return new EmailMessage(recipient, "Planova workspace invitation", text, html);
+        return new EmailMessage(recipient, project ? "Planova project invitation" : "Planova workspace invitation", text, html);
     }
 }

@@ -1,5 +1,17 @@
 # Planova — API
 
+## P02-07 Project backend
+
+See [project OpenAPI](Projects.openapi.json), [Postman requests](Projects.postman_collection.json) and the [approved plan](ProjectPlan.md). The 13 new operations and two shared link operations use /api/v1. Project roles are MANAGER and MEMBER. A null role with canManage=true means the workspace admin has no explicit project membership. Check both archived and workspaceArchived before enabling changes. Lists use zero-based page, size 1-100 (default 20), archived=false and literal case-insensitive name search. PATCH validates supplied fields against retained dates. Null description clears it. Role changes, archive and removal use project version. Reload details after a 204. Invitation changes use their own version.
+
+Workspace links keep their response shape. Project preview adds projectName and project acceptance adds projectId. A 409 WORKSPACE_ADMIN_INVITATION_PENDING means resolve the separate admin offer first. If a pending MEMBER link becomes redundant, acceptance revokes it in the same transaction. Never infer membership from a preview.
+
+### Manual backend checks
+
+Start the isolated service with scripts/Run-BackendTests.ps1 -Serve and use the collection one request at a time. Set a private environment with baseUrl http://127.0.0.1:18082/api/v1, adminAccess (bare JWT) and workspaceId from an active workspace administered by that user. Use synthetic data. Create a project, search, edit, archive and restore. The collection records projectId and projectVersion. Change a version to exercise 409, then read the project again. Use a second account to verify 404 before joining. Set recipientEmail to test invitation issuance. The isolated provider returns FAILED intentionally. List pending rows and verify resend and revoke using the current invitationVersion.
+
+For an authorized real delivery check only, use localhost:8080 with the local profile, credentials issued there and a controlled recipient. The URL alone cannot distinguish local from shared dev. Set allowEmail to SEND ONE before each send or resend. Use the latest fragment value in linkToken, preview, then accept with guestAccess. Verify replay fails, reload project details, and set userId to the accepted member for role and removal tests. Never export the environment.
+
 ## P02-06 workspace invitations
 
 [Six backend operations](WorkspaceInvitations.openapi.json) cover creation, pending list, resend, revoke, public preview and authenticated acceptance. Use bearer authentication except for preview. Never send a token in a URL to the API. See [workflow and authorization](Invitations.md).

@@ -7,13 +7,13 @@ import com.planova.backend.invitation.dto.response.Accepted;
 import com.planova.backend.invitation.dto.response.Preview;
 
 public interface InvitationService {
-    PendingInvitation create(VerifiedUser actor, long workspaceId, String email, String role);
+    PendingInvitation create(VerifiedUser actor, InvitationScope scope, String email, String role);
 
-    PendingInvitation resend(VerifiedUser actor, long workspaceId, long id, long version);
+    PendingInvitation resend(VerifiedUser actor, InvitationScope scope, long id, long version);
 
-    PageResponse<PendingInvitation> list(VerifiedUser actor, long workspaceId, int page, int size);
+    PageResponse<PendingInvitation> list(VerifiedUser actor, InvitationScope scope, int page, int size);
 
-    void revoke(VerifiedUser actor, long workspaceId, long id, long version);
+    void revoke(VerifiedUser actor, InvitationScope scope, long id, long version);
 
     Preview preview(String token);
 

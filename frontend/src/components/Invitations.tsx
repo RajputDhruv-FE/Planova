@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { queryKeys } from '@/app/queryKeys'
 import { registration } from '@/api/registration'
-import { listInvites, changeInvite, type Action } from '@/api/invitations'
+import { listInvites, changeInvite, type Action, type Scope } from '@/api/invitations'
 import { Pager } from './Pager'
 import { Button } from './ui/button'
 import { Label } from './ui/label'
@@ -13,18 +13,21 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogFooter } f
 const titles = { send: 'Invite member', resend: 'Resend invitation', revoke: 'Revoke invitation' }
 const delivery = { SENT: 'Sent', FAILED: 'Delivery failed', PENDING: 'Sending' }
 
-export default function Invitations({ id }: { id: string }) {
+export default function Invitations({ id, scope = 'workspaces' }: { id: string; scope?: Scope }) {
+  const project = scope === 'projects'
+  const elevated = project ? 'MANAGER' : 'ADMIN'
   const [page, setPage] = useState(0)
   const [action, setAction] = useState<Action>()
   const client = useQueryClient()
-  const key = [...queryKeys.workspaces, id, 'invites']
+  const key = [...queryKeys.workspaces, scope, id, 'invites']
   const list = useQuery({
     queryKey: [...key, page],
-    queryFn: ({ signal }) => listInvites(id, page, signal),
+    staleTime: 0,
+    queryFn: ({ signal }) => listInvites(scope, id, page, signal),
     retry: false,
   })
   const change = useMutation({
-    mutationFn: (input: Action) => changeInvite(id, input),
+    mutationFn: (input: Action) => changeInvite(scope, id, input),
     retry: false,
     onSuccess: (result, input) => {
       setAction(undefined)
@@ -92,7 +95,12 @@ export default function Invitations({ id }: { id: string }) {
                   <div className="min-w-0">
                     <p className="font-medium break-all">{invite.email}</p>
                     <p className="text-sm text-muted-foreground">
-                      {invite.role === 'ADMIN' ? 'Admin' : 'Member'} &middot;{' '}
+                      {invite.role === 'ADMIN'
+                        ? 'Admin'
+                        : invite.role === 'MANAGER'
+                          ? 'Manager'
+                          : 'Member'}{' '}
+                      &middot;{' '}
                       <span
                         className={invite.deliveryStatus === 'FAILED' ? 'text-destructive' : ''}
                       >
@@ -169,7 +177,7 @@ export default function Invitations({ id }: { id: string }) {
                     value={action.email}
                     onChange={(e) => setAction({ ...action, email: e.target.value })}
                   />
-                  <Label htmlFor="invite-role">Workspace role</Label>
+                  <Label htmlFor="invite-role">{project ? 'Project role' : 'Workspace role'}</Label>
                   <select
                     id="invite-role"
                     className="h-11 w-full rounded-md border bg-background px-3"
@@ -178,13 +186,18 @@ export default function Invitations({ id }: { id: string }) {
                     onChange={(e) =>
                       setAction({
                         ...action,
-                        role: e.target.value === 'ADMIN' ? 'ADMIN' : 'MEMBER',
+                        role: e.target.value === elevated ? elevated : 'MEMBER',
                       })
                     }
                   >
                     <option value="MEMBER">Member</option>
-                    <option value="ADMIN">Admin</option>
+                    <option value={elevated}>{project ? 'Manager' : 'Admin'}</option>
                   </select>
+                  {action.role === 'MANAGER' && (
+                    <p className="text-sm">
+                      Managers can edit this project and manage its members and invitations.
+                    </p>
+                  )}
                   {action.role === 'ADMIN' && (
                     <p className="text-sm">
                       Admins can manage members, invitations and workspace settings.
